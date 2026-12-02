@@ -1,4 +1,3 @@
-from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import einstellungen as einst
@@ -11,7 +10,7 @@ urlpatterns = [
     path("anmelden/", views.AnmeldenView.as_view(), name="login"),
     path("anmelden/code/", views.anmelden_code, name="anmelden_code"),
     path("passwort/vergessen/", views.passwort_vergessen, name="passwort_vergessen"),
-    path("abmelden/", auth_views.LogoutView.as_view(), name="logout"),
+    path("abmelden/", views.AbmeldenView.as_view(), name="logout"),
     path("passwort/setzen/<uidb64>/<token>/", views.PasswortSetzenView.as_view(), name="passwort_setzen"),
 
     # Einstellungsbereich: Persönlich

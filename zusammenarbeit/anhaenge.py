@@ -41,7 +41,8 @@ def dateityp(datei, angabe=None):
 
 def ausliefern(feld, content_type, dateiname=None):
     """Datei eines Anhangs (oder seine Vorschau) mit den Kopfzeilen für fremde Inhalte. Im Browser angezeigt
-    werden nur ``INLINE_TYPEN``, alles andere wird heruntergeladen."""
+    werden nur ``INLINE_TYPEN``, alles andere wird heruntergeladen. ``no-store``: Anhänge (auch aus
+    persönlichen Notizen) bleiben auf gemeinsam genutzten Rechnern nicht im Browser-Cache liegen."""
     if not feld:
         raise Http404
     try:
@@ -53,7 +54,7 @@ def ausliefern(feld, content_type, dateiname=None):
                            content_type=content_type if inline else "application/octet-stream")
     antwort["X-Content-Type-Options"] = "nosniff"
     antwort["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
-    antwort["Cache-Control"] = "private"
+    antwort["Cache-Control"] = "no-store"  # nichts im Browser-Cache, auch nicht nach dem Abmelden
     return antwort
 
 

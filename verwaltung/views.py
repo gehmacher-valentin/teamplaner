@@ -64,6 +64,16 @@ from .freigaben import arten, setzen
 
 # ---------- Anmeldung ----------
 
+class AbmeldenView(auth_views.LogoutView):
+    """Abmelden und den Browser-Cache dieser Herkunft leeren (``Clear-Site-Data``), damit auf gemeinsam
+    genutzten Rechnern zuletzt angesehene Seiten (etwa Notizen) nicht über „Zurück“ wieder auftauchen."""
+
+    def dispatch(self, request, *args, **kwargs):
+        antwort = super().dispatch(request, *args, **kwargs)
+        antwort["Clear-Site-Data"] = '"cache"'
+        return antwort
+
+
 class AnmeldenView(auth_views.LoginView):
     template_name = "registration/login.html"
     authentication_form = AnmeldeForm
