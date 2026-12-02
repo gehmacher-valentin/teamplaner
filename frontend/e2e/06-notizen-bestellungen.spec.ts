@@ -53,12 +53,16 @@ test("Eigene Dialoge statt Browser-Dialog: Link im Editor, Notiz löschen", asyn
   await seite.keyboard.type("Webseite");
   await seite.keyboard.press("Shift+Home");
 
-  // Link: Adresse im eigenen Dialog
+  // Link: Adresse in der Link-Blase unter der Auswahl, kein Dialog
   await seite.getByRole("button", { name: "Link einfügen" }).click();
-  const link = seite.getByRole("dialog", { name: "Adresse des Links (leer = entfernen)" });
-  await link.getByRole("textbox").fill("https://boku.ac.at");
-  await link.getByRole("button", { name: "Übernehmen" }).click();
-  await expect(link).toHaveCount(0);
+  const blase = seite.locator(".linkblase");
+  const adresse = blase.getByRole("textbox", { name: "Adresse" });
+  await expect(adresse).toBeFocused();
+  await expect(adresse).toHaveValue("https://");
+  await adresse.fill("https://boku.ac.at");
+  await blase.getByRole("button", { name: "Übernehmen" }).click();
+  await expect(adresse).toHaveCount(0);
+  await expect(seite.getByRole("dialog")).toHaveCount(0);
   await expect(editor.locator('a[href="https://boku.ac.at"]')).toHaveText("Webseite");
   await expect(seite).toHaveURL(/\/notizen\/\d+\/$/);
 
@@ -75,6 +79,79 @@ test("Eigene Dialoge statt Browser-Dialog: Link im Editor, Notiz löschen", asyn
   await expect(seite).not.toHaveURL(/\/notizen\/\d+\/$/);
   await seite.goto("/notizen/?q=Dialogprobe");
   await expect(seite.getByRole("link", { name: /Dialogprobe/ })).toHaveCount(0);
+});
+
+test("Link-Blase: zeigen, öffnen, bearbeiten, entfernen", async ({ seiteFuer }) => {
+  const seite = await seiteFuer("planer");
+  seite.on("dialog", (d) => {
+    throw new Error(`Browser-Dialog aufgegangen: ${d.message()}`);
+  });
+  await seite.goto("/notizen/");
+  await seite.getByRole("link", { name: "Neue Notiz" }).click();
+  await seite.locator("#notiz-titel-eingabe").fill("Linkprobe");
+  await seite.locator("#notiz-titel-eingabe").press("Tab");
+  const editor = seite.locator("[data-editor='notiz-text'] [contenteditable='true']");
+  await editor.click();
+  await editorBereit(seite);
+  await seite.keyboard.type("Siehe Plan");
+  for (let i = 0; i < 4; i++) await seite.keyboard.press("Shift+ArrowLeft");
+
+  // Strg/⌘+K: Blase im Bearbeitungsmodus; Ziel auf derselben Seite, damit der neue Tab nichts von außen lädt
+  const ziel = new URL("/notizen/", seite.url()).href;
+  await seite.keyboard.press("ControlOrMeta+k");
+  const blase = seite.locator(".linkblase");
+  const adresse = blase.getByRole("textbox", { name: "Adresse" });
+  await adresse.fill(ziel);
+  await adresse.press("Enter");
+  const link = editor.locator("a");
+  await expect(link).toHaveAttribute("href", ziel);
+  await expect(link).toHaveText("Plan");
+
+  // Tastatur: Esc schließt (Fokus im Editor), Cursor in den Link zeigt sie wieder
+  await expect(blase.locator(".linkblase__adresse")).toHaveText(ziel.replace(/^https?:\/\//, ""));
+  await seite.keyboard.press("Escape");
+  await expect(blase).toBeHidden();
+  await expect(editor).toBeFocused();
+  await seite.keyboard.press("ArrowLeft");
+  await expect(blase).toBeVisible();
+  await seite.keyboard.press("Home");
+  await expect(blase).toBeHidden();
+
+  // Maus: darüberfahren zeigt sie, „Öffnen“ öffnet einen neuen Tab
+  await link.hover();
+  await expect(blase).toBeVisible();
+  const [tab] = await Promise.all([seite.context().waitForEvent("page"), blase.getByRole("link", { name: "Öffnen" }).click()]);
+  await expect(tab).toHaveURL(ziel);
+  await tab.close();
+
+  // Strg/⌘+Klick öffnet direkt, ein normaler Klick setzt nur den Cursor
+  const [tab2] = await Promise.all([seite.context().waitForEvent("page"), link.click({ modifiers: ["ControlOrMeta"] })]);
+  await expect(tab2).toHaveURL(ziel);
+  await tab2.close();
+  await link.click();
+  await expect(blase).toBeVisible();
+  expect(seite.context().pages()).toHaveLength(1);
+
+  // Bearbeiten: Esc bricht ab, Übernehmen setzt die Adresse und speichert
+  await blase.getByRole("button", { name: "Link bearbeiten" }).click();
+  await expect(adresse).toBeFocused();
+  await expect(adresse).toHaveValue(ziel);
+  await adresse.fill("https://example.com/x");
+  await adresse.press("Escape");
+  await expect(adresse).toHaveCount(0);
+  await expect(link).toHaveAttribute("href", ziel);
+  await blase.getByRole("button", { name: "Link bearbeiten" }).click();
+  await adresse.fill("https://example.com/x");
+  await blase.getByRole("button", { name: "Übernehmen" }).click();
+  await expect(link).toHaveAttribute("href", "https://example.com/x");
+  await expect(seite).toHaveURL(/\/notizen\/\d+\/$/);
+  await expect.poll(async () => (await seite.request.get(seite.url())).text()).toContain("[Plan](https://example.com/x)");
+
+  // Entfernen
+  await blase.getByRole("button", { name: "Link entfernen" }).click();
+  await expect(editor.locator("a")).toHaveCount(0);
+  await expect(editor).toHaveText("Siehe Plan");
+  await expect(blase).toBeHidden();
 });
 
 test("Editor: Schriftfarbe, Marker und Überschrift bleiben nach dem Neuladen", async ({ seiteFuer }) => {
