@@ -123,6 +123,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_einstellungen.py` | Einstellungsbereich: Schalter, Farbschema (hell, dunkel, wie am Gerät), Listen-Editor, Kalender mit Zeiträumen, Personen, Freigaben, Ansichten |
 | `tests/test_wiederholung.py` | Wiederkehrende Aufgaben: Regel (Monatsende, Intervalle, vierteljährlich und halbjährlich, Wochentage, Enddatum), Folgeaufgabe auf allen Wegen des Abhakens, kein Doppelanlegen, Unteraufgaben, nicht übernommene Daten, Eingabe im Detail |
 | `tests/test_raeume.py` | Räume: Liste in den Einstellungen (anlegen, umbenennen, sortieren, löschen auch wenn verwendet), Auswahl im Aufgabendetail (Rechte, Verlauf, nicht in der Zeile), Übernahme in die Folgeaufgabe, Filter „Raum“ in der Projektliste allein und kombiniert |
+| `tests/test_protokoll_kontext.py` | Änderungsprotokoll: Kontext neuer Einträge (Aufgabentitel, Projekt, Person), Feldnamen und Zeitraum, Link nur solange die Aufgabe existiert, ältere Einträge unverändert |
 | `tests/test_vorlagen.py` | Vorlagen ohne mehrzeilige `{# #}`-Kommentare (erscheinen sonst als Text) |
 | `tests/test_notizen_gemeinsam.py` | Notizen gemeinsam bearbeiten: Yjs-Änderungen speichern, nachholen und zusammenfassen, Anwesenheit, Stream (nur diese Notiz, endet ohne Freigabe), Rechte wie beim Bearbeiten |
 | `tests/test_editor_formatierung.py` | Formatierung aus dem Editor: Überschriften, Schriftfarbe und Marker, Bereinigung der Beschreibungen (HTML) und Anzeige der Notizen (Markdown) |
