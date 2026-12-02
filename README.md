@@ -19,6 +19,7 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
   eigenen Stufen
 - Doppelbelegung wird markiert, nie verhindert
 - Ansichten mit Freigaben je Person: nicht sehen, nur sehen oder bearbeiten
+- Reihenfolge der Personen je Ansicht für alle: per Griff ziehen oder nach Gruppe (Reihenfolge der Gruppen in den Einstellungen)
 - Lesekalender für alle ohne Planungsrecht, Tagesansicht am Handy, Drucken
 - Änderungen erscheinen sofort bei allen, die die Ansicht offen haben
 

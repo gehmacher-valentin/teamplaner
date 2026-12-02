@@ -172,6 +172,33 @@ export function duplikat(eintrag: Eintrag, personId: number, von: string, bis: s
   return { art: "freitext", text: eintrag.text, person_id: personId, von, bis };
 }
 
+// ---------- Reihenfolge der Personen (Zeilen) ----------
+
+/** Zielposition beim Ziehen einer Zeile: Anzahl der übrigen Zeilen, deren Mitte über dem Zeiger liegt.
+ * ``mitten``: senkrechte Mitte jeder Zeile, ``von``: Index der gezogenen Zeile. */
+export function zielZeile(mitten: number[], y: number, von: number): number {
+  return mitten.filter((m, i) => i !== von && m < y).length;
+}
+
+/** Neue Gesamtreihenfolge, wenn ``id`` in der sichtbaren (ggf. gefilterten) Liste an Position ``ziel`` rückt.
+ * Ausgeblendete Personen behalten ihren Platz; die verschobene landet direkt hinter ihrem neuen sichtbaren
+ * Vorgänger (bzw. vor dem neuen Nachfolger, wenn sie ganz nach oben rückt). */
+export function reihenfolgeVerschieben(alle: number[], sichtbar: number[], id: number, ziel: number): number[] {
+  const von = sichtbar.indexOf(id);
+  if (von < 0 || ziel === von) return alle;
+  const neuSichtbar = sichtbar.filter((x) => x !== id);
+  const stelle = Math.max(0, Math.min(ziel, neuSichtbar.length));
+  neuSichtbar.splice(stelle, 0, id);
+  const ergebnis = alle.filter((x) => x !== id);
+  if (stelle > 0) {
+    ergebnis.splice(ergebnis.indexOf(neuSichtbar[stelle - 1]) + 1, 0, id);
+  } else {
+    const nach = neuSichtbar[1];
+    ergebnis.splice(nach === undefined ? ergebnis.length : ergebnis.indexOf(nach), 0, id);
+  }
+  return ergebnis;
+}
+
 export function personentageText(eingeteilt: number, schaetzung: number | null): string {
   const zahl = (n: number) => (Number.isInteger(n) ? String(n) : n.toLocaleString(sprache() === "de" ? "de-AT" : "en-GB"));
   if (schaetzung === null) return t(eingeteilt === 1 ? "tag_anzahl" : "tage_anzahl", { n: zahl(eingeteilt) });

@@ -89,14 +89,17 @@
 .meldung.tp-info--gesetzt { background: var(--info-bg); border-color: var(--info-gelb-rand); color: var(--info-gelb-text); }
 .tp-tageswahl button.tp-info-punkt { box-shadow: inset 0 -4px 0 var(--info-gelb-rand); }
 
-.tp-gruppe {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 14px; background: var(--grau-bg);
-  border: 0; border-bottom: 1px solid var(--rand); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-  text-align: left; position: sticky; left: 0; color: var(--text);
+.tp-zeile { display: flex; border-bottom: 1px solid var(--rand); position: relative; }
+/* Reihenfolge der Personen: Griff vor dem Avatar, Einfügelinie beim Ziehen */
+.tp-person__griff { flex: none; align-self: center; margin-left: -10px; margin-right: -6px; touch-action: none; }
+.tp-zeile--zieht > * { opacity: 0.5; }
+.tp-zeile--einfuegen-vor::before, .tp-zeile--einfuegen-nach::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--akzent); z-index: 8; pointer-events: none;
 }
-.tp-gruppe__anzahl { font-weight: 500; color: var(--text-3); }
-
-.tp-zeile { display: flex; border-bottom: 1px solid var(--rand); }
+.tp-zeile--einfuegen-vor::before { top: -2px; }
+.tp-zeile--einfuegen-nach::after { bottom: -2px; }
+.tp-raster--zeile-zieht, .tp-raster--zeile-zieht * { cursor: grabbing !important; user-select: none; }
+@media print { .tp-person__griff { display: none !important; } }
 .tp-zeile--ich .tp-person { background: var(--ich-bg); box-shadow: inset 4px 0 0 var(--akzent); }
 .tp-zeile--archiviert .tp-person__name { color: var(--text-3); }
 
@@ -220,7 +223,6 @@ a.tp-balken:hover { color: var(--pf-fg); filter: brightness(0.97); }
 .tp-tageswahl button.tp-frei { background: var(--feiertag); }
 .tp-tageswahl button.tp-heute { border-color: var(--akzent); }
 .tp-tageswahl button[aria-pressed="true"] { background: var(--text); color: var(--auf-text); border-color: var(--text); }
-.tp-tagesansicht__gruppe { padding: 10px 14px; background: var(--grau-bg); border-bottom: 1px solid var(--rand); font-size: 14px; border-radius: 8px 8px 0 0; }
 .tp-tagesansicht__zeile { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--linie); }
 .tp-tagesansicht__zeile:last-child { border-bottom: 0; }
 .tp-tagesansicht__karten { display: flex; flex-direction: column; gap: 6px; }

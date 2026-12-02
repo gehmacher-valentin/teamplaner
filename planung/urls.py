@@ -10,6 +10,7 @@ urlpatterns = [
     path("einstellungen/ansichten/teamplaner/<int:pk>/", views.ansicht_bearbeiten, name="ansicht_bearbeiten"),
     path("einstellungen/ansichten/teamplaner/<int:pk>/loeschen/", views.ansicht_loeschen, name="ansicht_loeschen"),
     path("api/planung/ansichten", api.ansichten, name="api-ansichten"),
+    path("api/planung/ansichten/<str:ansicht>/personen", api.personen_reihenfolge, name="api-personen-reihenfolge"),
     path("api/planung/raster", api.raster_daten, name="api-raster"),
     path("api/planung/palette", api.palette, name="api-palette"),
     path("api/planung/einteilungen", api.einteilung_anlegen, name="api-einteilung-anlegen"),

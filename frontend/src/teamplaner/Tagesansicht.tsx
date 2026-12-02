@@ -13,14 +13,15 @@ interface Props {
   tagesfreigaben: Map<string, FreigabeTag> | null;
   freigabeName: string;
   heute: string;
-  gruppen: { id: number; name: string; personen: Person[] }[];
+  /** Personen in der Reihenfolge der Ansicht */
+  personen: Person[];
   eintraegeJePerson: Map<number, Eintrag[]>;
   aufgaben: Record<string, Aufgabe>;
   projekte: Record<string, Projekt>;
 }
 
 /** Lesekalender fürs Smartphone: ein Tag, darunter alle Personen mit ihren Karten. */
-export function Tagesansicht({ spalten, frei, infos, tagesfreigaben, freigabeName, heute, gruppen, eintraegeJePerson, aufgaben, projekte }: Props) {
+export function Tagesansicht({ spalten, frei, infos, tagesfreigaben, freigabeName, heute, personen, eintraegeJePerson, aufgaben, projekte }: Props) {
   const [tag, setTag] = useState(spalten.includes(heute) ? heute : spalten[0]);
   const aktiv = spalten.includes(tag) ? tag : spalten[0];
 
@@ -38,10 +39,9 @@ export function Tagesansicht({ spalten, frei, infos, tagesfreigaben, freigabeNam
       {frei.has(aktiv) && <div className="meldung">{t("feiertag_hinweis", { name: frei.get(aktiv) ?? "" })}</div>}
       {infos.has(aktiv) && <div className="meldung tp-info--gesetzt">{t("info")}: {infos.get(aktiv)}</div>}
       {tagesfreigaben && <FreigabeMeldung tag={tagesfreigaben.get(aktiv)} name={freigabeName} />}
-      {gruppen.map((g) => (
-        <section key={g.id} className="karte">
-          <h2 className="tp-tagesansicht__gruppe">{g.name}</h2>
-          {g.personen.map((p) => {
+      {personen.length > 0 && (
+        <section className="karte">
+          {personen.map((p) => {
             const eintraege = (eintraegeJePerson.get(p.id) ?? []).filter((e) => e.von <= aktiv && e.bis >= aktiv);
             return (
               <div key={p.id} className={`tp-tagesansicht__zeile${p.ich ? " tp-zeile--ich" : ""}`}>
@@ -72,7 +72,7 @@ export function Tagesansicht({ spalten, frei, infos, tagesfreigaben, freigabeNam
             );
           })}
         </section>
-      ))}
+      )}
     </div>
   );
 }

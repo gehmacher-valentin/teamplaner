@@ -5,9 +5,11 @@ import {
   istKopierbar,
   kalenderwoche,
   position,
+  reihenfolgeVerschieben,
   spuren,
   verschieben,
   zaehlendeTage,
+  zielZeile,
 } from "./logik";
 
 // Mo 19.10.2026 … So 01.11.2026, Mo 26.10. Nationalfeiertag; Wochenenden kommen vom Server als frei
@@ -94,5 +96,33 @@ describe("duplikat (Umschalttaste + Ziehen)", () => {
     expect(istKopierbar(einteilung)).toBe(true);
     expect(istKopierbar(freitext)).toBe(true);
     expect(duplikat(abwesenheit, 2, "2026-10-26", "2026-10-26")).toBeNull();
+  });
+});
+
+describe("Reihenfolge der Personen", () => {
+  it("verschiebt in der vollen Liste nach oben und unten", () => {
+    const alle = [1, 2, 3, 4];
+    expect(reihenfolgeVerschieben(alle, alle, 3, 0)).toEqual([3, 1, 2, 4]);
+    expect(reihenfolgeVerschieben(alle, alle, 1, 3)).toEqual([2, 3, 4, 1]);
+    expect(reihenfolgeVerschieben(alle, alle, 2, 2)).toEqual([1, 3, 2, 4]);
+    expect(reihenfolgeVerschieben(alle, alle, 2, 1)).toBe(alle); // unverändert
+    expect(reihenfolgeVerschieben(alle, alle, 9, 0)).toBe(alle); // unbekannt
+  });
+  it("lässt ausgeblendete Personen (Filter) an ihrem Platz", () => {
+    const alle = [1, 2, 3, 4, 5, 6];
+    const sichtbar = [2, 4, 6];
+    // 6 an die Spitze der sichtbaren: direkt vor 2, 1 bleibt davor
+    expect(reihenfolgeVerschieben(alle, sichtbar, 6, 0)).toEqual([1, 6, 2, 3, 4, 5]);
+    // 2 ans Ende der sichtbaren: direkt hinter 6
+    expect(reihenfolgeVerschieben(alle, sichtbar, 2, 2)).toEqual([1, 3, 4, 5, 6, 2]);
+    // 6 zwischen 2 und 4: direkt hinter 2
+    expect(reihenfolgeVerschieben(alle, sichtbar, 6, 1)).toEqual([1, 2, 6, 3, 4, 5]);
+  });
+  it("findet die Zielzeile aus der Zeigerhöhe", () => {
+    const mitten = [10, 30, 50, 70];
+    expect(zielZeile(mitten, 0, 2)).toBe(0);
+    expect(zielZeile(mitten, 35, 2)).toBe(2); // zwischen 30 und 50: bleibt
+    expect(zielZeile(mitten, 60, 0)).toBe(2); // unter 30 und 50, ohne sich selbst
+    expect(zielZeile(mitten, 99, 1)).toBe(3);
   });
 });

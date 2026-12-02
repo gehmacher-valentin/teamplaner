@@ -40,7 +40,7 @@ class AnsichtForm(forms.ModelForm):
 
     class Meta:
         model = TeamplanerAnsicht
-        fields = ["name", "bereiche", "personen"]
+        fields = ["name", "bereiche", "personen", "personen_sortierung"]
         widgets = {"bereiche": forms.CheckboxSelectMultiple, "personen": forms.CheckboxSelectMultiple}
 
     def __init__(self, *args, **kwargs):
@@ -50,10 +50,15 @@ class AnsichtForm(forms.ModelForm):
             auswahl = (auswahl | self.instance.personen.all()).distinct()
         self.fields["personen"].queryset = auswahl.select_related("bereich")
         self.fields["personen"].label_from_instance = lambda p: f"{p.anzeigename} · {p.bereich}"
+        # Auch im Teamplaner umschaltbar; fehlt das Feld (ältere Formulare), bleibt der bisherige Wert
+        self.fields["personen_sortierung"].required = False
         filter_ = (self.instance.filter or {}) if self.instance.pk else {}
         for feld in ["wochen", "gewerk", "projekt"]:
             if feld in filter_:
                 self.initial[feld] = filter_[feld]
+
+    def clean_personen_sortierung(self):
+        return self.cleaned_data.get("personen_sortierung") or self.instance.personen_sortierung
 
     def save(self, commit=True):
         d = self.cleaned_data

@@ -99,6 +99,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_routen.py` | jede Route ohne Anmeldung abgewiesen (läuft über alle URLs, kurze Ausnahmeliste mit Begründung) |
 | `tests/test_kalender.py` | Feiertage, zählende Tage, Doppelbelegung |
 | `tests/test_planung_api.py` | Einteilen, Verschieben, Konflikte, Feiertagsbestätigung, Protokoll |
+| `tests/test_personen_reihenfolge.py` | Reihenfolge der Personen je Ansicht: manuell speichern und laden, neue Personen hinten, Rechte, „Alle Personen“, nach Gruppe (Gruppenreihenfolge, mehrere Gruppen, ohne Gruppe am Ende), Gruppen in den Listen sortieren |
 | `tests/test_ablaeufe.py` | Einladung, Sperre, Erwähnungen, Konfliktschutz, Platzhalter (Weiterleitung der Benachrichtigungen), Meine Aufgaben mit betreuten Platzhaltern, Suche |
 | `tests/test_uebersetzung.py` | englische Übersetzung vollständig und kompiliert |
 | `tests/test_gantt.py` | Gantt-Freigaben, Termine, Abhängigkeiten, Ringschluss, Abgleich |

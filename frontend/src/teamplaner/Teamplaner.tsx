@@ -26,6 +26,7 @@ import {
   montagVon,
   plusTage,
   position,
+  reihenfolgeVerschieben,
   verschieben,
   type Position,
 } from "./logik";
@@ -33,7 +34,7 @@ import { Palette } from "./Palette";
 import { RasterAnsicht, type Vorschau } from "./Raster";
 import { Tagesansicht } from "./Tagesansicht";
 import { t } from "./texte";
-import type { Aufgabe, FreigabeTag, Eintrag, EintragArt, Optionen, PaletteDaten, Person, Projekt, Raster } from "./typen";
+import type { Aufgabe, FreigabeTag, Eintrag, EintragArt, Optionen, PaletteDaten, Person, PersonenSortierung, Projekt, Raster } from "./typen";
 
 interface Einstellungen {
   ansicht: string;
@@ -220,23 +221,13 @@ export function Teamplaner({ planen }: { planen: boolean }) {
       t.datum, { stufe: t.freigabe, name: t.freigabe ? namen.get(t.freigabe) ?? t.freigabe : "", von: t.freigabe ? t.freigabe_von : "" },
     ]));
   }, [raster]);
+  // Reihenfolge kommt vom Server (je Ansicht manuell oder nach Gruppe), ohne Gruppierung nach Bereich
   const personen = useMemo(
     () =>
       (raster?.personen ?? []).filter(
         (p) => (!e.bereich || p.bereich_id === e.bereich) && (!e.gewerk || p.gewerk_ids.includes(e.gewerk)),
       ),
     [raster, e.bereich, e.gewerk],
-  );
-  const gruppen = useMemo(
-    () =>
-      (raster?.bereiche ?? [])
-        .map((b) => ({
-          id: b.id,
-          name: b.name,
-          personen: personen.filter((p) => p.bereich_id === b.id).sort((a, c) => Number(c.ich) - Number(a.ich)),
-        }))
-        .filter((g) => g.personen.length > 0),
-    [raster, personen],
   );
   const eintraegeJePerson = useMemo(() => {
     const karte = new Map<number, Eintrag[]>();
@@ -405,6 +396,27 @@ export function Teamplaner({ planen }: { planen: boolean }) {
     [raster, frei],
   );
   const oeffnen = useCallback((eintrag: Eintrag) => setDialog({ art: "bearbeiten", eintrag }), []);
+
+  // ---------- Reihenfolge der Personen (gilt für alle mit dieser Ansicht) ----------
+  const reihenfolgeAendern = (personId: number, ziel: number) => {
+    if (!raster || !ansicht) return;
+    const ids = reihenfolgeVerschieben(raster.personen.map((p) => p.id), personen.map((p) => p.id), personId, ziel);
+    return speichern(async () => {
+      lokal((r) => {
+        const nachId = new Map(r.personen.map((p) => [p.id, p]));
+        return { ...r, personen: ids.map((id) => nachId.get(id)).filter((p): p is Person => !!p) };
+      });
+      await api.personenReihenfolge(ansicht.id, { ids });
+    });
+  };
+
+  const sortierungSetzen = (modus: PersonenSortierung) => {
+    if (!ansicht) return;
+    return speichern(async () => {
+      lokal((r) => ({ ...r, personen_sortierung: modus }));
+      await api.personenReihenfolge(ansicht.id, { modus });
+    });
+  };
 
   const infoSetzen = (datum: string, text: string) =>
     speichern(async () => {
@@ -595,6 +607,16 @@ export function Teamplaner({ planen }: { planen: boolean }) {
             </label>
           </>
         )}
+        {darfPlanen && raster?.reihenfolge_bearbeitbar && (
+          <label className="feld" title={t("reihenfolge_hinweis")}>
+            {t("reihenfolge")}
+            <select value={raster.personen_sortierung} aria-description={t("reihenfolge_hinweis")}
+              onChange={(ev) => sortierungSetzen(ev.target.value as PersonenSortierung)}>
+              <option value="manuell">{t("reihenfolge_manuell")}</option>
+              <option value="gruppe">{t("reihenfolge_gruppe")}</option>
+            </select>
+          </label>
+        )}
         <label className="feld feld--zeile">
           <input type="checkbox" checked={e.archivierte} onChange={(ev) => setE({ archivierte: ev.target.checked })} />
           {t("archivierte_anzeigen")}
@@ -631,18 +653,20 @@ export function Teamplaner({ planen }: { planen: boolean }) {
       {!raster ? (
         <div className="karte leer">{t("laedt")}</div>
       ) : mobil ? (
-        <Tagesansicht spalten={spalten} frei={frei} infos={infos} tagesfreigaben={tagesfreigaben} freigabeName={raster?.freigabe_name ?? ""} heute={heute} gruppen={gruppen} eintraegeJePerson={eintraegeJePerson}
+        <Tagesansicht spalten={spalten} frei={frei} infos={infos} tagesfreigaben={tagesfreigaben} freigabeName={raster?.freigabe_name ?? ""} heute={heute} personen={personen} eintraegeJePerson={eintraegeJePerson}
           aufgaben={raster.aufgaben} projekte={raster.projekte} />
       ) : (
         <DndContext sensors={sensoren} collisionDetection={pointerWithin} onDragStart={beimStart} onDragOver={beimUeber}
           onDragEnd={beimEnde} onDragCancel={() => { setVorschau(null); setZiehen(null); }}>
           <div className="tp-haupt">
             <section className="tp-rahmen karte">
-              {gruppen.length === 0 ? (
+              {personen.length === 0 ? (
                 <div className="leer">{t("keine_personen")}</div>
               ) : (
                 <RasterAnsicht
-                  spalten={spalten} frei={frei} heute={heute} gruppen={gruppen} eintraegeJePerson={eintraegeJePerson}
+                  spalten={spalten} frei={frei} heute={heute} personen={personen} eintraegeJePerson={eintraegeJePerson}
+                  sortierbar={darfPlanen && raster.reihenfolge_bearbeitbar && raster.personen_sortierung === "manuell"}
+                  onReihenfolge={reihenfolgeAendern}
                   konflikte={konflikte} aufgaben={raster.aufgaben} projekte={raster.projekte} planen={darfPlanen}
                   gedimmt={gedimmt} vorschau={vorschau} onOeffnen={oeffnen} onLoeschen={loeschen} onGroesse={groesse}
                   infos={infos} infoBearbeitbar={darfPlanen && raster.info_bearbeitbar} onInfo={infoSetzen}

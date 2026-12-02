@@ -51,9 +51,11 @@ class Raum(models.Model):
 
 class Gewerk(models.Model):
     name = models.CharField(_("Name"), max_length=100, unique=True)
+    # Reihenfolge der Gruppen, z. B. im Teamplaner bei „Personen nach Gruppe“
+    sortierung = models.PositiveIntegerField(_("Sortierung"), default=0)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["sortierung", "name"]
         verbose_name = _("Gruppe")
         verbose_name_plural = _("Gruppe")
 
@@ -372,6 +374,13 @@ class Protokolleintrag(models.Model):
         return f"{self.zeitpunkt:%d.%m.%Y %H:%M} {self.objekt_typ} {self.aktion}"
 
 
+class PersonenSortierung(models.TextChoices):
+    """Reihenfolge der Personen im Teamplaner je Ansicht."""
+
+    MANUELL = "manuell", _("Manuell")
+    GRUPPE = "gruppe", _("Nach Gruppe")
+
+
 class Systemeinstellungen(models.Model):
     """Globale Schalter für alle (eine Zeile, pk=1); ändern darf nur Admin."""
 
@@ -379,6 +388,12 @@ class Systemeinstellungen(models.Model):
     freigabe_name = models.CharField(_("Name der Tagesfreigabe"), max_length=40, blank=True)
     organisation = models.CharField(_("Organisationsname"), max_length=100, blank=True)
     mail_versand = models.BooleanField(_("E-Mail-Versand"), default=True)
+    # Reihenfolge der Personen in der Teamplaner-Ansicht „Alle Personen“ (eigene Ansichten speichern sie selbst)
+    personen_sortierung = models.CharField(
+        _("Reihenfolge der Personen"), max_length=10, choices=PersonenSortierung.choices,
+        default=PersonenSortierung.MANUELL,
+    )
+    personen_reihenfolge = models.JSONField(default=list, blank=True)
 
     class Meta:
         verbose_name = _("Systemeinstellungen")

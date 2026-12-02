@@ -4,7 +4,7 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
-from kern.models import Bereich, Konto, Person
+from kern.models import Bereich, Konto, Person, PersonenSortierung
 from projekte.models import Aufgabe
 
 
@@ -179,6 +179,12 @@ class TeamplanerAnsicht(models.Model):
         Person, blank=True, related_name="ansichten", verbose_name=_("Einzelne Personen")
     )
     filter = models.JSONField(default=dict, blank=True)
+    # Reihenfolge der Personen für alle, die die Ansicht sehen: manuell (Liste von Personen-IDs) oder nach Gruppe
+    personen_sortierung = models.CharField(
+        _("Reihenfolge der Personen"), max_length=10, choices=PersonenSortierung.choices,
+        default=PersonenSortierung.MANUELL,
+    )
+    personen_reihenfolge = models.JSONField(default=list, blank=True)
     erstellt_von = models.ForeignKey(
         Person, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
