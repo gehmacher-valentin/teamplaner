@@ -143,7 +143,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `frontend/e2e/09-meine-aufgaben.spec.ts` | Abgehakte Aufgaben 5 s sichtbar, rückgängig, Folgeaufgabe danach (Meine Aufgaben, Projektliste); betreute Platzhalter in drei Breiten; Einteilungen nebeneinander |
 | `frontend/e2e/10-anhaenge.spec.ts` | Anhänge über die Kachel: auswählen, ziehen, verwerfen, hochladen, zu große Datei, Auswahl in der Seitenleiste, Rückfrage beim Verlassen, Notizen; PDF mit Vorschau der ersten Seite (Aufgabe, Seitenleiste, Notiz) |
 | `frontend/e2e/11-navigation.spec.ts` | Seitennavigation am Desktop: bleibt beim Scrollen stehen, nur die Projektliste scrollt, Verwaltung unten, aktives Projekt sichtbar, Scrollposition beim Seitenwechsel, niedriges Fenster (legt viele Projekte an, läuft deshalb nach den Abläufen mit Projektlisten) |
-| `frontend/e2e/12-feiern.spec.ts` | Feieranimation: alle Figuren über „Nächste Figur“, Einhorn per Lottie, Abhaken feiert, bei „Bewegung reduzieren“ ohne Bewegung in der Mitte |
+| `frontend/e2e/12-feiern.spec.ts` | Feieranimation: alle Figuren über „Nächste Figur“, Einhorn per Lottie, Abhaken feiert, auch bei „Bewegung reduzieren“ voll animiert |
 
 Dazu prüft `shellcheck` die Betriebs- und Bauskripte.
 

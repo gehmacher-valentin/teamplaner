@@ -1850,10 +1850,6 @@ dialog::backdrop { background: var(--backdrop); }
 .feier__spur--aus { opacity: 0; }
 .feier__funke { position: absolute; display: block; }
 
-/* „Bewegung reduzieren“: Figur in der Mitte nur ein- und ausblenden, ohne Bewegung */
-.feier--ruhig .feier__figur { left: 50%; top: 45%; transform: translate(-50%, -50%); animation: feier-einblenden 1.8s ease forwards; }
-.feier--ruhig .feier__bild { width: 150px; height: 150px; }
-
 @keyframes feier-konfetti {
   0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
   85% { opacity: 1; }
@@ -1863,9 +1859,6 @@ dialog::backdrop { background: var(--backdrop); }
   0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
   45% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(calc(var(--dreh) * 0.5)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
   100% { opacity: 0; transform: translate(calc(var(--dx) * 1.2), calc(var(--dy) + 45vh)) rotate(var(--dreh)); }
-}
-@keyframes feier-einblenden {
-  0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; }
 }
 .symbol-gedaempft { color: var(--text-3); flex: none; }
 .symbol-griff { color: var(--symbol); flex: none; }

@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { FIGUREN, naechsteFigur } from "./feiern";
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FIGUREN, feiern, naechsteFigur } from "./feiern";
+
+const einhorn = vi.hoisted(() => ({ einhornFliegen: vi.fn() }));
+vi.mock("./feiern/einhorn", () => einhorn);
 
 describe("naechsteFigur", () => {
   const namen = FIGUREN.map((f) => f.name);
@@ -34,5 +38,36 @@ describe("FIGUREN", () => {
       "einhorn", "rakete", "ufo", "kaenguru", "trex", "flamingo", "otter", "lama", "geist", "partygesicht", "pinata",
     ]);
     for (const f of FIGUREN) expect(Boolean(f.bild), f.name).toBe(f.name !== "einhorn");
+  });
+});
+
+describe("feiern bei „Bewegung reduzieren“", () => {
+  beforeEach(() => {
+    // Systemeinstellung „Bewegung reduzieren“ an; jsdom kennt matchMedia und decode() nicht
+    window.matchMedia = vi.fn().mockImplementation((abfrage: string) => ({
+      matches: abfrage.includes("reduce"), media: abfrage, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    HTMLImageElement.prototype.decode = () => Promise.resolve();
+    window.sessionStorage.clear();
+  });
+  afterEach(() => {
+    document.querySelectorAll(".feier").forEach((e) => e.remove());
+    vi.restoreAllMocks();
+    einhorn.einhornFliegen.mockClear();
+  });
+
+  it("spielt die volle Animation mit Flug und Konfetti", async () => {
+    feiern("rakete");
+    await vi.waitFor(() => expect(document.querySelector(".feier")).not.toBeNull());
+    const huelle = document.querySelector(".feier")!;
+    expect(huelle.className).toBe("feier feier--rakete");
+    expect(huelle.querySelectorAll(".feier__konfetti").length).toBeGreaterThan(0);
+  });
+
+  it("das Einhorn ist auswählbar", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    feiern();
+    await vi.waitFor(() => expect(einhorn.einhornFliegen).toHaveBeenCalledOnce());
+    expect(window.sessionStorage.getItem("teamplaner-letzte-feier")).toBe("einhorn");
   });
 });
