@@ -150,11 +150,11 @@ def test_aufgabe_pdf_mit_vorschau(konten, aufgabe, medien):
     assert f'href="/anhaenge/{anhang.pk}/" target="_blank"' in seite  # Klick öffnet das PDF
     antwort = angemeldet(konten[L]).get(f"/anhaenge/{anhang.pk}/vorschau/")
     assert antwort.status_code == 200 and antwort["Content-Type"] == "image/webp"
-    assert antwort["X-Content-Type-Options"] == "nosniff" and antwort["Cache-Control"] == "private"
+    assert antwort["X-Content-Type-Options"] == "nosniff" and antwort["Cache-Control"] == "no-store"
     assert antwort["Content-Security-Policy"].startswith("default-src 'none'")
     assert bild(b"".join(antwort.streaming_content)).size == (480, 640)
     pdf = c.get(f"/anhaenge/{anhang.pk}/")
-    assert pdf["Content-Type"] == "application/pdf" and pdf["Cache-Control"] == "private"
+    assert pdf["Content-Type"] == "application/pdf" and pdf["Cache-Control"] == "no-store"
 
 
 def test_aufgabe_in_der_seitenleiste(konten, aufgabe, medien):
@@ -212,7 +212,7 @@ def test_notiz_pdf_mit_vorschau_und_rechten(konten, ordner, medien):
     adresse = f"/notizen/anhaenge/{anhang.pk}/vorschau/"
     antwort = angemeldet(konten[L]).get(adresse)
     assert antwort.status_code == 200 and antwort["Content-Type"] == "image/webp"
-    assert antwort["X-Content-Type-Options"] == "nosniff" and antwort["Cache-Control"] == "private"
+    assert antwort["X-Content-Type-Options"] == "nosniff" and "no-store" in antwort["Cache-Control"]
     assert angemeldet(konten[A]).get(adresse).status_code == 200  # Admin sieht alle Gruppenordner
     assert angemeldet(konten[BL]).get(adresse).status_code == 403  # Ordner nicht freigegeben
     assert Client().get(adresse).status_code == 302

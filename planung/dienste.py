@@ -6,19 +6,28 @@ und Live-Benachrichtigung der anderen Clients (``pg_notify``).
 """
 
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.db import connection, transaction
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from kern.hilfen import als_zahl
+from kern.models import Person, PersonenSortierung
 from kern.protokoll import aenderungen, protokollieren
 from zusammenarbeit.dienste import einteilung_benachrichtigen
 
-from . import rechte
+from . import raster, rechte
 from .kalender import freie_tage_mit_wochenende
-from .models import Abwesenheit, Einteilung, FreigabeStufe, Freitext, Tagesfreigabe, TagesInfo
+from .models import (
+    Abwesenheit,
+    Einteilung,
+    FreigabeStufe,
+    Freitext,
+    Tagesfreigabe,
+    TagesInfo,
+    TeamplanerAnsicht,
+)
 
 MAX_TAGE = 366
 MAX_INFO_ZEICHEN = 120
@@ -196,8 +205,10 @@ def _aendern(modell, art, konto, objekt_id, *, version, person=None, von=None, b
             objekt.text = text
         objekt.version += 1
         objekt.save()
+        # Kontext: Person und Zeitraum nach der Änderung, auch wenn sie sich nicht geändert haben
         protokollieren(konto, art, objekt.pk, "geaendert", aenderungen(alt, _protokolldaten(objekt)),
-                       aufgabe_id=getattr(objekt, "aufgabe_id", None))
+                       aufgabe_id=getattr(objekt, "aufgabe_id", None),
+                       kontext={"person": objekt.person, "von": objekt.von, "bis": objekt.bis})
         _melden(art, "geaendert", objekt, [alt_person.pk, neue_person.pk],
                 min(alt_von, neu_von), max(alt_bis, neu_bis), konto, client_id)
         if modell is Einteilung:
@@ -284,6 +295,54 @@ def freitext_aendern(konto, freitext_id, *, text=None, **kwargs):
 
 def freitext_loeschen(konto, freitext_id, **kwargs):
     _loeschen(Freitext, "freitext", konto, freitext_id, **kwargs)
+
+
+# --- Reihenfolge der Personen je Ansicht ---
+
+def personen_reihenfolge_setzen(konto, ansicht_id, *, ids=None, modus=None, client_id=None):
+    """Sortiermodus (manuell/nach Gruppe) und/oder manuelle Reihenfolge einer Ansicht speichern.
+
+    ``ids``: Personen in der neuen Reihenfolge (meist die gerade sichtbaren). Bisher gespeicherte Personen, die
+    nicht dabei sind (z. B. ausgeblendete Archivierte), folgen dahinter; Personen außerhalb der Ansicht entfallen.
+    Die manuelle Reihenfolge bleibt auch im Modus „nach Gruppe“ gespeichert.
+    """
+    if not rechte.darf_reihenfolge_aendern(konto, ansicht_id):
+        raise PlanungsFehler(
+            "keine_berechtigung", _("Sie dürfen die Reihenfolge in dieser Ansicht nicht ändern."), status=403,
+        )
+    if modus is not None and modus not in PersonenSortierung.values:
+        raise PlanungsFehler("ungueltig", _("Ungültige Eingabe."))
+    if ids is not None and (not isinstance(ids, list)
+                            or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids)):
+        raise PlanungsFehler("ungueltig", _("Ungültige Eingabe."))
+    ablage = raster.reihenfolge_ablage(ansicht_id)
+    with transaction.atomic():
+        ablage = type(ablage).objects.select_for_update().get(pk=ablage.pk)
+        daten, felder = {}, []
+        if ids is not None:
+            in_ansicht = set(raster.personen_der_ansicht(konto, ansicht_id).order_by().values_list("pk", flat=True))
+            neu = list(dict.fromkeys(i for i in ids if i in in_ansicht))
+            gesetzt = set(neu)
+            neu += [i for i in ablage.personen_reihenfolge if i in in_ansicht and i not in gesetzt]
+            if neu != ablage.personen_reihenfolge:
+                ablage.personen_reihenfolge = neu
+                felder.append("personen_reihenfolge")
+                namen = dict(Person.objects.filter(pk__in=neu).values_list("pk", "anzeigename"))
+                daten["reihenfolge"] = [namen[i] for i in neu]
+        if modus is not None and modus != ablage.personen_sortierung:
+            daten["personen_sortierung"] = [ablage.personen_sortierung, modus]
+            ablage.personen_sortierung = modus
+            felder.append("personen_sortierung")
+        if not felder:
+            return ablage
+        ablage.save(update_fields=felder)
+        ist_ansicht = isinstance(ablage, TeamplanerAnsicht)
+        name = ablage.name if ist_ansicht else _("Alle Personen")
+        protokollieren(konto, "ansicht", ablage.pk if ist_ansicht else None,
+                       "sortiert" if "reihenfolge" in daten else "geaendert", {"name": name, **daten})
+        heute = date.today()
+        _melden("reihenfolge", "geaendert", ablage, [], heute, heute, konto, client_id, alle=True)
+    return ablage
 
 
 # --- Tagesinfo (Info-Zeile unter den Wochentagen, für alle sichtbar) ---

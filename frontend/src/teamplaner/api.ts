@@ -1,6 +1,6 @@
 import { csrfToken, zurAnmeldung } from "../lib/csrf";
 import { t } from "./texte";
-import type { Abwesenheit, Einteilung, Freitext, Optionen, PaletteDaten, Raster } from "./typen";
+import type { Abwesenheit, Einteilung, Freitext, Optionen, PaletteDaten, PersonenSortierung, Raster } from "./typen";
 
 /** Kennung dieses Browser-Tabs – eigene Änderungen werden im Live-Stream ignoriert. */
 export const CLIENT_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -92,6 +92,9 @@ export const api = {
     anfrage<Freitext>("PATCH", `/api/planung/freitexte/${id}`, daten),
   freitextLoeschen: (id: number, version: number) =>
     anfrage<void>("DELETE", `/api/planung/freitexte/${id}?version=${version}`),
+
+  personenReihenfolge: (ansicht: string, daten: { ids?: number[]; modus?: PersonenSortierung }) =>
+    anfrage<{ ids: number[]; modus: PersonenSortierung }>("PATCH", `/api/planung/ansichten/${encodeURIComponent(ansicht)}/personen`, daten),
 
   tagesinfo: (datum: string, text: string) =>
     anfrage<{ datum: string; text: string }>("PUT", `/api/planung/tagesinfo/${datum}`, { text }),

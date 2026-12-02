@@ -126,7 +126,7 @@ test("Im Teamplaner einteilen: Palette steht auf der Aufgabe, Filter zurückgese
   await expect(seite.locator(".tp-raster")).toBeVisible();
   const filter = seite.locator("#tp-filter-optionen");
   await seite.getByRole("button", { name: "Filter" }).click();
-  const gruppe = filter.getByLabel("Gruppe");
+  const gruppe = filter.getByLabel(/^Gruppe/);
   const andere = await gruppe.locator("option").evaluateAll((o) =>
     o.map((x) => [(x as HTMLOptionElement).value, x.textContent ?? ""]).find(([v, n]) => v && n !== "Fertigung")![0]);
   await gruppe.selectOption(andere);
@@ -147,7 +147,7 @@ test("Im Teamplaner einteilen: Palette steht auf der Aufgabe, Filter zurückgese
   await expect(palette.getByLabel("Projekt")).toHaveValue(projektId!);
   await expect(palette.getByRole("searchbox")).toHaveValue(AUFGABE);
   await expect(seite.getByRole("button", { name: `${AUFGABE} – auf Person und Tag ziehen` })).toBeVisible();
-  await expect(filter.getByLabel("Gruppe")).toHaveValue("");
+  await expect(filter.getByLabel(/^Gruppe/)).toHaveValue("");
   await expect(filter.getByLabel("Bereich")).toHaveValue("");
   await expect(filter.getByLabel("Projekt")).toHaveValue("");
   await expect(filter.getByLabel("Archivierte anzeigen")).not.toBeChecked();

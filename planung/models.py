@@ -4,7 +4,7 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
-from kern.models import Bereich, Konto, Person
+from kern.models import Bereich, Konto, Person, PersonenSortierung
 from projekte.models import Aufgabe
 
 
@@ -179,6 +179,12 @@ class TeamplanerAnsicht(models.Model):
         Person, blank=True, related_name="ansichten", verbose_name=_("Einzelne Personen")
     )
     filter = models.JSONField(default=dict, blank=True)
+    # Reihenfolge der Personen für alle, die die Ansicht sehen: manuell (Liste von Personen-IDs) oder nach Gruppe
+    personen_sortierung = models.CharField(
+        _("Reihenfolge der Personen"), max_length=10, choices=PersonenSortierung.choices,
+        default=PersonenSortierung.MANUELL,
+    )
+    personen_reihenfolge = models.JSONField(default=list, blank=True)
     erstellt_von = models.ForeignKey(
         Person, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
@@ -221,3 +227,26 @@ class AnsichtFreigabe(models.Model):
 
     def __str__(self):
         return f"{self.ansicht} → {self.konto.person} ({self.get_recht_display()})"
+
+
+class AnsichtBereichFreigabe(models.Model):
+    """Freigabe einer Ansicht an einen ganzen Bereich: gilt für alle Personen, die gerade im Bereich sind.
+
+    Wird beim Prüfen über ``person.bereich`` aufgelöst (kern.freigaben), gilt also auch für später
+    aufgenommene Personen und endet beim Bereichswechsel. Ausschließlich additiv: das effektive Recht ist
+    das höchste aus eigener Freigabe und Bereich; ``bearbeiten`` wirkt nur ab Rolle Planer:in.
+    """
+
+    ansicht = models.ForeignKey(TeamplanerAnsicht, on_delete=models.CASCADE, related_name="bereich_freigaben")
+    bereich = models.ForeignKey(Bereich, on_delete=models.CASCADE, related_name="ansicht_freigaben")
+    recht = models.CharField(_("Recht"), max_length=20, choices=Recht.choices)
+
+    class Meta:
+        verbose_name = _("Bereichsfreigabe")
+        verbose_name_plural = _("Bereichsfreigaben")
+        constraints = [
+            models.UniqueConstraint(fields=["ansicht", "bereich"], name="bereich_freigabe_eindeutig"),
+        ]
+
+    def __str__(self):
+        return f"{self.ansicht} → {self.bereich} ({self.get_recht_display()})"

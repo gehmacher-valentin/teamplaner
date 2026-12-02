@@ -11,14 +11,16 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 ## Funktionen
 
 **Teamplaner**
-- Aufgabe auf Person und Tag ziehen, Balken verschieben, verlängern, kürzen, alles rückgängig machbar
+- Aufgabe auf Person und Tag ziehen, Balken verschieben (mit Umschalttaste kopieren), verlängern, kürzen, alles rückgängig machbar
 - Eine Aufgabe beliebig oft einteilen: mehrere Personen parallel, auch mit Unterbrechungen
 - Österreichische Feiertage automatisch, zusätzliche freie Tage, Abwesenheiten ohne Grund, Freitext-Einträge je Person (z. B. „Schulung“, nur als Hinweis);
   Wochenenden sichtbar und wie Feiertage behandelt
 - Info-Zeile je Tag für alle sichtbar, optional eine Zeile „Tagesfreigabe“ mit frei wählbarem Namen und
   eigenen Stufen
 - Doppelbelegung wird markiert, nie verhindert
-- Ansichten mit Freigaben je Person: nicht sehen, nur sehen oder bearbeiten
+- Ansichten mit Freigaben je Person oder ganzem Bereich (gilt auch für später aufgenommene): nicht sehen, nur sehen
+  oder bearbeiten
+- Reihenfolge der Personen je Ansicht für alle: per Griff ziehen oder nach Gruppe (Reihenfolge der Gruppen in den Einstellungen)
 - Lesekalender für alle ohne Planungsrecht, Tagesansicht am Handy, Drucken
 - Änderungen erscheinen sofort bei allen, die die Ansicht offen haben
 
@@ -49,7 +51,8 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 - Platzhalter-Personen ohne Konto, z. B. für Aushilfen
 - Einladung und „Passwort vergessen“ per E-Mail; E-Mail-Benachrichtigungen fein einstellbar
 - Profilfoto, Feieranimation beim Abhaken (beides optional); iPhone-Fotos (HEIC) werden beim Hochladen zu JPEG
-- Anhänge als Kacheln mit Vorschau: Fotos und bei PDFs die erste Seite
+- Anhänge als Kacheln mit Vorschau: Fotos und bei PDFs die erste Seite; Fotos öffnen im Overlay mit
+  Blättern, Zoom und Download
 - Änderungsprotokoll, in der Datenbank gegen Ändern und Löschen geschützt
 - Admin-Übersicht der Anhänge nach Größe und Datum, um Speicherplatz freizugeben
 

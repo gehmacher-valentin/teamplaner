@@ -2,6 +2,8 @@
 
 export type Recht = "sehen" | "bearbeiten";
 
+export type PersonenSortierung = "manuell" | "gruppe";
+
 export interface Ansicht {
   id: string;
   name: string;
@@ -104,6 +106,10 @@ export interface Raster {
   heute: string;
   /** Info-Zeile bearbeiten (wer im Teamplaner planen darf) */
   info_bearbeitbar: boolean;
+  /** Reihenfolge der Personen dieser Ansicht (gilt für alle): manuell gezogen oder nach Gruppe */
+  personen_sortierung: PersonenSortierung;
+  /** Reihenfolge und Modus ändern (wer die Ansicht bearbeiten darf) */
+  reihenfolge_bearbeitbar: boolean;
   /** Tagesfreigabe setzen (eigener Haken am Konto, unabhängig von der Rolle) */
   freigabe_bearbeitbar: boolean;
   /** Zeile „Tagesfreigabe“ anzeigen (globale Einstellung) */

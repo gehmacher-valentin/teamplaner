@@ -11,12 +11,11 @@ from django.views.decorators.http import require_POST
 from kern import freigaben
 from kern import rechte as kern_rechte
 from kern.hilfen import einstellungsseite, erfordert
-from kern.models import Bereich
 from kern.protokoll import protokollieren
 from projekte.models import Projekt
 
 from . import rechte
-from .models import GanttAnsicht, GanttFreigabe
+from .models import GanttAnsicht, GanttBereichFreigabe, GanttFreigabe
 
 
 @erfordert(kern_rechte.darf_lesen)
@@ -49,25 +48,24 @@ def ansicht_bearbeiten(request, pk=None):
     """Gleiche Freigabe-Logik wie bei den Teamplaner-Ansichten (kern.freigaben)."""
     ansicht = get_object_or_404(GanttAnsicht, pk=pk) if pk else None
     form = GanttAnsichtForm(request.POST or None, instance=ansicht)
-    konten = freigaben.konten()
-    bisher = dict(GanttFreigabe.objects.filter(ansicht=ansicht).values_list("konto_id", "recht")) if ansicht else {}
+    bauteil = freigaben.Formular(GanttFreigabe, GanttBereichFreigabe, ansicht,
+                                 request.POST if request.method == "POST" else None)
 
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             if ansicht is None:
                 form.instance.sortierung = (GanttAnsicht.objects.aggregate(m=Max("sortierung"))["m"] or 0) + 10
             gespeichert = form.save()
-            neu = freigaben.aus_formular(konten, request.POST)
-            geaendert = freigaben.speichern(GanttFreigabe, gespeichert, neu, bisher)
+            geaendert = bauteil.speichern(gespeichert)
             protokollieren(request.user, "gantt_ansicht", gespeichert.pk, "geaendert" if ansicht else "angelegt", {
-                "name": gespeichert.name, "projekte": [p.name for p in gespeichert.projekte.all()], "freigaben": geaendert,
+                "name": gespeichert.name, "projekte": [p.name for p in gespeichert.projekte.all()],
+                **{k: v for k, v in geaendert.items() if v or k == "freigaben"},
             })
         messages.success(request, _("Gantt-Ansicht „%(name)s“ gespeichert.") % {"name": gespeichert.name})
         return _zur_liste()
 
-    zeilen = freigaben.zeilen(konten, bisher, request.POST if request.method == "POST" else None)
-    return einstellungsseite(request, "gantt/ansicht_bearbeiten.html", "ansichten", ansicht=ansicht, form=form, zeilen=zeilen,
-                             bereiche=Bereich.objects.all(), zusammenfassung=freigaben.zusammenfassung(z["recht"] for z in zeilen))
+    return einstellungsseite(request, "gantt/ansicht_bearbeiten.html", "ansichten", ansicht=ansicht, form=form,
+                             **bauteil.kontext())
 
 
 @require_POST

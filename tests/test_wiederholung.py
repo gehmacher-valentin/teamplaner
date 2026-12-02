@@ -256,7 +256,9 @@ def test_rueckgaengig_nimmt_unberuehrte_folgeaufgabe_zurueck(client_fuer, konten
     neu = folge(wiederkehrend)
     antwort = c.post(f"/aufgaben/{wiederkehrend.pk}/erledigt/", {"erledigt": "0", "zeile": "1", "folge": neu.pk},
                      HTTP_HX_REQUEST="true")
-    assert antwort.status_code == 200 and "data-erledigt" not in antwort.content.decode()
+    # Die verantwortliche Person ist über die Folgeaufgabe Mitglied geworden und sieht die Statusauswahl
+    # (data-erledigt-status); die Zeile selbst ist nicht mehr erledigt
+    assert antwort.status_code == 200 and "data-erledigt>" not in antwort.content.decode()
     wiederkehrend.refresh_from_db()
     assert not wiederkehrend.status.ist_erledigt
     assert not Aufgabe.objects.filter(pk=neu.pk).exists()

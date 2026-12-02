@@ -1,8 +1,8 @@
 """Wer im Teamplaner wen sehen und einteilen darf.
 
 * Admin und Bereichsleitung: alle Personen sehen und einteilen.
-* Alle anderen: Personen aus Ansichten, die ihnen freigegeben sind („sehen“ oder
-  „bearbeiten“). Die eigene Einteilung ist immer sichtbar.
+* Alle anderen: Personen aus Ansichten, die ihnen oder ihrem Bereich freigegeben sind („sehen“ oder
+  „bearbeiten“, je das höchste aus beiden, siehe kern.freigaben). Die eigene Einteilung ist immer sichtbar.
 * Einteilen: Rolle ab Planer:in **und** Freigabe „bearbeiten“ auf eine Ansicht, die die
   Person enthält. Es gilt das höchste Recht über alle Ansichten.
 * Archivierte Personen bekommen keine neuen oder geänderten Einteilungen.
@@ -10,10 +10,11 @@
 
 from django.db.models import Q
 
+from kern import freigaben as kern_freigaben
 from kern import rechte
 from kern.models import Person
 
-from .models import AnsichtFreigabe, Recht, TeamplanerAnsicht
+from .models import AnsichtBereichFreigabe, AnsichtFreigabe, Recht, TeamplanerAnsicht
 
 
 def _personen_in_ansichten(ansicht_ids):
@@ -35,9 +36,7 @@ def freigaben(konto):
     darf_bearbeiten = rechte.darf_planen(konto)
     return {
         ansicht_id: (Recht.BEARBEITEN if recht == Recht.BEARBEITEN and darf_bearbeiten else Recht.SEHEN)
-        for ansicht_id, recht in AnsichtFreigabe.objects.filter(konto=konto).values_list(
-            "ansicht_id", "recht"
-        )
+        for ansicht_id, recht in kern_freigaben.fuer_konto(AnsichtFreigabe, AnsichtBereichFreigabe, konto).items()
     }
 
 
@@ -83,6 +82,19 @@ def darf_tagesfreigabe(konto):
     """Tagesfreigabe setzen: nur mit dem Haken am Konto und mit Zugang zum Teamplaner, ohne Sonderrecht
     für Admin oder Bereichsleitung."""
     return bool(getattr(konto, "darf_tagesfreigabe", False)) and hat_planungsansicht(konto)
+
+
+def darf_reihenfolge_aendern(konto, ansicht_id):
+    """Reihenfolge der Personen einer Ansicht ändern: wer die Ansicht bearbeiten darf (Freigabe „bearbeiten“ ab
+    Planer:in, Admin und Bereichsleitung alle). „Alle Personen“ (``"alle"``) nur Admin und Bereichsleitung,
+    „Nur ich“ hat nichts zu ordnen."""
+    if ansicht_id == "alle":
+        return rechte.sieht_alles_im_teamplaner(konto)
+    try:
+        pk = int(ansicht_id)
+    except (TypeError, ValueError):
+        return False
+    return freigaben(konto).get(pk) == Recht.BEARBEITEN
 
 
 def sichtbare_ansichten(konto):

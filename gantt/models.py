@@ -3,7 +3,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from kern.models import Konto, Person
+from kern.models import Bereich, Konto, Person
 from planung.models import Recht
 from projekte.models import Projekt
 
@@ -42,3 +42,19 @@ class GanttFreigabe(models.Model):
 
     def __str__(self):
         return f"{self.ansicht} → {self.konto.person} ({self.get_recht_display()})"
+
+
+class GanttBereichFreigabe(models.Model):
+    """Wie AnsichtBereichFreigabe im Teamplaner: gilt für alle, die gerade im Bereich sind."""
+
+    ansicht = models.ForeignKey(GanttAnsicht, on_delete=models.CASCADE, related_name="bereich_freigaben")
+    bereich = models.ForeignKey(Bereich, on_delete=models.CASCADE, related_name="gantt_freigaben")
+    recht = models.CharField(_("Recht"), max_length=20, choices=Recht.choices)
+
+    class Meta:
+        verbose_name = _("Gantt-Bereichsfreigabe")
+        verbose_name_plural = _("Gantt-Bereichsfreigaben")
+        constraints = [models.UniqueConstraint(fields=["ansicht", "bereich"], name="gantt_bereich_freigabe_eindeutig")]
+
+    def __str__(self):
+        return f"{self.ansicht} → {self.bereich} ({self.get_recht_display()})"

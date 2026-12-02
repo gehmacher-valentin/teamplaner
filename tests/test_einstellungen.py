@@ -164,9 +164,11 @@ def test_reihenfolge_ziehen(client_fuer, konten):
     assert antwort.status_code == 204
     assert list(Status.objects.values_list("pk", flat=True)) == neu
     assert Protokolleintrag.objects.filter(objekt_typ="status", aktion="sortiert").exists()
-    # unvollständig oder nicht ziehbar (Gewerke sind alphabetisch)
+    # unvollständig oder unbekannte Liste
     assert c.post("/einstellungen/listen/status/reihenfolge/", {"ids": neu[:1]}, content_type="application/json").status_code == 400
+    Gewerk.objects.create(name="Gewerk 01")
     assert c.post("/einstellungen/listen/gewerk/reihenfolge/", {"ids": []}, content_type="application/json").status_code == 400
+    assert c.post("/einstellungen/listen/unbekannt/reihenfolge/", {"ids": []}, content_type="application/json").status_code == 404
 
 
 # --- Kalender ---

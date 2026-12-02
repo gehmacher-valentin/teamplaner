@@ -1,8 +1,8 @@
-"""Notizen: persönliche Notizen je Person und Gruppenordner mit Freigabe an einzelne Personen.
+"""Notizen: persönliche Notizen je Person und Gruppenordner mit Freigabe an Personen und Bereiche.
 
 Der Ordner „Persönliche Notizen“ ist kein Datensatz – persönliche Notizen haben einen
-``besitzer`` und keinen ``ordner``. Gruppenordner legen Planer:innen und höher an und geben
-sie einzelnen Konten frei; Rechte stehen in ``notizen.rechte``.
+``besitzer`` und keinen ``ordner``. Gruppenordner legen Mitarbeiter:innen und höher an und geben
+sie einzelnen Konten oder ganzen Bereichen frei; Rechte stehen in ``notizen.rechte``.
 """
 
 import uuid
@@ -14,7 +14,7 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from kern.models import Konto, Person
+from kern.models import Bereich, Konto, Person
 
 from .markdown import als_text
 
@@ -23,6 +23,10 @@ class Ordner(models.Model):
     name = models.CharField(_("Name"), max_length=120)
     mitglieder = models.ManyToManyField(
         Konto, blank=True, related_name="notizordner", verbose_name=_("Freigegeben für"),
+    )
+    # Freigabe an ganze Bereiche: gilt für alle, die gerade im Bereich sind (notizen.rechte)
+    bereiche = models.ManyToManyField(
+        Bereich, blank=True, related_name="notizordner", verbose_name=_("Freigegeben für Bereiche"),
     )
     erstellt_von = models.ForeignKey(Person, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     erstellt_am = models.DateTimeField(auto_now_add=True)

@@ -199,6 +199,19 @@ def freitext(request, pk):
     return Response(dienste.als_dict(objekt))
 
 
+@api_view(["PATCH"])
+def personen_reihenfolge(request, ansicht):
+    """Reihenfolge der Personen einer Ansicht: ``{"ids": [...]}`` und/oder ``{"modus": "manuell" | "gruppe"}``."""
+    try:
+        ablage = dienste.personen_reihenfolge_setzen(
+            request.user, ansicht, ids=request.data.get("ids"), modus=request.data.get("modus"),
+            client_id=_client_id(request),
+        )
+    except dienste.PlanungsFehler as fehler:
+        return _fehler(fehler)
+    return Response({"modus": ablage.personen_sortierung, "ids": ablage.personen_reihenfolge})
+
+
 @api_view(["PUT"])
 def tagesinfo(request, datum):
     try:

@@ -25,7 +25,7 @@ test("Feieranimation: alle Figuren ansehen, Einhorn galoppiert per Lottie", asyn
   await expect(seite.locator(".feier"), "alle Figuren wieder weg").toHaveCount(0, { timeout: 8000 });
 });
 
-test("Feieranimation: Abhaken feiert, bei „Bewegung reduzieren“ ohne Bewegung in der Mitte", async ({ seiteFuer }) => {
+test("Feieranimation: Abhaken feiert, auch bei „Bewegung reduzieren“ voll animiert", async ({ seiteFuer }) => {
   const seite = await seiteFuer("mitarbeit");
   await seite.goto("/einstellungen/darstellung/");
   const schalter = seite.getByRole("switch", { name: "Feieranimation beim Abhaken" });
@@ -37,14 +37,11 @@ test("Feieranimation: Abhaken feiert, bei „Bewegung reduzieren“ ohne Bewegun
   await seite.goto("/meine-aufgaben/");
   const zeile = seite.locator("#karte-mir .zugewiesen__zeile", { hasText: "Regal Lager" });
   await zeile.getByRole("button", { name: /Als erledigt markieren/ }).click();
-  const ruhig = seite.locator(".feier--ruhig");
-  await expect(ruhig).toBeAttached();
-  await expect(ruhig.locator(".feier__konfetti"), "kein Konfetti").toHaveCount(0);
-  // Mitte des Fensters, kein Flug: die Figur steht auf der waagrechten Mitte
-  const box = await ruhig.locator(".feier__bild").boundingBox();
-  const breite = seite.viewportSize()!.width;
-  expect(Math.abs(box!.x + box!.width / 2 - breite / 2)).toBeLessThan(2);
-  await expect(seite.locator(".feier--ruhig")).toHaveCount(0, { timeout: 5000 });
+  // Die Seite läuft mit „Bewegung reduzieren“ (playwright.config.ts): trotzdem die volle Figur
+  const feier = seite.locator(".feier");
+  await expect(feier).toBeAttached();
+  await expect(feier).not.toHaveClass(/feier--ruhig/);
+  await expect(feier, "Feier verschwindet wieder").toHaveCount(0, { timeout: 8000 });
 
   // Aufräumen: Aufgabe wieder offen, Animation wieder aus
   await zeile.getByRole("button", { name: /Als offen markieren/ }).click();

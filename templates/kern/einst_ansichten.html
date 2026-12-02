@@ -22,6 +22,7 @@
           <div class="stapel stapel--eng"><a href="{% url url_name a.pk %}"><strong>{{ a.name }}</strong></a>{% if a.neue_projekte_automatisch %}<span class="badge">{% translate "neue Projekte automatisch" %}</span>{% endif %}</div>
           <div class="tags mobil-aus">{% for t in a.inhalt %}<span class="tag">{{ t }}</span>{% empty %}<span class="gedaempft">–</span>{% endfor %}</div>
           <div class="zeile zeile--eng mobil-aus">
+            {% for f in a.bereich_freigegeben %}<span class="tag" title="{% translate 'Bereich' %}">{{ f.bereich.name }}</span>{% endfor %}
             <span class="koepfe">{% for f in a.freigegeben|slice:":4" %}{% avatar f.konto.person "klein" %}{% endfor %}</span>
             <span class="klein gedaempft">{% blocktranslate with s=a.zusammenfassung.sehen b=a.zusammenfassung.bearbeiten %}{{ s }} sehen · {{ b }} bearbeiten{% endblocktranslate %}</span>
           </div>

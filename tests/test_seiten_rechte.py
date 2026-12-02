@@ -43,7 +43,7 @@ GET_SEITEN = [
     ("/posteingang/", {A, BL, P, M, L}),
     ("/posteingang/feld/", {A, BL, P, M, L}),
     ("/notizen/", {A, BL, P, M, L}),
-    ("/notizen/ordner/neu/", {A, BL, P}),
+    ("/notizen/ordner/neu/", {A, BL, P, M}),
     ("/bestellungen/", {A, BL, P, M, L}),
 ]
 
@@ -311,6 +311,13 @@ def test_teamplaner_unter_eigenem_pfad_und_logo_zur_startseite(konten):
     inhalt = seite.content.decode()
     assert 'class="kopf__marke" href="/"' in inhalt
     assert 'href="/teamplaner/"' in inhalt  # Navigation
+
+
+def test_teamplaner_gibt_namen_fuer_druckansicht_mit(konten):
+    """Seitenkopf der Druckansicht (#118): „Gedruckt am … · Name“ kommt aus data-nutzer."""
+    konto = konten[BL]
+    inhalt = angemeldet(konto).get("/teamplaner/").content.decode()
+    assert f'data-nutzer="{konto.person.anzeigename}"' in inhalt
 
 
 @pytest.mark.parametrize("rolle", [P, M, L])

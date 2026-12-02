@@ -12,12 +12,12 @@ from django.views.decorators.http import require_POST
 from kern import freigaben
 from kern import rechte as kern_rechte
 from kern.hilfen import einstellungsseite, erfordert
-from kern.models import Bereich, Gewerk, Person
+from kern.models import Gewerk, Person
 from kern.protokoll import protokollieren
 from projekte.models import Projekt
 
 from . import rechte
-from .models import AnsichtFreigabe, TeamplanerAnsicht
+from .models import AnsichtBereichFreigabe, AnsichtFreigabe, TeamplanerAnsicht
 
 
 @login_required
@@ -40,7 +40,7 @@ class AnsichtForm(forms.ModelForm):
 
     class Meta:
         model = TeamplanerAnsicht
-        fields = ["name", "bereiche", "personen"]
+        fields = ["name", "bereiche", "personen", "personen_sortierung"]
         widgets = {"bereiche": forms.CheckboxSelectMultiple, "personen": forms.CheckboxSelectMultiple}
 
     def __init__(self, *args, **kwargs):
@@ -50,10 +50,15 @@ class AnsichtForm(forms.ModelForm):
             auswahl = (auswahl | self.instance.personen.all()).distinct()
         self.fields["personen"].queryset = auswahl.select_related("bereich")
         self.fields["personen"].label_from_instance = lambda p: f"{p.anzeigename} · {p.bereich}"
+        # Auch im Teamplaner umschaltbar; fehlt das Feld (ältere Formulare), bleibt der bisherige Wert
+        self.fields["personen_sortierung"].required = False
         filter_ = (self.instance.filter or {}) if self.instance.pk else {}
         for feld in ["wochen", "gewerk", "projekt"]:
             if feld in filter_:
                 self.initial[feld] = filter_[feld]
+
+    def clean_personen_sortierung(self):
+        return self.cleaned_data.get("personen_sortierung") or self.instance.personen_sortierung
 
     def save(self, commit=True):
         d = self.cleaned_data
@@ -74,28 +79,26 @@ def ansicht_bearbeiten(request, pk=None):
     """Teamplaner-Ansicht mit Freigaben; Freigaben-Logik gemeinsam mit Gantt (kern.freigaben)."""
     ansicht = get_object_or_404(TeamplanerAnsicht, pk=pk) if pk else None
     form = AnsichtForm(request.POST or None, instance=ansicht)
-    konten = freigaben.konten()
-    bisher = dict(AnsichtFreigabe.objects.filter(ansicht=ansicht).values_list("konto_id", "recht")) if ansicht else {}
+    bauteil = freigaben.Formular(AnsichtFreigabe, AnsichtBereichFreigabe, ansicht,
+                                 request.POST if request.method == "POST" else None)
 
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             if ansicht is None:  # neue Ansichten ans Ende der Reihenfolge
                 form.instance.sortierung = (TeamplanerAnsicht.objects.aggregate(m=Max("sortierung"))["m"] or 0) + 10
             gespeichert = form.save()
-            neu = freigaben.aus_formular(konten, request.POST)
-            geaendert = freigaben.speichern(AnsichtFreigabe, gespeichert, neu, bisher)
+            geaendert = bauteil.speichern(gespeichert)
             protokollieren(request.user, "ansicht", gespeichert.pk, "geaendert" if ansicht else "angelegt", {
                 "name": gespeichert.name,
                 "bereiche": [b.name for b in gespeichert.bereiche.all()],
                 "personen": [p.anzeigename for p in gespeichert.personen.all()],
-                "freigaben": geaendert,
+                **{k: v for k, v in geaendert.items() if v or k == "freigaben"},
             })
         messages.success(request, _("Ansicht „%(name)s“ gespeichert.") % {"name": gespeichert.name})
         return _zur_liste("teamplaner")
 
-    zeilen = freigaben.zeilen(konten, bisher, request.POST if request.method == "POST" else None)
-    return einstellungsseite(request, "planung/ansicht_bearbeiten.html", "ansichten", ansicht=ansicht, form=form, zeilen=zeilen,
-                             bereiche=Bereich.objects.all(), zusammenfassung=freigaben.zusammenfassung(z["recht"] for z in zeilen))
+    return einstellungsseite(request, "planung/ansicht_bearbeiten.html", "ansichten", ansicht=ansicht, form=form,
+                             **bauteil.kontext())
 
 
 @require_POST

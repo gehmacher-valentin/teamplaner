@@ -279,6 +279,7 @@ Danach in der Anwendung unter **Einstellungen**:
 | `sudo teamplaner verwalten BEFEHL` | Django-Verwaltungsbefehl als Dienstbenutzer |
 | `sudo teamplaner verwalten mail_protokoll [--tage N] [--status offen\|gesendet\|fehler]` | was wann an wen verschickt wurde, was offen ist, was fehlschlug |
 | `sudo teamplaner verwalten pdf_vorschauen` | Vorschau der ersten Seite für PDF-Anhänge nachtragen, die noch keine haben (einmal nach dem Update auf die erste Version mit PDF-Vorschau) |
+| `sudo teamplaner verwalten anhang_typen` | Anhänge, die nur als Download gespeichert sind, neu prüfen: z. B. Smartphone-Fotos (JPEG mit Zweitbild), die ältere Versionen nicht als Bild erkannt haben, bekommen Vorschau und Anzeige im Browser |
 
 **E-Mail-Versand.** Der Dienst `teamplaner-mailer` verschickt alle paar Sekunden, was offen ist, und
 versucht es bei Fehlern bis zu fünfmal. Nachvollziehen lässt sich der Versand auf drei Wegen:
@@ -345,6 +346,14 @@ läuft dabei weiter):
 
 ```bash
 sudo teamplaner verwalten pdf_vorschauen
+```
+
+Ältere Versionen haben manche Smartphone-Fotos (JPEG mit eingebettetem Zweitbild, z. B. HDR-Fotos vom
+iPhone) nicht als Bild erkannt: ohne Vorschau, beim Öffnen heruntergeladen. Neue Uploads sind richtig, die
+vorhandenen korrigiert einmal nach dem Update (lässt sich gefahrlos wiederholen):
+
+```bash
+sudo teamplaner verwalten anhang_typen
 ```
 
 Die letzten drei Versionen bleiben unter `versionen` im Programmverzeichnis. Betriebssystem, PostgreSQL und

@@ -20,9 +20,10 @@ import { initErwaehnungen } from "./lib/erwaehnungen";
 import { initFeiern } from "./lib/feiern";
 import { initFreigaben } from "./lib/freigaben";
 import { initInline, mitwachsen } from "./lib/inline";
+import { initLightbox } from "./lib/lightbox";
 import { initListeneditor } from "./lib/listeneditor";
 import { initNotizbaum } from "./lib/notizbaum";
-import { initPersonenauswahl } from "./lib/personenauswahl";
+import { initBereichsauswahl, initPersonenauswahl } from "./lib/personenauswahl";
 import { initPersonenwahl } from "./lib/personenwahl";
 import { initReihenfolge } from "./lib/reihenfolge";
 import { initSeitennav } from "./lib/seitennav";
@@ -68,6 +69,7 @@ function init(wurzel: ParentNode) {
   initErwaehnungen(wurzel);
   initKategorien(wurzel);
   initPersonenauswahl(wurzel);
+  initBereichsauswahl(wurzel);
   initPersonenwahl(wurzel);
   initVorschlaege(wurzel);
   mitwachsen(wurzel);
@@ -103,6 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAnhangfelder();
   initFeiern();
   initInline();
+  initLightbox();
   initListeneditor();
   initSofort();
   initToasts();

@@ -89,14 +89,17 @@
 .meldung.tp-info--gesetzt { background: var(--info-bg); border-color: var(--info-gelb-rand); color: var(--info-gelb-text); }
 .tp-tageswahl button.tp-info-punkt { box-shadow: inset 0 -4px 0 var(--info-gelb-rand); }
 
-.tp-gruppe {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 14px; background: var(--grau-bg);
-  border: 0; border-bottom: 1px solid var(--rand); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-  text-align: left; position: sticky; left: 0; color: var(--text);
+.tp-zeile { display: flex; border-bottom: 1px solid var(--rand); position: relative; }
+/* Reihenfolge der Personen: Griff vor dem Avatar, Einfügelinie beim Ziehen */
+.tp-person__griff { flex: none; align-self: center; margin-left: -10px; margin-right: -6px; touch-action: none; }
+.tp-zeile--zieht > * { opacity: 0.5; }
+.tp-zeile--einfuegen-vor::before, .tp-zeile--einfuegen-nach::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--akzent); z-index: 8; pointer-events: none;
 }
-.tp-gruppe__anzahl { font-weight: 500; color: var(--text-3); }
-
-.tp-zeile { display: flex; border-bottom: 1px solid var(--rand); }
+.tp-zeile--einfuegen-vor::before { top: -2px; }
+.tp-zeile--einfuegen-nach::after { bottom: -2px; }
+.tp-raster--zeile-zieht, .tp-raster--zeile-zieht * { cursor: grabbing !important; user-select: none; }
+@media print { .tp-person__griff { display: none !important; } }
 .tp-zeile--ich .tp-person { background: var(--ich-bg); box-shadow: inset 4px 0 0 var(--akzent); }
 .tp-zeile--archiviert .tp-person__name { color: var(--text-3); }
 
@@ -168,6 +171,16 @@ a.tp-balken:hover { color: var(--pf-fg); filter: brightness(0.97); }
   display: inline-block; padding: 8px 12px; border-radius: 6px; background: var(--flaeche); box-shadow: var(--schatten);
   font-size: 13px; font-weight: 600; border-left: 4px solid var(--akzent); white-space: nowrap; cursor: grabbing;
 }
+/* Kopieren (Umschalttaste beim Ziehen): Original bleibt sichtbar, Vorschau und Ziehbild mit „+“ */
+.tp--kopieren, .tp--kopieren * { cursor: copy !important; }
+.tp--kopieren .tp-balken--zieht { opacity: 1; }
+.tp--kopieren .tp-vorschau { border-style: dotted; position: relative; }
+.tp--kopieren .tp-vorschau::after, .tp--kopieren .tp-ziehbild::before {
+  content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--akzent); color: var(--auf-akzent); font-size: 13px; font-weight: 800; line-height: 1;
+}
+.tp--kopieren .tp-vorschau::after { position: absolute; top: 2px; right: 2px; }
+.tp--kopieren .tp-ziehbild::before { margin-right: 6px; vertical-align: -2px; }
 
 /* ---------- Legende ---------- */
 .tp-legende { padding: 12px 14px; border-top: 1px solid var(--rand); background: var(--flaeche-2); position: sticky; left: 0; }
@@ -210,7 +223,6 @@ a.tp-balken:hover { color: var(--pf-fg); filter: brightness(0.97); }
 .tp-tageswahl button.tp-frei { background: var(--feiertag); }
 .tp-tageswahl button.tp-heute { border-color: var(--akzent); }
 .tp-tageswahl button[aria-pressed="true"] { background: var(--text); color: var(--auf-text); border-color: var(--text); }
-.tp-tagesansicht__gruppe { padding: 10px 14px; background: var(--grau-bg); border-bottom: 1px solid var(--rand); font-size: 14px; border-radius: 8px 8px 0 0; }
 .tp-tagesansicht__zeile { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--linie); }
 .tp-tagesansicht__zeile:last-child { border-bottom: 0; }
 .tp-tagesansicht__karten { display: flex; flex-direction: column; gap: 6px; }
@@ -251,19 +263,16 @@ a.tp-balken:hover { color: var(--pf-fg); filter: brightness(0.97); }
   .tp .meldung { padding: 6px 10px; font-size: 13px; }
 }
 
-/* Doppelbelegung: Markierung über den Balken, damit sie auch bei voller Zeile sichtbar bleibt */
+/* Doppelbelegung: Markierung über den Balken, damit sie auch bei voller Zeile sichtbar bleibt.
+   Ohne eigenes Symbol: farbunabhängig erkennbar an der gestrichelten Leiste, der Schraffur der Zelle
+   und dem Hinweis „N Tage doppelt“ in der Personenspalte (Farbsehschwäche). */
 .tp-konfliktmarken {
   grid-row: 1; grid-column: 1 / -1; align-self: start; z-index: 3; pointer-events: none;
   display: grid; grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
 }
 .tp-konfliktmarken .an {
-  position: relative; height: 4px; margin: 0 2px; border-radius: 0 0 3px 3px;
+  height: 4px; margin: 0 2px; border-radius: 0 0 3px 3px;
   background: repeating-linear-gradient(90deg, var(--konflikt) 0 6px, transparent 6px 9px);
-}
-/* Symbol zusätzlich zur Farbe (Farbsehschwäche) */
-.tp-konfliktmarken .an::after {
-  content: "!"; position: absolute; top: 4px; right: 2px; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--konflikt); color: var(--flaeche); font-size: 11px; font-weight: 800; line-height: 14px; text-align: center;
 }
 
 /* Dialog einer geplanten Karte: Aufgabe deutlich zum Öffnen anbieten */
@@ -279,3 +288,114 @@ a.tp-balken:hover { color: var(--pf-fg); filter: brightness(0.97); }
   background: var(--akzent); color: var(--auf-akzent); font-size: 14px; font-weight: 600;
 }
 .tp-dialog-aufgabe:hover .tp-dialog-aufgabe__knopf { background: var(--akzent-dunkel); }
+
+/* ---------- Druckansicht (#118): A4 quer, eine Woche je Seite ---------- */
+/* Nur im Druck sichtbar, ersetzt dort Raster, Tagesansicht und Legende. Die Farben sind die hellen
+   Tokens, auch im Dunkelmodus (app.css beschränkt die dunklen Tokens auf den Bildschirm). */
+.tp-druck { display: none; }
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm 10mm 12mm;
+    @bottom-right { content: counter(page) " / " counter(pages); font-size: 7.5pt; color: #5b625e; }
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tp > :not(.tp-druck) { display: none !important; }
+  .tp-druck { display: block; color: var(--text); font: 9pt/1.25 var(--schrift); }
+
+  .tp-druck__woche { width: 100%; border-collapse: collapse; table-layout: fixed; break-after: page; }
+  .tp-druck__woche:last-child { break-after: auto; }
+  .tp-druck__personspalte { width: 42mm; }
+  .tp-druck__woche th, .tp-druck__woche td { padding: 0; text-align: left; vertical-align: top; font-weight: 400; }
+  .tp-druck__woche tr { break-inside: avoid; }
+
+  /* Seitenkopf: steht im <thead> und wiederholt sich damit auf Folgeseiten derselben Woche */
+  .tp-druck__seitenkopf > div {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 5mm;
+    margin-bottom: 3mm; padding-bottom: 2mm; border-bottom: 1.5pt solid var(--text);
+  }
+  .tp-druck__meta { color: var(--text-3); font-size: 8pt; text-align: right; }
+  .tp-druck__titel { font-size: 14pt; font-weight: 700; }
+  .tp-druck__zeitraum { font-size: 11pt; font-weight: 600; }
+
+  /* Durchgehende Linien für Zeilen und Tage, keine Zebrazeilen */
+  .tp-druck__woche :is(.tp-druck__kopfzeile, .tp-druck__infozeile, .tp-druck__zeile) > * {
+    border: 0.5pt solid var(--symbol);
+  }
+  .tp-druck__woche :is(thead, tbody) tr > :first-child { border-left: 0.75pt solid var(--text-2); }
+  .tp-druck__woche :is(thead, tbody) tr > :last-child { border-right: 0.75pt solid var(--text-2); }
+  .tp-druck__woche .tp-druck__kopfzeile > * { border-top: 0.75pt solid var(--text-2); }
+  .tp-druck__woche thead tr:last-child > *, .tp-druck__woche tbody tr:last-child > * { border-bottom: 0.75pt solid var(--text-2); }
+  .tp-druck__woche thead th.tp-druck__seitenkopf { border: 0; }
+
+  .tp-druck__woche .tp-druck__person { padding: 1.5mm 2mm; vertical-align: middle; border-right: 0.75pt solid var(--text-2); }
+  .tp-druck__person b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tp-druck__person span { display: block; color: var(--text-3); font-size: 7.5pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tp-druck__woche .tp-druck__person--kopf { font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-2); }
+  .tp-druck__woche .tp-druck__infozeile .tp-druck__person--kopf { font-size: 7pt; }
+
+  .tp-druck__raster, .tp-druck__zellen, .tp-druck__spuren { display: grid; grid-template-columns: var(--druck-spalten); }
+  .tp-druck__raster { height: 100%; }
+  .tp-druck__tag, .tp-druck__info { min-width: 0; border-left: 0.5pt solid var(--symbol); }
+  .tp-druck__tag:first-child, .tp-druck__info:first-child { border-left: 0; }
+  .tp-druck__tag { padding: 1.5mm 2mm; font-size: 8.5pt; background: var(--grau-bg); }
+  .tp-druck__tag b { font-weight: 700; }
+  .tp-druck__tag:is(.tp-druck--we, .tp-druck--ft) {
+    background: repeating-linear-gradient(135deg, var(--feiertag) 0 2mm, var(--flaeche-3) 2mm 4mm); color: var(--text-2);
+  }
+  .tp-druck__feiertag { display: block; font-size: 7pt; font-weight: 600; color: var(--feiertag-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tp-druck__info { min-height: 5mm; padding: 1mm 2mm; font-size: 7.5pt; font-style: italic; overflow-wrap: anywhere; }
+
+
+  /* Personenzeile: Hintergrundzellen und Spuren übereinander */
+  .tp-druck__flaeche { display: grid; min-height: 12mm; height: 100%; }
+  .tp-druck__zellen, .tp-druck__spuren { grid-area: 1 / 1; }
+  .tp-druck__zelle { border-left: 0.5pt solid var(--rand-stark); }
+  .tp-druck__zelle:first-child { border-left: 0; }
+  .tp-druck__zelle:is(.tp-druck--we, .tp-druck--ft) {
+    background: repeating-linear-gradient(135deg, var(--frei-schraffur-1) 0 2mm, var(--flaeche) 2mm 4mm);
+  }
+  /* Doppelbelegung: Leiste oben und Schraffur, ohne Rufzeichen */
+  .tp-druck__zelle.tp-druck--konflikt {
+    background: repeating-linear-gradient(45deg, var(--warn-bg) 0 1.5mm, var(--flaeche) 1.5mm 2.5mm);
+    box-shadow: inset 0 2pt 0 var(--konflikt);
+  }
+  .tp-druck__spuren { grid-auto-rows: min-content; row-gap: 1mm; padding: 1.2mm 0; align-content: center; }
+
+  /* Aufgabenfeld: voller Rahmen in Projektfarbe, links dickere Leiste */
+  .tp-druck__balken {
+    display: flex; flex-direction: column; min-width: 0; margin: 0 1mm; padding: 1mm 1.8mm;
+    border: 0.75pt solid var(--pf-bar); border-left-width: 3pt; border-radius: 1.2mm;
+    background: var(--pf-bg); color: var(--pf-fg);
+  }
+  .tp-druck__balken--abwesend {
+    --pf-bar: var(--abwesend-bar); color: var(--abwesend-text);
+    background: repeating-linear-gradient(135deg, var(--abwesend-1) 0 1.6mm, var(--abwesend-2) 1.6mm 3.2mm);
+  }
+  .tp-druck__balken--freitext {
+    --pf-bar: var(--info-gelb-rand); color: var(--info-gelb-text); background: var(--info-hover);
+    border-style: dashed; border-left-style: solid;
+  }
+  /* Über die Woche hinaus: offener, gestrichelter Rand */
+  .tp-druck__balken--links-offen { margin-left: 0; border-left-style: dashed; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .tp-druck__balken--rechts-offen { margin-right: 0; border-right-style: dashed; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .tp-druck__balken--gedimmt { opacity: 0.4; }
+  .tp-druck__balkentitel { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tp-druck__balkenunter { font-size: 7pt; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Legende: im <tfoot>, steht damit auf jeder Seite */
+  .tp-druck__legende { display: flex; flex-wrap: wrap; align-items: center; gap: 1mm 5mm; padding-top: 2mm; font-size: 7.5pt; color: var(--text-2); }
+  .tp-druck__legende span { display: inline-flex; align-items: center; gap: 1.5mm; }
+  .tp-druck__legende i { display: inline-block; width: 6mm; height: 3mm; border-radius: 0.8mm; }
+  .tp-druck__muster--aufgabe { background: var(--pf-bg); border: 0.75pt solid var(--pf-bar); border-left-width: 2pt; }
+  .tp-druck__muster--abwesend {
+    background: repeating-linear-gradient(135deg, var(--abwesend-1) 0 1mm, var(--abwesend-2) 1mm 2mm); border: 0.75pt solid var(--abwesend-bar);
+  }
+  .tp-druck__muster--freitext { background: var(--info-hover); border: 0.75pt dashed var(--info-gelb-rand); }
+  .tp-druck__muster--frei {
+    background: repeating-linear-gradient(135deg, var(--frei-schraffur-1) 0 1mm, var(--flaeche) 1mm 2mm); border: 0.5pt solid var(--symbol);
+  }
+  .tp-druck__muster--konflikt {
+    background: repeating-linear-gradient(45deg, var(--warn-bg) 0 1mm, var(--flaeche) 1mm 2mm); box-shadow: inset 0 1.5pt 0 var(--konflikt);
+  }
+}

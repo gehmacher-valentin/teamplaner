@@ -1,0 +1,6 @@
+{% load i18n %}{# Ganze Bereiche wählen (kern.forms.BereichsAuswahl), als Chips wie die Bereiche einer Ansicht (teile/chips.html); in der Personenauswahl daneben erscheint „über Bereich …“ (lib/personenauswahl.ts) #}<fieldset class="chips bereichsauswahl" data-bereichsauswahl>
+  <legend>{{ feld.label }}</legend>
+  <div class="chips__liste" role="group" aria-label="{{ feld.label }}">{% for option in feld %}<label class="chip">{{ option.tag }}<svg class="chip__haken" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{{ option.choice_label }}</label>{% empty %}<span class="klein gedaempft">{% translate "Noch keine Bereiche." %}</span>{% endfor %}</div>
+  {% if feld.help_text %}<div class="hilfetext klein gedaempft">{{ feld.help_text }}</div>{% endif %}
+  {% if feld.errors %}<ul class="fehlerliste">{% for f in feld.errors %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+</fieldset>

@@ -4050,3 +4050,94 @@ msgid "%(n)s Aufgabe hat danach keinen Raum mehr."
 msgid_plural "%(n)s Aufgaben haben danach keinen Raum mehr."
 msgstr[0] "%(n)s task will no longer have a room."
 msgstr[1] "%(n)s tasks will no longer have a room."
+
+#: verwaltung/templatetags/verwaltung.py
+msgid "Vorher"
+msgstr "Before"
+
+#: verwaltung/templatetags/verwaltung.py
+msgid "Reihenfolge"
+msgstr "Order"
+
+#: verwaltung/templatetags/verwaltung.py
+msgid "Weiterleiten an"
+msgstr "Forward to"
+
+#: zusammenarbeit/verlauf.py
+#, python-format
+msgid "hat die Einteilung von %(person)s geändert: %(teile)s"
+msgstr "changed the assignment of %(person)s: %(teile)s"
+
+#: kern/models.py
+msgid "Manuell"
+msgstr "Manual"
+
+#: kern/models.py
+msgid "Nach Gruppe"
+msgstr "By group"
+
+#: kern/models.py planung/models.py
+msgid "Reihenfolge der Personen"
+msgstr "Order of people"
+
+#: planung/dienste.py
+msgid "Sie dürfen die Reihenfolge in dieser Ansicht nicht ändern."
+msgstr "You are not allowed to change the order in this view."
+
+#: projekte/models.py
+msgid "Verantwortliche automatisch als Mitglieder aufnehmen"
+msgstr "Automatically add assignees as members"
+
+#: verwaltung/templatetags/verwaltung.py
+msgid "Mitglied automatisch aufgenommen"
+msgstr "member added automatically"
+
+#: planung/models.py
+msgid "Bereichsfreigabe"
+msgstr "Unit share"
+
+#: planung/models.py
+msgid "Bereichsfreigaben"
+msgstr "Unit shares"
+
+#: gantt/models.py
+msgid "Gantt-Bereichsfreigabe"
+msgstr "Gantt unit share"
+
+#: gantt/models.py
+msgid "Gantt-Bereichsfreigaben"
+msgstr "Gantt unit shares"
+
+#: notizen/forms.py notizen/models.py
+msgid "Freigegeben für Bereiche"
+msgstr "Shared with units"
+
+#: projekte/forms.py projekte/models.py
+msgid "Bereiche als Mitglieder"
+msgstr "Units as members"
+
+#: notizen/forms.py projekte/forms.py
+msgid "Gilt für alle, die gerade im Bereich sind, auch für später aufgenommene."
+msgstr "Applies to everyone currently in the unit, including people added later."
+
+#: templates/teile/bereichsauswahl.html
+msgid "Noch keine Bereiche."
+msgstr "No units yet."
+
+#: templates/teile/freigaben.html
+msgid ""
+"Gilt für alle, die gerade im Bereich sind, auch für später aufgenommene. "
+"„Bearbeiten“ wirkt erst ab Planer:in."
+msgstr ""
+"Applies to everyone currently in the unit, including people added later. "
+"“Edit” only takes effect from Planner upwards."
+
+#: templates/kern/person_bearbeiten.html templates/teile/freigaben.html
+#, python-format
+msgid "über Bereich %(name)s"
+msgstr "via unit %(name)s"
+
+#: templates/notizen/uebersicht.html
+#, python-format
+msgid "Bereich %(name)s"
+msgstr "Unit %(name)s"

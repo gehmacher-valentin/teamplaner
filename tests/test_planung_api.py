@@ -192,7 +192,7 @@ def test_aenderungen_werden_protokolliert(client_fuer, konten, aufgabe, person_a
     eintraege = list(Protokolleintrag.objects.filter(objekt_typ="einteilung", objekt_id=pk).order_by("id"))
     assert [e.aktion for e in eintraege] == ["angelegt", "geaendert", "geloescht"]
     assert all(e.akteur == konten[BL].person for e in eintraege)
-    assert eintraege[1].daten == {"bis": [DI.isoformat(), MI.isoformat()]}
+    assert {k: v for k, v in eintraege[1].daten.items() if k != "kontext"} == {"bis": [DI.isoformat(), MI.isoformat()]}
     assert eintraege[0].aufgabe_id == aufgabe.pk
 
 
