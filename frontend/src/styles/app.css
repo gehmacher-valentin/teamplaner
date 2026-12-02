@@ -1370,6 +1370,27 @@ mark[data-farbe="rosa"], .editor__leiste .editor__farbwahl--marker [data-farbe="
 .editor__flaeche .ProseMirror { min-height: 120px; padding: 10px 12px; outline: none; font-size: 15px; line-height: 1.55; }
 .editor__flaeche .ProseMirror p { margin: 0 0 0.6em; }
 .editor__flaeche .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--symbol); float: left; height: 0; pointer-events: none; }
+/* Link-Blase unter einem Link im Editor (editor/linkblase.ts), ein Overlay im Halter, nicht im Text */
+.editor { position: relative; }
+.linkblase { position: absolute; z-index: 20; display: flex; align-items: center; gap: 2px; max-width: calc(100% - 8px); padding: 4px; background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--radius); box-shadow: var(--schatten); font-size: 13px; }
+.linkblase[hidden] { display: none; }
+.linkblase__adresse { min-width: 0; max-width: 280px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; color: var(--text-2); }
+.linkblase__oeffnen, .linkblase__knopf { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; height: 28px; min-width: 28px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-2); font: inherit; cursor: pointer; text-decoration: none; }
+.linkblase__oeffnen { color: var(--akzent); font-weight: 600; }
+.linkblase__oeffnen:hover, .linkblase__knopf:hover { background: var(--grau-bg); }
+.linkblase__oeffnen:hover { color: var(--akzent); }
+.linkblase__oeffnen svg, .linkblase__knopf svg { display: block; flex: none; }
+.linkblase__trenner { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--linie); }
+.linkblase--bearbeiten { gap: 6px; }
+.linkblase input.linkblase__feld { width: 260px; height: 30px; padding: 0 8px; font-family: var(--mono); font-size: 13px; }
+.linkblase__uebernehmen { flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--akzent); border-radius: var(--radius); background: var(--akzent); color: var(--auf-akzent); font: inherit; font-weight: 600; cursor: pointer; }
+.linkblase__uebernehmen:hover { background: var(--akzent-dunkel); border-color: var(--akzent-dunkel); }
+.linkblase__feld[aria-invalid="true"] { border-color: var(--gefahr); }
+@media (max-width: 700px) {
+  .linkblase__oeffnen span { display: none; } /* am Handy nur das Symbol */
+  .linkblase__adresse { max-width: 160px; }
+  .linkblase input.linkblase__feld { width: min(220px, calc(100vw - 150px)); font-size: 16px; } /* 16px: iOS vergrößert sonst die Seite */
+}
 
 /* Dialoge */
 dialog { border: 0; border-radius: var(--radius-gross); padding: 0; box-shadow: var(--schatten); max-width: min(560px, calc(100vw - 32px)); width: 100%; }

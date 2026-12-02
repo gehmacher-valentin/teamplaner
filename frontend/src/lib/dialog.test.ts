@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from "vitest";
-import { bestaetigen, eingeben, frageVon, knopfText } from "./dialog";
+import { bestaetigen, frageVon, knopfText } from "./dialog";
 
 beforeAll(() => {
   // jsdom kennt showModal/close noch nicht
@@ -36,21 +36,6 @@ describe("Rückfrage statt window.confirm", () => {
     const b = bestaetigen("Notiz löschen?");
     dialog().dispatchEvent(new Event("cancel", { cancelable: true }));
     expect(await b).toBe(false);
-  });
-});
-
-describe("Eingabe statt window.prompt", () => {
-  it("gibt den Text zurück, null bei Abbruch", async () => {
-    const a = eingeben("Adresse des Links", "https://");
-    const feld = dialog().querySelector("input")!;
-    expect(feld.value).toBe("https://");
-    feld.value = "  https://boku.ac.at ";
-    dialog().querySelector("form")!.requestSubmit();
-    expect(await a).toBe("https://boku.ac.at");
-
-    const b = eingeben("Adresse des Links");
-    dialog().querySelector<HTMLButtonElement>("[data-abbrechen]")!.click();
-    expect(await b).toBeNull();
   });
 });
 

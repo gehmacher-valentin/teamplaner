@@ -1,9 +1,9 @@
 /**
- * Eigene Dialoge statt window.confirm und window.prompt: im Stil der Seite, Deutsch/Englisch,
+ * Eigene Dialoge statt window.confirm: im Stil der Seite, Deutsch/Englisch,
  * Esc und „Abbrechen“ brechen ab, danach steht der Fokus wieder dort, wo er vorher war.
+ * (Die Adresse eines Links im Editor fragt die Link-Blase ab, editor/linkblase.ts.)
  *
  * - bestaetigen(): Rückfrage mit „Abbrechen“ und rotem Aktionsknopf
- * - eingeben(): Frage mit einem Textfeld (z. B. Adresse eines Links im Editor)
  * - initBestaetigen(): Formulare mit data-bestaetigen="Frage" fragen vor dem Absenden nach.
  *   Der Knopf heißt wie der Absende-Knopf des Formulars; ohne lesbaren Text (Symbol, ×) „Löschen“,
  *   oder data-bestaetigen-knopf="…" legt ihn fest.
@@ -43,14 +43,14 @@ function oeffnen<T>(aufbauen: (dialog: HTMLDialogElement, fertig: (wert: T) => v
   });
 }
 
-function geruest(frage: string, knopf: string, gefahr: boolean): HTMLFormElement {
+function geruest(frage: string, knopf: string): HTMLFormElement {
   const formular = document.createElement("form");
   formular.method = "dialog";
   formular.className = "dialog__inhalt";
   formular.innerHTML = `<h2></h2>
     <div class="formular__aktionen formular__aktionen--rechts">
       <button type="button" class="knopf" data-abbrechen></button>
-      <button type="submit" class="knopf ${gefahr ? "knopf--gefahr-voll" : "knopf--primaer"}"></button>
+      <button type="submit" class="knopf knopf--gefahr-voll"></button>
     </div>`;
   formular.querySelector("h2")!.textContent = frage;
   formular.querySelector("[data-abbrechen]")!.textContent = t("abbrechen");
@@ -61,7 +61,7 @@ function geruest(frage: string, knopf: string, gefahr: boolean): HTMLFormElement
 /** Rückfrage vor einer Aktion; true, wenn bestätigt. */
 export function bestaetigen(frage: string, knopf = t("loeschen")): Promise<boolean> {
   return oeffnen<boolean>((dialog, fertig) => {
-    const formular = geruest(frage, knopf, true);
+    const formular = geruest(frage, knopf);
     formular.addEventListener("submit", (e) => {
       e.preventDefault();
       fertig(true);
@@ -71,29 +71,6 @@ export function bestaetigen(frage: string, knopf = t("loeschen")): Promise<boole
     // Fokus auf „Abbrechen“: Enter löst nicht versehentlich das Löschen aus
     queueMicrotask(() => formular.querySelector<HTMLButtonElement>("[data-abbrechen]")!.focus());
   }, false);
-}
-
-/** Frage mit Textfeld; der eingegebene Text oder null bei Abbruch. */
-export function eingeben(frage: string, wert = "", knopf = t("uebernehmen")): Promise<string | null> {
-  return oeffnen<string | null>((dialog, fertig) => {
-    const formular = geruest(frage, knopf, false);
-    const feld = document.createElement("input");
-    feld.type = "text";
-    feld.value = wert;
-    feld.setAttribute("aria-label", frage);
-    feld.autocomplete = "off";
-    formular.querySelector("h2")!.after(feld);
-    formular.addEventListener("submit", (e) => {
-      e.preventDefault();
-      fertig(feld.value.trim());
-    });
-    formular.querySelector("[data-abbrechen]")!.addEventListener("click", () => fertig(null));
-    dialog.append(formular);
-    queueMicrotask(() => {
-      feld.focus();
-      feld.select();
-    });
-  }, null);
 }
 
 /** Beschriftung des Aktionsknopfs für ein Formular mit data-bestaetigen. */
