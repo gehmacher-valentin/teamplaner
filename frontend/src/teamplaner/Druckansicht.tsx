@@ -15,7 +15,7 @@ interface Props {
   tagesfreigaben: Map<string, FreigabeTag> | null;
   freigabeName: string;
   /** Dieselbe Liste wie im Raster am Bildschirm (Reihenfolge der Personen) */
-  gruppen: { id: number; name: string; personen: Person[] }[];
+  personen: Person[];
   eintraegeJePerson: Map<number, Eintrag[]>;
   konflikte: Set<string>;
   aufgaben: Record<string, Aufgabe>;
@@ -44,7 +44,7 @@ function zeitpunkt(d: Date) {
  * Tabellenkopf (Seitenkopf, Tage, Tagesinfo) auf der Folgeseite.
  */
 export const Druckansicht = memo(function Druckansicht(props: Props) {
-  const { spalten, gruppen } = props;
+  const { spalten } = props;
   const [jetzt, setJetzt] = useState(() => new Date());
   useEffect(() => {
     // Zeitpunkt beim Drucken, nicht beim Laden der Seite
@@ -59,14 +59,14 @@ export const Druckansicht = memo(function Druckansicht(props: Props) {
   return (
     <div className="tp-druck">
       {wochenBloecke(spalten).map((tage) => (
-        <Woche key={tage[0]} {...props} tage={tage} gedruckt={gedruckt} mitGruppen={gruppen.length > 1} />
+        <Woche key={tage[0]} {...props} tage={tage} gedruckt={gedruckt} />
       ))}
     </div>
   );
 });
 
-function Woche({ titel, tage, frei, infos, tagesfreigaben, freigabeName, gruppen, eintraegeJePerson, konflikte, aufgaben, projekte, gedimmt, gedruckt, mitGruppen }:
-  Props & { tage: string[]; gedruckt: string; mitGruppen: boolean }) {
+function Woche({ titel, tage, frei, infos, tagesfreigaben, freigabeName, personen, eintraegeJePerson, konflikte, aufgaben, projekte, gedimmt, gedruckt }:
+  Props & { tage: string[]; gedruckt: string }) {
   const vorlage = { "--druck-spalten": spaltenVorlage(tage) } as React.CSSProperties;
   const art = (d: string) => (istWochenende(d) ? " tp-druck--we" : frei.has(d) ? " tp-druck--ft" : "");
   const kopfTage = (zelle: (d: string) => React.ReactNode) => (
@@ -124,14 +124,11 @@ function Woche({ titel, tage, frei, infos, tagesfreigaben, freigabeName, gruppen
         <tr><td colSpan={2}><Legende /></td></tr>
       </tfoot>
       <tbody>
-        {gruppen.flatMap((g) => [
-          mitGruppen ? <tr key={`g${g.id}`} className="tp-druck__gruppe"><th colSpan={2}>{g.name}</th></tr> : null,
-          ...g.personen.map((p) => (
-            <Zeile key={p.id} person={p} tage={tage} vorlage={vorlage} art={art}
-              eintraege={eintraegeJePerson.get(p.id) ?? LEER} konfliktTage={konfliktTageDerWoche(konflikte, p.id, tage)}
-              aufgaben={aufgaben} projekte={projekte} gedimmt={gedimmt} />
-          )),
-        ])}
+        {personen.map((p) => (
+          <Zeile key={p.id} person={p} tage={tage} vorlage={vorlage} art={art}
+            eintraege={eintraegeJePerson.get(p.id) ?? LEER} konfliktTage={konfliktTageDerWoche(konflikte, p.id, tage)}
+            aufgaben={aufgaben} projekte={projekte} gedimmt={gedimmt} />
+        ))}
       </tbody>
     </table>
   );

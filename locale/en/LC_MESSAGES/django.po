@@ -4067,3 +4067,19 @@ msgstr "Forward to"
 #, python-format
 msgid "hat die Einteilung von %(person)s geändert: %(teile)s"
 msgstr "changed the assignment of %(person)s: %(teile)s"
+
+#: kern/models.py
+msgid "Manuell"
+msgstr "Manual"
+
+#: kern/models.py
+msgid "Nach Gruppe"
+msgstr "By group"
+
+#: kern/models.py planung/models.py
+msgid "Reihenfolge der Personen"
+msgstr "Order of people"
+
+#: planung/dienste.py
+msgid "Sie dürfen die Reihenfolge in dieser Ansicht nicht ändern."
+msgstr "You are not allowed to change the order in this view."

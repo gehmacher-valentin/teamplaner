@@ -85,5 +85,18 @@ def darf_tagesfreigabe(konto):
     return bool(getattr(konto, "darf_tagesfreigabe", False)) and hat_planungsansicht(konto)
 
 
+def darf_reihenfolge_aendern(konto, ansicht_id):
+    """Reihenfolge der Personen einer Ansicht ändern: wer die Ansicht bearbeiten darf (Freigabe „bearbeiten“ ab
+    Planer:in, Admin und Bereichsleitung alle). „Alle Personen“ (``"alle"``) nur Admin und Bereichsleitung,
+    „Nur ich“ hat nichts zu ordnen."""
+    if ansicht_id == "alle":
+        return rechte.sieht_alles_im_teamplaner(konto)
+    try:
+        pk = int(ansicht_id)
+    except (TypeError, ValueError):
+        return False
+    return freigaben(konto).get(pk) == Recht.BEARBEITEN
+
+
 def sichtbare_ansichten(konto):
     return TeamplanerAnsicht.objects.filter(pk__in=list(freigaben(konto)))

@@ -1,6 +1,6 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { kalenderwoche, kurzDatum, kurzTag, langDatum, position, spuren, wochentag, zeitraumText, type Frei, type Position } from "./logik";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { istKopierbar, kalenderwoche, kurzDatum, kurzTag, langDatum, position, spuren, wochentag, zeitraumText, zielZeile, type Frei, type Position } from "./logik";
 import { Avatar } from "./Avatar";
 import { t } from "./texte";
 import type { Aufgabe, FreigabeTag, Eintrag, EintragArt, Person, Projekt } from "./typen";
@@ -26,7 +26,12 @@ interface Gemeinsam {
 }
 
 interface RasterProps extends Gemeinsam {
-  gruppen: { id: number; name: string; personen: Person[] }[];
+  /** Personen in der Reihenfolge der Ansicht (keine Gruppierung nach Bereich) */
+  personen: Person[];
+  /** Zeilen per Griff oder Pfeiltasten umordnen (Modus „manuell“ und Recht auf die Ansicht) */
+  sortierbar: boolean;
+  /** Person ``personId`` an Position ``ziel`` der angezeigten Liste verschieben */
+  onReihenfolge: (personId: number, ziel: number) => void;
   eintraegeJePerson: Map<number, Eintrag[]>;
   konflikte: Set<string>;
   vorschau: Vorschau | null;
@@ -43,14 +48,72 @@ interface RasterProps extends Gemeinsam {
   onFreigabeZeitraum: () => void;
 }
 
-export function RasterAnsicht({ infos, infoBearbeitbar, onInfo, tagesfreigaben, freigabeBearbeitbar, freigabeName, freigabeStufen, onFreigabe, onFreigabeZeitraum, ...props }: RasterProps) {
-  const { spalten, frei, heute, gruppen } = props;
-  const [zugeklappt, setZugeklappt] = useState<Set<number>>(new Set());
+export function RasterAnsicht({ infos, infoBearbeitbar, onInfo, tagesfreigaben, freigabeBearbeitbar, freigabeName, freigabeStufen, onFreigabe, onFreigabeZeitraum, personen, sortierbar, onReihenfolge, ...props }: RasterProps) {
+  const { spalten, frei, heute } = props;
   const n = spalten.length;
   const stil = { "--spalten": n, "--spalte-min": n > 10 ? "56px" : "84px" } as React.CSSProperties;
 
+  // ---------- Zeilen umordnen ----------
+  const rasterRef = useRef<HTMLDivElement | null>(null);
+  const [zeilenZug, setZeilenZug] = useState<{ id: number; von: number; ziel: number } | null>(null);
+  const fokusNach = useRef<number | null>(null);
+  // Über eine Referenz, damit die Zeilen (memo) nicht bei jedem Rendern des Teamplaners neu zeichnen
+  const reihenfolge = useRef(onReihenfolge);
+  reihenfolge.current = onReihenfolge;
+  useEffect(() => {
+    // Nach dem Verschieben per Tastatur bleibt der Fokus auf dem Griff der Person
+    if (fokusNach.current === null) return;
+    rasterRef.current?.querySelector<HTMLElement>(`[data-zeilengriff="${fokusNach.current}"]`)?.focus();
+    fokusNach.current = null;
+  }, [personen]);
+
+  const zeileGreifen = useCallback((personId: number, e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const zeilen = Array.from(rasterRef.current?.querySelectorAll<HTMLElement>(".tp-zeile[data-person]") ?? []);
+    const von = zeilen.findIndex((z) => Number(z.dataset.person) === personId);
+    if (von < 0) return;
+    const rahmen = rasterRef.current?.closest(".tp-rahmen");
+    let ziel = von;
+    setZeilenZug({ id: personId, von, ziel });
+    const bewegen = (ev: PointerEvent) => {
+      // am Rand des Rahmens mitscrollen, damit auch lange Listen gehen
+      const r = rahmen?.getBoundingClientRect();
+      if (rahmen && r && ev.clientY < r.top + 40) rahmen.scrollTop -= 12;
+      if (rahmen && r && ev.clientY > r.bottom - 40) rahmen.scrollTop += 12;
+      const mitten = zeilen.map((z) => { const b = z.getBoundingClientRect(); return b.top + b.height / 2; });
+      ziel = zielZeile(mitten, ev.clientY, von);
+      setZeilenZug({ id: personId, von, ziel });
+    };
+    const ende = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", bewegen);
+      window.removeEventListener("pointerup", ende);
+      window.removeEventListener("pointercancel", ende);
+      setZeilenZug(null);
+      if (ev.type === "pointerup" && ziel !== von) reihenfolge.current(personId, ziel);
+    };
+    window.addEventListener("pointermove", bewegen);
+    window.addEventListener("pointerup", ende);
+    window.addEventListener("pointercancel", ende);
+  }, []);
+
+  const zeileTaste = useCallback((personId: number, e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    const von = personen.findIndex((p) => p.id === personId);
+    const ziel = von + (e.key === "ArrowUp" ? -1 : 1);
+    if (von < 0 || ziel < 0 || ziel >= personen.length) return;
+    fokusNach.current = personId;
+    reihenfolge.current(personId, ziel);
+  }, [personen]);
+
+  // Einfügelinie: vor der Zeile an dieser Stelle der bisherigen Liste (bzw. nach der letzten)
+  const linie = zeilenZug && zeilenZug.ziel !== zeilenZug.von
+    ? (zeilenZug.ziel < zeilenZug.von ? zeilenZug.ziel : zeilenZug.ziel + 1) : null;
+
   return (
-    <div className="tp-raster" style={stil} role="region" aria-label={t("zeitplan")}>
+    <div ref={rasterRef} className={`tp-raster${zeilenZug ? " tp-raster--zeile-zieht" : ""}`} style={stil} role="region" aria-label={t("zeitplan")}>
       <div className="tp-kopf">
       <div className="tp-kopfzeile">
         <div className="tp-person tp-person--kopf">{t("person_gewerk")}</div>
@@ -102,38 +165,21 @@ export function RasterAnsicht({ infos, infoBearbeitbar, onInfo, tagesfreigaben, 
         </div>
       )}
       </div>
-      {gruppen.map((g) => {
-        const zu = zugeklappt.has(g.id);
-        return (
-          <section key={g.id} aria-label={g.name}>
-            <button
-              type="button"
-              className="tp-gruppe"
-              aria-expanded={!zu}
-              onClick={() => setZugeklappt((alt) => {
-                const neu = new Set(alt);
-                if (neu.has(g.id)) neu.delete(g.id); else neu.add(g.id);
-                return neu;
-              })}
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"
-                style={{ transform: zu ? "rotate(-90deg)" : undefined }}><path d="M6 9l6 6 6-6" /></svg>
-              {g.name}
-              <span className="tp-gruppe__anzahl">{t(g.personen.length === 1 ? "person_anzahl" : "personen_anzahl", { n: g.personen.length })}</span>
-            </button>
-            {!zu && g.personen.map((p) => (
-              <Zeile
-                key={p.id}
-                {...props}
-                person={p}
-                eintraege={props.eintraegeJePerson.get(p.id) ?? EMPTY}
-                konfliktTage={konfliktTage(props.konflikte, p.id, spalten)}
-                vorschau={props.vorschau?.personId === p.id ? props.vorschau : null}
-              />
-            ))}
-          </section>
-        );
-      })}
+      {personen.map((p, i) => (
+        <Zeile
+          key={p.id}
+          {...props}
+          person={p}
+          eintraege={props.eintraegeJePerson.get(p.id) ?? EMPTY}
+          konfliktTage={konfliktTage(props.konflikte, p.id, spalten)}
+          vorschau={props.vorschau?.personId === p.id ? props.vorschau : null}
+          sortierbar={sortierbar}
+          zieht={zeilenZug?.id === p.id}
+          einfuegen={linie === i ? "vor" : linie === personen.length && i === personen.length - 1 ? "nach" : null}
+          onGreifen={zeileGreifen}
+          onTaste={zeileTaste}
+        />
+      ))}
     </div>
   );
 }
@@ -229,10 +275,15 @@ interface ZeileProps extends Gemeinsam {
   eintraege: Eintrag[];
   konfliktTage: string;
   vorschau: Vorschau | null;
+  sortierbar: boolean;
+  zieht: boolean;
+  einfuegen: "vor" | "nach" | null;
+  onGreifen: (personId: number, e: React.PointerEvent) => void;
+  onTaste: (personId: number, e: React.KeyboardEvent) => void;
 }
 
 const Zeile = memo(function Zeile(props: ZeileProps) {
-  const { person, eintraege, spalten, frei, heute, vorschau, planen } = props;
+  const { person, eintraege, spalten, frei, heute, vorschau, planen, sortierbar, zieht, einfuegen, onGreifen, onTaste } = props;
   const konflikte = useMemo(() => new Set(props.konfliktTage ? props.konfliktTage.split(",") : []), [props.konfliktTage]);
   const bearbeitbar = planen && person.einteilbar;
 
@@ -246,8 +297,17 @@ const Zeile = memo(function Zeile(props: ZeileProps) {
   const spurListe = useMemo(() => spuren(positioniert), [positioniert]);
 
   return (
-    <div className={`tp-zeile${person.ich ? " tp-zeile--ich" : ""}${person.archiviert ? " tp-zeile--archiviert" : ""}`}>
+    <div data-person={person.id}
+      className={`tp-zeile${person.ich ? " tp-zeile--ich" : ""}${person.archiviert ? " tp-zeile--archiviert" : ""}`
+        + `${zieht ? " tp-zeile--zieht" : ""}${einfuegen ? ` tp-zeile--einfuegen-${einfuegen}` : ""}`}>
       <div className="tp-person">
+        {sortierbar && (
+          <button type="button" className="ziehgriff tp-person__griff" data-zeilengriff={person.id}
+            aria-label={t("zeile_verschieben", { name: person.name })} title={t("zeile_verschieben", { name: person.name })}
+            onPointerDown={(e) => onGreifen(person.id, e)} onKeyDown={(e) => onTaste(person.id, e)}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+          </button>
+        )}
         <Avatar person={person} />
         <div className="tp-person__text">
           <div className="tp-person__name">{person.name}{person.ich ? t("ich") : ""}</div>
@@ -423,7 +483,7 @@ function Balken({ eintrag, pos, bearbeitbar, spalten, frei, aufgaben, projekte, 
       role="button"
       tabIndex={0}
       aria-label={t("balken_hilfe", { label })}
-      title={label}
+      title={istKopierbar(eintrag) ? `${label}\n${t("kopieren_hinweis")}` : label}
       onClick={() => { if (!geradeGezogen.current) onOeffnen(eintrag); }}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOeffnen(eintrag); }

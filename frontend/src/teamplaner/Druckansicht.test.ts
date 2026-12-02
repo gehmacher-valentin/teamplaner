@@ -20,10 +20,7 @@ function rendern(eintraege: Map<number, Eintrag[]> = new Map(), konflikte = new 
     infos: new Map([["2026-12-02", "Lieferung Stahl"]]),
     tagesfreigaben: null,
     freigabeName: "",
-    gruppen: [
-      { id: 2, name: "Werkstatt", personen: [person(3, "Zoe Zach"), person(1, "Anna Berger")] },
-      { id: 1, name: "Büro", personen: [person(2, "Platzhalter Ferialpraxis", { platzhalter: true, gewerke: [] })] },
-    ],
+    personen: [person(3, "Zoe Zach"), person(1, "Anna Berger"), person(2, "Platzhalter Ferialpraxis", { platzhalter: true, gewerke: [] })],
     eintraegeJePerson: eintraege,
     konflikte,
     aufgaben: { 7: { id: 7, titel: "Schaltschrank", eltern: null, projekt_id: 4, gewerk: "", gewerk_id: null, status: "", erledigt: false,
@@ -58,13 +55,11 @@ describe("Druckansicht", () => {
     expect(tage[5].textContent).not.toContain("Wochenende");
   });
 
-  it("übernimmt Reihenfolge und Gruppen vom Bildschirm und druckt Platzhalter mit", () => {
+  it("übernimmt die Reihenfolge vom Bildschirm (ohne Bereichsköpfe) und druckt Platzhalter mit", () => {
     const zeilen = [...rendern().querySelectorAll("table")[0].querySelectorAll("tbody tr")].map((z) => z.textContent);
     expect(zeilen).toEqual([
-      "Werkstatt",
       "Zoe ZachSchlosserei",
       "Anna BergerSchlosserei",
-      "Büro",
       "Platzhalter FerialpraxisPlatzhalter · kein Konto",
     ]);
   });

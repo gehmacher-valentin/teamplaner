@@ -146,8 +146,8 @@ class Command(BaseCommand):
                                                     ("Erledigt", True, "gruen")]):
             Status.objects.get_or_create(name=name, defaults={"sortierung": i, "ist_erledigt": erledigt, "farbe": farbe})
         status = {s.name: s for s in Status.objects.all()}
-        gewerke = {n: Gewerk.objects.create(name=n) for n in [
-            "Montage", "Fertigung", "Elektrik", "Steuerung", "Konstruktion", "Einkauf", "Außendienst", "Prüfung"]}
+        gewerke = {n: Gewerk.objects.create(name=n, sortierung=(i + 1) * 10) for i, n in enumerate([
+            "Montage", "Fertigung", "Elektrik", "Steuerung", "Konstruktion", "Einkauf", "Außendienst", "Prüfung"])}
         Bereich.objects.filter(name="Allgemein", personen__isnull=True).delete()
         W, F, L = bereiche["Produktion"], bereiche["Service"], bereiche["Entwicklung"]
 

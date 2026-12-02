@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from kern import rechte as kern_rechte
-from kern.models import Bereich, Gewerk, Person, Systemeinstellungen
+from kern.models import Bereich, Gewerk, Person, PersonenSortierung, Systemeinstellungen
 from projekte.models import Aufgabe, Projekt
 from zusammenarbeit.models import Anhang
 
@@ -75,6 +75,41 @@ def personen_der_ansicht(konto, ansicht_id):
     if pk not in rechte.freigaben(konto):
         raise AnsichtNichtErlaubt
     return TeamplanerAnsicht.objects.get(pk=pk).personen_queryset()
+
+
+def reihenfolge_ablage(ansicht_id):
+    """Wo Sortiermodus und Reihenfolge der Personen gespeichert sind: an der Ansicht, für „Alle Personen“
+    in den Systemeinstellungen; None für „Nur ich“ (oder eine unbekannte Ansicht)."""
+    if ansicht_id == ANSICHT_ALLE:
+        return Systemeinstellungen.laden()
+    try:
+        return TeamplanerAnsicht.objects.filter(pk=int(ansicht_id)).first()
+    except (TypeError, ValueError):
+        return None
+
+
+def personen_sortieren(personen, modus, reihenfolge):
+    """Personen (alphabetisch vorsortiert) in die Reihenfolge der Ansicht bringen.
+
+    * manuell: gespeicherte Reihenfolge (Liste von Personen-IDs), Personen ohne Position hinten alphabetisch.
+    * nach Gruppe: Reihenfolge der Gruppen (Einstellungen › Listen), innerhalb alphabetisch; mit mehreren Gruppen
+      zählt die erste, Personen ohne Gruppe am Ende. ``gewerke`` sollte vorgeladen sein.
+    """
+    if modus == PersonenSortierung.GRUPPE:
+        rang = {pk: i for i, pk in enumerate(Gewerk.objects.values_list("pk", flat=True))}
+
+        def schluessel(p):
+            raenge = [rang[g.pk] for g in p.gewerke.all() if g.pk in rang]
+            return (0, min(raenge)) if raenge else (1, 0)
+    else:
+        position = {}
+        for i, pk in enumerate(reihenfolge or []):
+            position.setdefault(pk, i)
+
+        def schluessel(p):
+            return (0, position[p.pk]) if p.pk in position else (1, 0)
+    # sorted ist stabil: Gleichrangige bleiben alphabetisch
+    return sorted(personen, key=schluessel)
 
 
 def aufgaben_kennzahlen(aufgabe_ids):
@@ -164,6 +199,9 @@ def raster(konto, ansicht_id, von: date, bis: date, archivierte=False):
         personen = [p for p in personen if not p.archiviert or p.pk in belegt]
     # Systemkonten (z. B. Admin) nur, solange sie im Zeitraum noch Einträge haben – zum Umhängen
     personen = [p for p in personen if not p.systemkonto or p.pk in belegt]
+    ablage = reihenfolge_ablage(ansicht_id) if ansicht_id != ANSICHT_ICH else None
+    sortierung = ablage.personen_sortierung if ablage else PersonenSortierung.MANUELL
+    personen = personen_sortieren(personen, sortierung, ablage.personen_reihenfolge if ablage else [])
 
     frei = freie_tage_mit_wochenende(von, bis)
     infos = dict(TagesInfo.objects.filter(datum__range=(von, bis)).values_list("datum", "text"))
@@ -182,6 +220,9 @@ def raster(konto, ansicht_id, von: date, bis: date, archivierte=False):
         "bis": bis.isoformat(),
         "heute": date.today().isoformat(),
         "info_bearbeitbar": rechte.hat_planungsansicht(konto),
+        # Reihenfolge der Personen (Zeilen): manuell gezogen oder nach Gruppe, gilt für alle mit dieser Ansicht
+        "personen_sortierung": sortierung,
+        "reihenfolge_bearbeitbar": rechte.darf_reihenfolge_aendern(konto, ansicht_id),
         # Tagesfreigabe: Zeile nur, wenn ein Admin sie eingeschaltet hat; bearbeiten nur mit eigenem Haken
         "freigabe_zeile": freigabe_zeile,
         "freigabe_bearbeitbar": rechte.darf_tagesfreigabe(konto),

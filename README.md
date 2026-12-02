@@ -11,7 +11,7 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 ## Funktionen
 
 **Teamplaner**
-- Aufgabe auf Person und Tag ziehen, Balken verschieben, verlängern, kürzen, alles rückgängig machbar
+- Aufgabe auf Person und Tag ziehen, Balken verschieben (mit Umschalttaste kopieren), verlängern, kürzen, alles rückgängig machbar
 - Eine Aufgabe beliebig oft einteilen: mehrere Personen parallel, auch mit Unterbrechungen
 - Österreichische Feiertage automatisch, zusätzliche freie Tage, Abwesenheiten ohne Grund, Freitext-Einträge je Person (z. B. „Schulung“, nur als Hinweis);
   Wochenenden sichtbar und wie Feiertage behandelt
@@ -19,6 +19,7 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
   eigenen Stufen
 - Doppelbelegung wird markiert, nie verhindert
 - Ansichten mit Freigaben je Person: nicht sehen, nur sehen oder bearbeiten
+- Reihenfolge der Personen je Ansicht für alle: per Griff ziehen oder nach Gruppe (Reihenfolge der Gruppen in den Einstellungen)
 - Lesekalender für alle ohne Planungsrecht, Tagesansicht am Handy, Drucken
 - Änderungen erscheinen sofort bei allen, die die Ansicht offen haben
 

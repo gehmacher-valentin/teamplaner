@@ -18,6 +18,8 @@ import { Druckansicht } from "./Druckansicht";
 import { useEntprellt, useGespeichert, useMediaQuery } from "./hooks";
 import {
   doppelbelegungen,
+  duplikat,
+  istKopierbar,
   kalenderwoche,
   kurzDatum,
   kurzTag,
@@ -25,6 +27,7 @@ import {
   montagVon,
   plusTage,
   position,
+  reihenfolgeVerschieben,
   verschieben,
   type Position,
 } from "./logik";
@@ -32,7 +35,7 @@ import { Palette } from "./Palette";
 import { RasterAnsicht, type Vorschau } from "./Raster";
 import { Tagesansicht } from "./Tagesansicht";
 import { t } from "./texte";
-import type { Aufgabe, FreigabeTag, Eintrag, EintragArt, Optionen, PaletteDaten, Person, Projekt, Raster } from "./typen";
+import type { Aufgabe, FreigabeTag, Eintrag, EintragArt, Optionen, PaletteDaten, Person, PersonenSortierung, Projekt, Raster } from "./typen";
 
 interface Einstellungen {
   ansicht: string;
@@ -79,6 +82,9 @@ export function Teamplaner({ planen }: { planen: boolean }) {
   const [suche, setSuche] = useState("");
   const [vorschau, setVorschau] = useState<Vorschau | null>(null);
   const [ziehen, setZiehen] = useState<{ daten: Ziehdaten; griffSpalte: number } | null>(null);
+  // Umschalttaste während des Ziehens: Einteilung oder Freitext kopieren statt verschieben
+  const umschalt = useRef(false);
+  const [kopieren, setKopieren] = useState(false);
   const [dialog, setDialog] = useState<DialogZustand | null>(null);
   const [filterOffen, setFilterOffen] = useState(false);
   const bestaetigung = useBestaetigung();
@@ -216,23 +222,13 @@ export function Teamplaner({ planen }: { planen: boolean }) {
       t.datum, { stufe: t.freigabe, name: t.freigabe ? namen.get(t.freigabe) ?? t.freigabe : "", von: t.freigabe ? t.freigabe_von : "" },
     ]));
   }, [raster]);
+  // Reihenfolge kommt vom Server (je Ansicht manuell oder nach Gruppe), ohne Gruppierung nach Bereich
   const personen = useMemo(
     () =>
       (raster?.personen ?? []).filter(
         (p) => (!e.bereich || p.bereich_id === e.bereich) && (!e.gewerk || p.gewerk_ids.includes(e.gewerk)),
       ),
     [raster, e.bereich, e.gewerk],
-  );
-  const gruppen = useMemo(
-    () =>
-      (raster?.bereiche ?? [])
-        .map((b) => ({
-          id: b.id,
-          name: b.name,
-          personen: personen.filter((p) => p.bereich_id === b.id).sort((a, c) => Number(c.ich) - Number(a.ich)),
-        }))
-        .filter((g) => g.personen.length > 0),
-    [raster, personen],
   );
   const eintraegeJePerson = useMemo(() => {
     const karte = new Map<number, Eintrag[]>();
@@ -345,6 +341,27 @@ export function Teamplaner({ planen }: { planen: boolean }) {
       }
     });
 
+  // Kopie per Umschalttaste + Ziehen: direkt anlegen (Freitext ohne Dialog), Rückgängig löscht die Kopie wieder
+  const duplizieren = (eintrag: Eintrag, personId: number, von: string, bis_: string) => {
+    const ziel = duplikat(eintrag, personId, von, bis_);
+    if (!ziel) return;
+    return speichern(async () => {
+      let kopie: Eintrag | null = null;
+      if (ziel.art === "einteilung") {
+        const { art: _art, ...werte } = ziel;
+        lokal((r) => ({ ...r, einteilungen: [...r.einteilungen, { id: -Date.now(), ...werte, version: 0 }] }));
+        const neu = await mitFeiertag((b) => api.einteilungAnlegen({ ...werte, feiertag_bestaetigt: b }), von, bis_, true);
+        if (neu) kopie = { art: "einteilung", ...neu };
+      } else {
+        const { art: _art, ...werte } = ziel;
+        lokal((r) => ({ ...r, freitexte: [...r.freitexte, { id: -Date.now(), ...werte, version: 0 }] }));
+        kopie = { art: "freitext", ...(await api.freitextAnlegen(werte)) };
+      }
+      const geloescht = kopie;
+      if (geloescht) zeige(t("kopiert"), "info", () => loeschen(geloescht));
+    });
+  };
+
   const loeschen = useCallback(
     (eintrag: Eintrag) =>
       speichern(async () => {
@@ -381,6 +398,27 @@ export function Teamplaner({ planen }: { planen: boolean }) {
   );
   const oeffnen = useCallback((eintrag: Eintrag) => setDialog({ art: "bearbeiten", eintrag }), []);
 
+  // ---------- Reihenfolge der Personen (gilt für alle mit dieser Ansicht) ----------
+  const reihenfolgeAendern = (personId: number, ziel: number) => {
+    if (!raster || !ansicht) return;
+    const ids = reihenfolgeVerschieben(raster.personen.map((p) => p.id), personen.map((p) => p.id), personId, ziel);
+    return speichern(async () => {
+      lokal((r) => {
+        const nachId = new Map(r.personen.map((p) => [p.id, p]));
+        return { ...r, personen: ids.map((id) => nachId.get(id)).filter((p): p is Person => !!p) };
+      });
+      await api.personenReihenfolge(ansicht.id, { ids });
+    });
+  };
+
+  const sortierungSetzen = (modus: PersonenSortierung) => {
+    if (!ansicht) return;
+    return speichern(async () => {
+      lokal((r) => ({ ...r, personen_sortierung: modus }));
+      await api.personenReihenfolge(ansicht.id, { modus });
+    });
+  };
+
   const infoSetzen = (datum: string, text: string) =>
     speichern(async () => {
       lokal((r) => ({ ...r, tage: r.tage.map((x) => (x.datum === datum ? { ...x, info: text } : x)) }));
@@ -416,8 +454,28 @@ export function Teamplaner({ planen }: { planen: boolean }) {
     if ("eintrag" in daten) {
       griffSpalte = daten.position.start + daten.griff.current;
     }
+    umschalt.current = (ev.activatorEvent as PointerEvent | null)?.shiftKey ?? false;
+    setKopieren(umschalt.current && "eintrag" in daten && istKopierbar(daten.eintrag));
     setZiehen({ daten, griffSpalte });
   };
+
+  // DragEndEvent kennt nur den Zustand beim Start; die Umschalttaste kann auch während des Ziehens wechseln
+  useEffect(() => {
+    if (!ziehen || !("eintrag" in ziehen.daten) || !istKopierbar(ziehen.daten.eintrag)) return;
+    const merken = (ev: KeyboardEvent | PointerEvent) => {
+      umschalt.current = ev.shiftKey;
+      setKopieren(ev.shiftKey);
+    };
+    window.addEventListener("keydown", merken);
+    window.addEventListener("keyup", merken);
+    window.addEventListener("pointermove", merken);
+    return () => {
+      window.removeEventListener("keydown", merken);
+      window.removeEventListener("keyup", merken);
+      window.removeEventListener("pointermove", merken);
+      setKopieren(false);
+    };
+  }, [ziehen]);
 
   const beimUeber = (ev: DragOverEvent) => {
     if (!ev.over || !ziehen) {
@@ -448,6 +506,10 @@ export function Teamplaner({ planen }: { planen: boolean }) {
       setDialog({ art: "neu-freitext", personId, datum: von });
     } else {
       const eintrag = z.daten.eintrag;
+      if (umschalt.current && istKopierbar(eintrag)) {
+        duplizieren(eintrag, personId, von, b);
+        return;
+      }
       const werte: Werte = {};
       if (personId !== eintrag.person_id) werte.person_id = personId;
       if (von !== eintrag.von || b !== eintrag.bis) Object.assign(werte, { von, bis: b });
@@ -500,7 +562,7 @@ export function Teamplaner({ planen }: { planen: boolean }) {
   );
 
   return (
-    <div className="tp">
+    <div className={`tp${kopieren ? " tp--kopieren" : ""}`}>
       <div className="seitenkopf">
         <div className="seitenkopf__titel">
           <h1>{darfPlanen ? t("titel_planen") : t("titel_lesen")}</h1>
@@ -546,6 +608,16 @@ export function Teamplaner({ planen }: { planen: boolean }) {
             </label>
           </>
         )}
+        {darfPlanen && raster?.reihenfolge_bearbeitbar && (
+          <label className="feld" title={t("reihenfolge_hinweis")}>
+            {t("reihenfolge")}
+            <select value={raster.personen_sortierung} aria-description={t("reihenfolge_hinweis")}
+              onChange={(ev) => sortierungSetzen(ev.target.value as PersonenSortierung)}>
+              <option value="manuell">{t("reihenfolge_manuell")}</option>
+              <option value="gruppe">{t("reihenfolge_gruppe")}</option>
+            </select>
+          </label>
+        )}
         <label className="feld feld--zeile">
           <input type="checkbox" checked={e.archivierte} onChange={(ev) => setE({ archivierte: ev.target.checked })} />
           {t("archivierte_anzeigen")}
@@ -582,18 +654,20 @@ export function Teamplaner({ planen }: { planen: boolean }) {
       {!raster ? (
         <div className="karte leer">{t("laedt")}</div>
       ) : mobil ? (
-        <Tagesansicht spalten={spalten} frei={frei} infos={infos} tagesfreigaben={tagesfreigaben} freigabeName={raster?.freigabe_name ?? ""} heute={heute} gruppen={gruppen} eintraegeJePerson={eintraegeJePerson}
+        <Tagesansicht spalten={spalten} frei={frei} infos={infos} tagesfreigaben={tagesfreigaben} freigabeName={raster?.freigabe_name ?? ""} heute={heute} personen={personen} eintraegeJePerson={eintraegeJePerson}
           aufgaben={raster.aufgaben} projekte={raster.projekte} />
       ) : (
         <DndContext sensors={sensoren} collisionDetection={pointerWithin} onDragStart={beimStart} onDragOver={beimUeber}
           onDragEnd={beimEnde} onDragCancel={() => { setVorschau(null); setZiehen(null); }}>
           <div className="tp-haupt">
             <section className="tp-rahmen karte">
-              {gruppen.length === 0 ? (
+              {personen.length === 0 ? (
                 <div className="leer">{t("keine_personen")}</div>
               ) : (
                 <RasterAnsicht
-                  spalten={spalten} frei={frei} heute={heute} gruppen={gruppen} eintraegeJePerson={eintraegeJePerson}
+                  spalten={spalten} frei={frei} heute={heute} personen={personen} eintraegeJePerson={eintraegeJePerson}
+                  sortierbar={darfPlanen && raster.reihenfolge_bearbeitbar && raster.personen_sortierung === "manuell"}
+                  onReihenfolge={reihenfolgeAendern}
                   konflikte={konflikte} aufgaben={raster.aufgaben} projekte={raster.projekte} planen={darfPlanen}
                   gedimmt={gedimmt} vorschau={vorschau} onOeffnen={oeffnen} onLoeschen={loeschen} onGroesse={groesse}
                   infos={infos} infoBearbeitbar={darfPlanen && raster.info_bearbeitbar} onInfo={infoSetzen}
@@ -622,11 +696,11 @@ export function Teamplaner({ planen }: { planen: boolean }) {
         </DndContext>
       )}
 
-      {raster && gruppen.length > 0 && (
+      {raster && personen.length > 0 && (
         <Druckansicht
           titel={`${darfPlanen ? t("titel_planen") : t("titel_lesen")}${ansicht ? ` · ${ansicht.name}` : ""}`}
           spalten={spalten} frei={frei} infos={infos} tagesfreigaben={tagesfreigaben} freigabeName={raster.freigabe_name}
-          gruppen={gruppen} eintraegeJePerson={eintraegeJePerson} konflikte={konflikte}
+          personen={personen} eintraegeJePerson={eintraegeJePerson} konflikte={konflikte}
           aufgaben={raster.aufgaben} projekte={raster.projekte} gedimmt={gedimmt}
         />
       )}

@@ -366,7 +366,7 @@ def _listen():
     return {
         # Art: Modell, Formular, Titel, ziehbar, Verwendung (Zähler), Text zur Verwendung, Löschen gesperrt
         "status": (Status, StatusForm, gettext_lazy("Status"), True, aufgaben_je("status"), aufgaben_text, True),
-        "gewerk": (Gewerk, GewerkForm, gettext_lazy("Gruppe"), False,
+        "gewerk": (Gewerk, GewerkForm, gettext_lazy("Gruppe"), True,
                    lambda: (lambda obj: obj.personen.count()),
                    lambda n: ngettext("%(n)s Person", "%(n)s Personen", n) % {"n": n}, False),
         "bereich": (Bereich, BereichForm, gettext_lazy("Bereiche"), True,
@@ -499,7 +499,7 @@ def liste_loeschen(request, art, pk):
 @require_POST
 @erfordert(rechte.darf_systemeinstellungen)
 def liste_sortieren(request, art):
-    """Neue Reihenfolge von Status, Bereichen, Räumen oder Freigabestufen (gezogen bzw. per Pfeiltasten); wirkt überall."""
+    """Neue Reihenfolge von Status, Gruppen, Bereichen, Räumen oder Freigabestufen (gezogen bzw. per Pfeiltasten); wirkt überall."""
     modell, _formklasse, _titel, ziehbar, *_rest = _art_oder_404(art)
     try:
         ids = [int(i) for i in json.loads(request.body).get("ids", [])]
