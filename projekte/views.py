@@ -72,8 +72,8 @@ def projekte(request):
     archiv = request.GET.get("archiv") == "1"
     liste = (Projekt.objects.filter(archiviert_am__isnull=not archiv)
              .select_related("projektleitung")
-             .annotate(offen=Count("aufgaben", filter=Q(aufgaben__status__ist_erledigt=False), distinct=True),
-                       anzahl_mitglieder=Count("mitglieder", distinct=True))
+             .annotate(offen=Count("aufgaben", filter=Q(aufgaben__status__ist_erledigt=False), distinct=True))
+             .mit_mitgliederzahl()  # auch über Bereiche
              .order_by(*Projekt._meta.ordering))  # Meta.ordering gilt bei GROUP BY nicht
     return render(request, "projekte/projekte.html", {
         "projekte": liste,
@@ -151,7 +151,7 @@ SORTIERUNGEN = {
 
 @login_required
 def projekt(request, pk):
-    projekt = get_object_or_404(Projekt.objects.select_related("projektleitung").prefetch_related("mitglieder__konto"), pk=pk)
+    projekt = get_object_or_404(Projekt.objects.select_related("projektleitung"), pk=pk)
     g = request.GET
     filter_status = g.get("status", "offen")
     sortierung = g.get("sort", "manuell") if g.get("sort") in SORTIERUNGEN else "manuell"
@@ -191,6 +191,9 @@ def projekt(request, pk):
     aktive_aufgabe = projekt.aufgaben.filter(pk=als_zahl(g.get("aufgabe"))).values_list("pk", flat=True).first()
     return render(request, "projekte/projekt.html", {
         "projekt": projekt, "abschnitte": abschnitte, "ohne_abschnitt": ohne_abschnitt,
+        # Mitglieder selbst und über ihren Bereich
+        "mitglieder": list(projekt.alle_mitglieder().select_related("konto").order_by("anzeigename")),
+        "mitglieder_bereiche": list(projekt.mitglieder_bereiche.all()),
         "aktive_aufgabe": aktive_aufgabe,
         # Eigener Kontext: das Detail braucht teils gleichnamige Werte (abschnitte) in anderer Form
         "seitenleiste_html": render_to_string(

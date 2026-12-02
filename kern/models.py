@@ -20,7 +20,9 @@ from django.utils.translation import gettext_lazy as _
 
 
 class Bereich(models.Model):
-    """Organisationseinheit; dient nur zum Gruppieren und Filtern, vergibt keine Rechte."""
+    """Organisationseinheit zum Gruppieren und Filtern. Ansichten, Notizordner und Projektmitgliedschaften
+    lassen sich ganzen Bereichen freigeben; das gilt dann für alle, die gerade im Bereich sind (beim Prüfen
+    über ``person.bereich`` aufgelöst, siehe kern.freigaben)."""
 
     name = models.CharField(_("Name"), max_length=100, unique=True)
     sortierung = models.PositiveIntegerField(_("Sortierung"), default=0)

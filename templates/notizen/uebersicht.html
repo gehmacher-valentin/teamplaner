@@ -18,14 +18,15 @@
           {# Wie „bearbeitet gerade“ bei einer Notiz: Avatare neben dem Titel, Name beim Zeigen #}
           <div class="notizen__freigabe notizen__freigabe--breit" role="group" aria-label="{% translate 'Freigegeben für' %}" title="{% translate 'Freigegeben für' %}">
             {% include "teile/personen.html" %}
+            {% for b in mitglieder_bereiche %}<span class="tag" title="{% translate 'Bereich' %}">{{ b.name }}</span>{% endfor %}
             {% avatarstapel mitglieder_personen %}
           </div>
           {# Schmale Bildschirme: nur Symbol und Anzahl, die Personen klappen beim Antippen auf #}
           <details class="notizen__freigabe--schmal aufklappfeld">
-            <summary class="knopf knopf--klein" aria-label="{% translate 'Freigegeben für' %}" title="{% translate 'Freigegeben für' %}">{% include "teile/personen.html" %}<span class="mono">{{ mitglieder_personen|length }}</span></summary>
+            <summary class="knopf knopf--klein" aria-label="{% translate 'Freigegeben für' %}" title="{% translate 'Freigegeben für' %}">{% include "teile/personen.html" %}<span class="mono">{{ mitglieder_personen|length|add:mitglieder_bereiche_anzahl }}</span></summary>
             <div class="aufklappfeld__inhalt">
               <div class="klein gedaempft">{% translate "Freigegeben für" %}</div>
-              <ul class="personenliste">{% for p in mitglieder_personen %}<li>{% avatar p "klein" False %}<span>{{ p.anzeigename }}</span></li>{% endfor %}</ul>
+              <ul class="personenliste">{% for b in mitglieder_bereiche %}<li>{% include "teile/personen.html" %}<span>{% blocktranslate with name=b.name %}Bereich {{ name }}{% endblocktranslate %}</span></li>{% endfor %}{% for p in mitglieder_personen %}<li>{% avatar p "klein" False %}<span>{{ p.anzeigename }}</span></li>{% endfor %}</ul>
             </div>
           </details>
         {% endif %}

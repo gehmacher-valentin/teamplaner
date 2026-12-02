@@ -221,3 +221,26 @@ class AnsichtFreigabe(models.Model):
 
     def __str__(self):
         return f"{self.ansicht} → {self.konto.person} ({self.get_recht_display()})"
+
+
+class AnsichtBereichFreigabe(models.Model):
+    """Freigabe einer Ansicht an einen ganzen Bereich: gilt für alle Personen, die gerade im Bereich sind.
+
+    Wird beim Prüfen über ``person.bereich`` aufgelöst (kern.freigaben), gilt also auch für später
+    aufgenommene Personen und endet beim Bereichswechsel. Ausschließlich additiv: das effektive Recht ist
+    das höchste aus eigener Freigabe und Bereich; ``bearbeiten`` wirkt nur ab Rolle Planer:in.
+    """
+
+    ansicht = models.ForeignKey(TeamplanerAnsicht, on_delete=models.CASCADE, related_name="bereich_freigaben")
+    bereich = models.ForeignKey(Bereich, on_delete=models.CASCADE, related_name="ansicht_freigaben")
+    recht = models.CharField(_("Recht"), max_length=20, choices=Recht.choices)
+
+    class Meta:
+        verbose_name = _("Bereichsfreigabe")
+        verbose_name_plural = _("Bereichsfreigaben")
+        constraints = [
+            models.UniqueConstraint(fields=["ansicht", "bereich"], name="bereich_freigabe_eindeutig"),
+        ]
+
+    def __str__(self):
+        return f"{self.ansicht} → {self.bereich} ({self.get_recht_display()})"

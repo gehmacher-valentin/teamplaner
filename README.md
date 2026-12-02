@@ -18,7 +18,8 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 - Info-Zeile je Tag für alle sichtbar, optional eine Zeile „Tagesfreigabe“ mit frei wählbarem Namen und
   eigenen Stufen
 - Doppelbelegung wird markiert, nie verhindert
-- Ansichten mit Freigaben je Person: nicht sehen, nur sehen oder bearbeiten
+- Ansichten mit Freigaben je Person oder ganzem Bereich (gilt auch für später aufgenommene): nicht sehen, nur sehen
+  oder bearbeiten
 - Lesekalender für alle ohne Planungsrecht, Tagesansicht am Handy, Drucken
 - Änderungen erscheinen sofort bei allen, die die Ansicht offen haben
 

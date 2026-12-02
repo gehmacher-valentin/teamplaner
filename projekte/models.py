@@ -2,12 +2,12 @@
 
 from django.core.validators import MinValueValidator
 from django.db import models
-from django.db.models import F
-from django.db.models.functions import Lower
+from django.db.models import Count, F, OuterRef, Q, Subquery, Value
+from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from kern.models import Gewerk, Person, Raum
+from kern.models import Bereich, Gewerk, Person, Raum
 
 
 class Projektfarbe(models.TextChoices):
@@ -39,13 +39,31 @@ class Tag(models.Model):
         return self.name
 
 
+def _mitglied_bedingung(person_id, bereich_id):
+    """Projektleitung, eigene Mitgliedschaft oder Mitgliedschaft über den Bereich."""
+    return Q(projektleitung_id=person_id) | Q(mitglieder=person_id) | Q(mitglieder_bereiche=bereich_id)
+
+
 class ProjektQuerySet(models.QuerySet):
     def aktiv(self):
         return self.filter(archiviert_am__isnull=True)
 
+    def mit_mitglied(self, person):
+        """Projekte, in denen ``person`` Mitglied ist (wie ``kern.rechte.ist_projektmitglied``): als
+        Projektleitung, selbst oder über ihren Bereich. Ohne Doppelte und ohne ``distinct()``."""
+        return self.filter(pk__in=Projekt.objects.filter(_mitglied_bedingung(person.pk, person.bereich_id)).values("pk"))
+
+    def mit_mitgliederzahl(self):
+        """``anzahl_mitglieder``: eigene Mitglieder und aktive Personen der Mitglieds-Bereiche, jede Person einmal."""
+        personen = (Person.objects.filter(Q(projekte=OuterRef("pk"))
+                                          | Q(bereich__mitglied_in_projekten=OuterRef("pk"), archiviert_am__isnull=True))
+                    .order_by().values(gruppe=Value(1)).annotate(n=Count("pk", distinct=True)).values("n"))
+        return self.annotate(anzahl_mitglieder=Coalesce(Subquery(personen), 0))
+
 
 class Projekt(models.Model):
-    """Gehört keinem Bereich, sondern trägt Tags."""
+    """Gehört keinem Bereich, sondern trägt Tags. Mitglieder sind Personen (``mitglieder``) und ganze
+    Bereiche (``mitglieder_bereiche``); dazu zählt die Projektleitung (kern.rechte.ist_projektmitglied)."""
 
     name = models.CharField(_("Name"), max_length=150)
     farbe = models.CharField(
@@ -58,6 +76,10 @@ class Projekt(models.Model):
     )
     mitglieder = models.ManyToManyField(
         Person, blank=True, related_name="projekte", verbose_name=_("Mitglieder")
+    )
+    # Ganze Bereiche als Mitglieder: gilt für alle, die gerade im Bereich sind (dynamisch über person.bereich)
+    mitglieder_bereiche = models.ManyToManyField(
+        Bereich, blank=True, related_name="mitglied_in_projekten", verbose_name=_("Bereiche als Mitglieder")
     )
     # Verantwortliche von Aufgaben und die Projektleitung beim Zuweisen in ``mitglieder`` aufnehmen
     # (projekte.dienste.als_mitglied_aufnehmen); nur hinzufügen, nie entfernen
@@ -92,6 +114,17 @@ class Projekt(models.Model):
     @property
     def archiviert(self):
         return self.archiviert_am is not None
+
+    def hat_mitglied(self, person_id, bereich_id):
+        """Projektleitung, Mitglied oder über den Bereich Mitglied (eine Abfrage)."""
+        if self.projektleitung_id == person_id:
+            return True
+        return Projekt.objects.filter(_mitglied_bedingung(person_id, bereich_id), pk=self.pk).exists()
+
+    def alle_mitglieder(self):
+        """Mitglieder selbst und aktive Personen der Mitglieds-Bereiche (ohne die Projektleitung)."""
+        return Person.objects.filter(pk__in=Person.objects.filter(
+            Q(projekte=self) | Q(bereich__mitglied_in_projekten=self, archiviert_am__isnull=True)).values("pk"))
 
 
 class Abschnitt(models.Model):

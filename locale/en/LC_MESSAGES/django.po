@@ -4058,3 +4058,53 @@ msgstr "Automatically add assignees as members"
 #: verwaltung/templatetags/verwaltung.py
 msgid "Mitglied automatisch aufgenommen"
 msgstr "member added automatically"
+
+#: planung/models.py
+msgid "Bereichsfreigabe"
+msgstr "Unit share"
+
+#: planung/models.py
+msgid "Bereichsfreigaben"
+msgstr "Unit shares"
+
+#: gantt/models.py
+msgid "Gantt-Bereichsfreigabe"
+msgstr "Gantt unit share"
+
+#: gantt/models.py
+msgid "Gantt-Bereichsfreigaben"
+msgstr "Gantt unit shares"
+
+#: notizen/forms.py notizen/models.py
+msgid "Freigegeben für Bereiche"
+msgstr "Shared with units"
+
+#: projekte/forms.py projekte/models.py
+msgid "Bereiche als Mitglieder"
+msgstr "Units as members"
+
+#: notizen/forms.py projekte/forms.py
+msgid "Gilt für alle, die gerade im Bereich sind, auch für später aufgenommene."
+msgstr "Applies to everyone currently in the unit, including people added later."
+
+#: templates/teile/bereichsauswahl.html
+msgid "Noch keine Bereiche."
+msgstr "No units yet."
+
+#: templates/teile/freigaben.html
+msgid ""
+"Gilt für alle, die gerade im Bereich sind, auch für später aufgenommene. "
+"„Bearbeiten“ wirkt erst ab Planer:in."
+msgstr ""
+"Applies to everyone currently in the unit, including people added later. "
+"“Edit” only takes effect from Planner upwards."
+
+#: templates/kern/person_bearbeiten.html templates/teile/freigaben.html
+#, python-format
+msgid "über Bereich %(name)s"
+msgstr "via unit %(name)s"
+
+#: templates/notizen/uebersicht.html
+#, python-format
+msgid "Bereich %(name)s"
+msgstr "Unit %(name)s"

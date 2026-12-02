@@ -60,7 +60,7 @@ from .forms import (
     ZweiFaktorCodeForm,
     ZweiFaktorEinrichtenForm,
 )
-from .freigaben import arten, setzen
+from .freigaben import arten, setzen, ueber_bereich
 
 # ---------- Anmeldung ----------
 
@@ -427,12 +427,15 @@ def person_seite(request, pk):
 
 
 def _freigaben_der_person(ziel):
-    """Alle Teamplaner- und Gantt-Ansichten mit dem Recht der Person, nach Art gruppiert."""
+    """Alle Teamplaner- und Gantt-Ansichten mit dem Recht der Person, nach Art gruppiert; dazu nur lesend
+    das Recht, das sie über ihren Bereich hat (``bereich_recht``)."""
     gruppen = []
     for art, (ansicht_modell, freigabe_modell, _typ, _recht, url_name) in arten().items():
         rechte_je_ansicht = dict(freigabe_modell.objects.filter(konto=ziel).values_list("ansicht_id", "recht"))
+        bereich = ueber_bereich(art, ziel)
         gruppen.append({"art": art, "url_name": url_name, "ansichten": [
-            {"ansicht": a, "recht": rechte_je_ansicht.get(a.pk, "")} for a in ansicht_modell.objects.all()
+            {"ansicht": a, "recht": rechte_je_ansicht.get(a.pk, ""), "bereich_recht": bereich.get(a.pk, "")}
+            for a in ansicht_modell.objects.all()
         ]})
     return gruppen
 

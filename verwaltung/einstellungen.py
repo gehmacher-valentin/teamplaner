@@ -24,7 +24,8 @@ from django.views.decorators.http import require_POST
 
 from gantt import rechte as gantt_rechte
 from kern import rechte, zwei_faktor
-from kern.freigaben import BEARBEITEN, SEHEN, zusammenfassung
+from kern.freigaben import BEARBEITEN, SEHEN, effektive_zusammenfassung
+from kern.freigaben import konten as alle_konten
 from kern.hilfen import einstellungsseite, erfordert
 from kern.models import Bereich, Farbschema, Gewerk, Raum, Rolle, Systemeinstellungen
 from kern.protokoll import aenderungen, protokollieren
@@ -525,10 +526,14 @@ def ansichten(request):
     art = request.GET.get("art") if request.GET.get("art") in erlaubt else next(iter(erlaubt))
     ansicht_modell, freigabe_modell, _typ, _recht, url_name = erlaubt[art]
     vorrang = {"teamplaner": ("bereiche", "personen"), "gantt": ("projekte",)}[art]
-    liste = list(ansicht_modell.objects.prefetch_related(*vorrang, "freigaben__konto__person"))
+    liste = list(ansicht_modell.objects.prefetch_related(*vorrang, "freigaben__konto__person", "bereich_freigaben__bereich"))
+    konten = alle_konten()
     for a in liste:
         a.freigegeben = [f for f in a.freigaben.all() if f.recht in (SEHEN, BEARBEITEN)]
-        a.zusammenfassung = zusammenfassung(f.recht for f in a.freigegeben)
+        a.bereich_freigegeben = list(a.bereich_freigaben.all())
+        # Effektiv: auch wer über den Bereich sieht oder bearbeitet
+        a.zusammenfassung = effektive_zusammenfassung(konten, {f.konto_id: f.recht for f in a.freigegeben},
+                                                      {f.bereich_id: f.recht for f in a.bereich_freigegeben})
         a.inhalt = ([b.name for b in a.bereiche.all()] + [p.anzeigename for p in a.personen.all()]
                     if art == "teamplaner" else [p.name for p in a.projekte.all()])
     reiter = [{"art": k, "titel": _("Teamplaner") if k == "teamplaner" else _("Gantt-Diagramm"),

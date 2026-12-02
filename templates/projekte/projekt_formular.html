@@ -24,6 +24,7 @@
     {% include "teile/feld.html" with feld=form.beginn breite="200px" %}
     {% include "teile/feld.html" with feld=form.ende breite="200px" %}
   </div>
+  {% include "teile/bereichsauswahl.html" with feld=form.mitglieder_bereiche %}
   {% include "teile/personenauswahl.html" with feld=form.mitglieder %}
   {% include "teile/feld.html" with feld=form.verantwortliche_als_mitglieder zeile=True %}
   {% include "teile/feld.html" with feld=form.beschreibung %}

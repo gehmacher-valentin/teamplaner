@@ -49,6 +49,9 @@ const de = {
   anhang_verwerfen: "Verwerfen",
   gespeichert: "Gespeichert",
   speichern_fehlgeschlagen: "Speichern fehlgeschlagen – bitte erneut versuchen.",
+  ueber_bereich: "über Bereich {name}",
+  recht_sehen: "Sehen",
+  recht_bearbeiten: "Bearbeiten",
 };
 
 const en = {
@@ -99,6 +102,9 @@ const en = {
   anhang_verwerfen: "Discard",
   gespeichert: "Saved",
   speichern_fehlgeschlagen: "Saving failed – please try again.",
+  ueber_bereich: "via unit {name}",
+  recht_sehen: "View",
+  recht_bearbeiten: "Edit",
 };
 
 export const t = uebersetzer({ de, en });

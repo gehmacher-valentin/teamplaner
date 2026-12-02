@@ -7,13 +7,21 @@
 * Ordner anlegen, umbenennen, freigeben, löschen: ab Planer:in, für Ordner, die ihnen freigegeben sind.
 """
 
+from django.db.models import Q
+
 from kern import rechte as kern_rechte
 
 from .models import Ordner
 
 
+def _freigegeben(konto):
+    """Bedingung: dem Konto selbst oder seinem Bereich (``Ordner.bereiche``) freigegeben. Der Bereich wird
+    beim Prüfen aufgelöst: gilt sofort für neue Personen im Bereich und endet beim Bereichswechsel."""
+    return Q(mitglieder=konto) | Q(bereiche__personen__pk=konto.person_id)
+
+
 def _mitglied(konto, ordner):
-    return kern_rechte.ist_admin(konto) or ordner.mitglieder.filter(pk=konto.pk).exists()
+    return kern_rechte.ist_admin(konto) or Ordner.objects.filter(_freigegeben(konto), pk=ordner.pk).exists()
 
 
 def sichtbare_ordner(konto):
@@ -21,7 +29,7 @@ def sichtbare_ordner(konto):
         return Ordner.objects.none()
     if kern_rechte.ist_admin(konto):
         return Ordner.objects.all()
-    return Ordner.objects.filter(mitglieder=konto)
+    return Ordner.objects.filter(pk__in=Ordner.objects.filter(_freigegeben(konto)).values("pk"))
 
 
 def darf_ordner_anlegen(konto):

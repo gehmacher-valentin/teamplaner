@@ -1,13 +1,15 @@
 """Wer welche Gantt-Ansicht sehen oder bearbeiten darf – gleiche Regeln wie im Teamplaner.
 
 * Admin und Bereichsleitung: alle Ansichten sehen und bearbeiten, Ansichten verwalten.
-* Alle anderen: nur freigegebene Ansichten; „bearbeiten“ wirkt erst ab Planer:in.
+* Alle anderen: nur Ansichten, die ihnen oder ihrem Bereich freigegeben sind (das höchste aus beiden);
+  „bearbeiten“ wirkt erst ab Planer:in.
 """
 
+from kern import freigaben as kern_freigaben
 from kern import rechte as kern_rechte
 from planung.models import Recht
 
-from .models import GanttAnsicht, GanttFreigabe
+from .models import GanttAnsicht, GanttBereichFreigabe, GanttFreigabe
 
 
 def freigaben(konto):
@@ -19,7 +21,7 @@ def freigaben(konto):
     darf_bearbeiten = kern_rechte.darf_planen(konto)
     return {
         ansicht_id: (Recht.BEARBEITEN if recht == Recht.BEARBEITEN and darf_bearbeiten else Recht.SEHEN)
-        for ansicht_id, recht in GanttFreigabe.objects.filter(konto=konto).values_list("ansicht_id", "recht")
+        for ansicht_id, recht in kern_freigaben.fuer_konto(GanttFreigabe, GanttBereichFreigabe, konto).items()
     }
 
 
