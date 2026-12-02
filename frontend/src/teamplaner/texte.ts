@@ -65,6 +65,8 @@ const de = {
   balken_hilfe: "{label}. Eingabetaste: bearbeiten, Entf: entfernen",
   entfernen_von: "{titel} entfernen",
   entfernen: "Entfernen",
+  kopieren_hinweis: "Mit gedrückter Umschalttaste ziehen: kopieren",
+  kopiert: "Kopie angelegt.",
   // Palette
   einteilen: "Einteilen",
   eintraege_ziehen: "Abwesenheit · Freitext",
@@ -180,6 +182,8 @@ const en: Woerterbuch<typeof de> = {
   balken_hilfe: "{label}. Enter: edit, Delete: remove",
   entfernen_von: "Remove {titel}",
   entfernen: "Remove",
+  kopieren_hinweis: "Drag while holding Shift: copy",
+  kopiert: "Copy created.",
   einteilen: "Schedule",
   eintraege_ziehen: "Absence · note",
   aufgaben_zum_einteilen: "Tasks to schedule",

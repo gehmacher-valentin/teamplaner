@@ -5,6 +5,7 @@
 
 import { sprache } from "../lib/i18n";
 import { t } from "./texte";
+import type { Eintrag } from "./typen";
 
 // ---------- Datum (ISO-Strings "YYYY-MM-DD", gerechnet in UTC) ----------
 
@@ -148,6 +149,27 @@ export function spuren<T extends { position: Position }>(eintraege: T[]): T[][] 
 /** Neue Daten beim Verschieben um ``delta`` Spalten (= Tage, Wochenenden sind sichtbar). */
 export function verschieben(von: string, bis: string, delta: number): { von: string; bis: string } {
   return { von: plusTage(von, delta), bis: plusTage(bis, delta) };
+}
+
+// ---------- Kopieren mit Umschalttaste ----------
+
+/** Einteilungen und Freitexte lassen sich mit Umschalttaste kopieren, Abwesenheiten nicht
+ * (die werden auch mit Umschalttaste verschoben). */
+export function istKopierbar(eintrag: Eintrag): boolean {
+  return eintrag.art !== "abwesenheit";
+}
+
+export type Duplikat =
+  | { art: "einteilung"; aufgabe_id: number; person_id: number; von: string; bis: string }
+  | { art: "freitext"; text: string; person_id: number; von: string; bis: string };
+
+/** Werte für die Kopie eines Eintrags an Zielperson und Zielzeitraum; null, wenn nichts anzulegen ist:
+ * Abwesenheit (nicht kopierbar) oder Ablegen an derselben Stelle (gleiche Person, gleicher Zeitraum). */
+export function duplikat(eintrag: Eintrag, personId: number, von: string, bis: string): Duplikat | null {
+  if (eintrag.art === "abwesenheit") return null;
+  if (personId === eintrag.person_id && von === eintrag.von && bis === eintrag.bis) return null;
+  if (eintrag.art === "einteilung") return { art: "einteilung", aufgabe_id: eintrag.aufgabe_id, person_id: personId, von, bis };
+  return { art: "freitext", text: eintrag.text, person_id: personId, von, bis };
 }
 
 export function personentageText(eingeteilt: number, schaetzung: number | null): string {

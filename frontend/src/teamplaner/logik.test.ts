@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   doppelbelegungen,
+  duplikat,
+  istKopierbar,
   kalenderwoche,
   position,
   spuren,
@@ -67,3 +69,30 @@ describe("Kalendertage", () => {
   });
 });
 
+
+describe("duplikat (Umschalttaste + Ziehen)", () => {
+  const einteilung = { art: "einteilung" as const, id: 5, aufgabe_id: 7, person_id: 1, von: "2026-10-19", bis: "2026-10-21", version: 3 };
+  const freitext = { art: "freitext" as const, id: 6, person_id: 1, von: "2026-10-19", bis: "2026-10-19", text: "Messe", version: 1 };
+  const abwesenheit = { art: "abwesenheit" as const, id: 8, person_id: 1, von: "2026-10-19", bis: "2026-10-19", version: 1 };
+
+  it("übernimmt Aufgabe bzw. Text an Zielperson und Zielzeitraum, ohne ID und Version", () => {
+    expect(duplikat(einteilung, 2, "2026-10-26", "2026-10-28")).toEqual({
+      art: "einteilung", aufgabe_id: 7, person_id: 2, von: "2026-10-26", bis: "2026-10-28",
+    });
+    expect(duplikat(freitext, 1, "2026-10-20", "2026-10-20")).toEqual({
+      art: "freitext", text: "Messe", person_id: 1, von: "2026-10-20", bis: "2026-10-20",
+    });
+  });
+  it("kopiert bei gleicher Person und gleichem Zeitraum nichts", () => {
+    expect(duplikat(einteilung, 1, "2026-10-19", "2026-10-21")).toBeNull();
+    expect(duplikat(freitext, 1, "2026-10-19", "2026-10-19")).toBeNull();
+    // andere Person, gleicher Zeitraum: kopieren
+    expect(duplikat(einteilung, 2, "2026-10-19", "2026-10-21")).not.toBeNull();
+  });
+  it("kopiert keine Abwesenheiten", () => {
+    expect(istKopierbar(abwesenheit)).toBe(false);
+    expect(istKopierbar(einteilung)).toBe(true);
+    expect(istKopierbar(freitext)).toBe(true);
+    expect(duplikat(abwesenheit, 2, "2026-10-26", "2026-10-26")).toBeNull();
+  });
+});

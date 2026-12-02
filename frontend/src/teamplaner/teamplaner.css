@@ -168,6 +168,16 @@ a.tp-balken:hover { color: var(--pf-fg); filter: brightness(0.97); }
   display: inline-block; padding: 8px 12px; border-radius: 6px; background: var(--flaeche); box-shadow: var(--schatten);
   font-size: 13px; font-weight: 600; border-left: 4px solid var(--akzent); white-space: nowrap; cursor: grabbing;
 }
+/* Kopieren (Umschalttaste beim Ziehen): Original bleibt sichtbar, Vorschau und Ziehbild mit „+“ */
+.tp--kopieren, .tp--kopieren * { cursor: copy !important; }
+.tp--kopieren .tp-balken--zieht { opacity: 1; }
+.tp--kopieren .tp-vorschau { border-style: dotted; position: relative; }
+.tp--kopieren .tp-vorschau::after, .tp--kopieren .tp-ziehbild::before {
+  content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--akzent); color: var(--auf-akzent); font-size: 13px; font-weight: 800; line-height: 1;
+}
+.tp--kopieren .tp-vorschau::after { position: absolute; top: 2px; right: 2px; }
+.tp--kopieren .tp-ziehbild::before { margin-right: 6px; vertical-align: -2px; }
 
 /* ---------- Legende ---------- */
 .tp-legende { padding: 12px 14px; border-top: 1px solid var(--rand); background: var(--flaeche-2); position: sticky; left: 0; }

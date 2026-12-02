@@ -1,6 +1,6 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { kalenderwoche, kurzDatum, kurzTag, langDatum, position, spuren, wochentag, zeitraumText, type Frei, type Position } from "./logik";
+import { istKopierbar, kalenderwoche, kurzDatum, kurzTag, langDatum, position, spuren, wochentag, zeitraumText, type Frei, type Position } from "./logik";
 import { Avatar } from "./Avatar";
 import { t } from "./texte";
 import type { Aufgabe, FreigabeTag, Eintrag, EintragArt, Person, Projekt } from "./typen";
@@ -423,7 +423,7 @@ function Balken({ eintrag, pos, bearbeitbar, spalten, frei, aufgaben, projekte, 
       role="button"
       tabIndex={0}
       aria-label={t("balken_hilfe", { label })}
-      title={label}
+      title={istKopierbar(eintrag) ? `${label}\n${t("kopieren_hinweis")}` : label}
       onClick={() => { if (!geradeGezogen.current) onOeffnen(eintrag); }}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOeffnen(eintrag); }

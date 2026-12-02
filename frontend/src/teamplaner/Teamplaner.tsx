@@ -17,6 +17,8 @@ import { BearbeitenDialog, FreigabeDialog, useBestaetigung } from "./Dialoge";
 import { useEntprellt, useGespeichert, useMediaQuery } from "./hooks";
 import {
   doppelbelegungen,
+  duplikat,
+  istKopierbar,
   kalenderwoche,
   kurzDatum,
   kurzTag,
@@ -78,6 +80,9 @@ export function Teamplaner({ planen }: { planen: boolean }) {
   const [suche, setSuche] = useState("");
   const [vorschau, setVorschau] = useState<Vorschau | null>(null);
   const [ziehen, setZiehen] = useState<{ daten: Ziehdaten; griffSpalte: number } | null>(null);
+  // Umschalttaste während des Ziehens: Einteilung oder Freitext kopieren statt verschieben
+  const umschalt = useRef(false);
+  const [kopieren, setKopieren] = useState(false);
   const [dialog, setDialog] = useState<DialogZustand | null>(null);
   const [filterOffen, setFilterOffen] = useState(false);
   const bestaetigung = useBestaetigung();
@@ -344,6 +349,27 @@ export function Teamplaner({ planen }: { planen: boolean }) {
       }
     });
 
+  // Kopie per Umschalttaste + Ziehen: direkt anlegen (Freitext ohne Dialog), Rückgängig löscht die Kopie wieder
+  const duplizieren = (eintrag: Eintrag, personId: number, von: string, bis_: string) => {
+    const ziel = duplikat(eintrag, personId, von, bis_);
+    if (!ziel) return;
+    return speichern(async () => {
+      let kopie: Eintrag | null = null;
+      if (ziel.art === "einteilung") {
+        const { art: _art, ...werte } = ziel;
+        lokal((r) => ({ ...r, einteilungen: [...r.einteilungen, { id: -Date.now(), ...werte, version: 0 }] }));
+        const neu = await mitFeiertag((b) => api.einteilungAnlegen({ ...werte, feiertag_bestaetigt: b }), von, bis_, true);
+        if (neu) kopie = { art: "einteilung", ...neu };
+      } else {
+        const { art: _art, ...werte } = ziel;
+        lokal((r) => ({ ...r, freitexte: [...r.freitexte, { id: -Date.now(), ...werte, version: 0 }] }));
+        kopie = { art: "freitext", ...(await api.freitextAnlegen(werte)) };
+      }
+      const geloescht = kopie;
+      if (geloescht) zeige(t("kopiert"), "info", () => loeschen(geloescht));
+    });
+  };
+
   const loeschen = useCallback(
     (eintrag: Eintrag) =>
       speichern(async () => {
@@ -415,8 +441,28 @@ export function Teamplaner({ planen }: { planen: boolean }) {
     if ("eintrag" in daten) {
       griffSpalte = daten.position.start + daten.griff.current;
     }
+    umschalt.current = (ev.activatorEvent as PointerEvent | null)?.shiftKey ?? false;
+    setKopieren(umschalt.current && "eintrag" in daten && istKopierbar(daten.eintrag));
     setZiehen({ daten, griffSpalte });
   };
+
+  // DragEndEvent kennt nur den Zustand beim Start; die Umschalttaste kann auch während des Ziehens wechseln
+  useEffect(() => {
+    if (!ziehen || !("eintrag" in ziehen.daten) || !istKopierbar(ziehen.daten.eintrag)) return;
+    const merken = (ev: KeyboardEvent | PointerEvent) => {
+      umschalt.current = ev.shiftKey;
+      setKopieren(ev.shiftKey);
+    };
+    window.addEventListener("keydown", merken);
+    window.addEventListener("keyup", merken);
+    window.addEventListener("pointermove", merken);
+    return () => {
+      window.removeEventListener("keydown", merken);
+      window.removeEventListener("keyup", merken);
+      window.removeEventListener("pointermove", merken);
+      setKopieren(false);
+    };
+  }, [ziehen]);
 
   const beimUeber = (ev: DragOverEvent) => {
     if (!ev.over || !ziehen) {
@@ -447,6 +493,10 @@ export function Teamplaner({ planen }: { planen: boolean }) {
       setDialog({ art: "neu-freitext", personId, datum: von });
     } else {
       const eintrag = z.daten.eintrag;
+      if (umschalt.current && istKopierbar(eintrag)) {
+        duplizieren(eintrag, personId, von, b);
+        return;
+      }
       const werte: Werte = {};
       if (personId !== eintrag.person_id) werte.person_id = personId;
       if (von !== eintrag.von || b !== eintrag.bis) Object.assign(werte, { von, bis: b });
@@ -499,7 +549,7 @@ export function Teamplaner({ planen }: { planen: boolean }) {
   );
 
   return (
-    <div className="tp">
+    <div className={`tp${kopieren ? " tp--kopieren" : ""}`}>
       <div className="seitenkopf">
         <div className="seitenkopf__titel">
           <h1>{darfPlanen ? t("titel_planen") : t("titel_lesen")}</h1>
