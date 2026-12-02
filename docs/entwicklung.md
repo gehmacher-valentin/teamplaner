@@ -193,7 +193,8 @@ Alle Farben stehen als CSS-Variablen in `frontend/src/styles/app.css` (`:root`),
 `:root[data-theme="dark"]` und – für „wie am Gerät“ – in `@media (prefers-color-scheme: dark)`. `data-theme` setzt
 `templates/base.html` aus dem Konto (`Konto.farbschema`), deshalb blitzt beim Laden nichts hell auf. Neue Stile
 verwenden nur Variablen, keine fest eingetragenen Farben. Die Projektfarben (`.pf-*`) folgen der Okabe-Ito-Palette
-und bleiben auch bei Rot-Grün-Schwäche unterscheidbar; Doppelbelegungen tragen zusätzlich Schraffur und „!“.
+und bleiben auch bei Rot-Grün-Schwäche unterscheidbar; Doppelbelegungen tragen zusätzlich Schraffur, eine gestrichelte
+Leiste und den Hinweis „N Tage doppelt belegt“ in der Personenspalte.
 
 ## Übersetzungen
 
