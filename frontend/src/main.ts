@@ -20,6 +20,7 @@ import { initErwaehnungen } from "./lib/erwaehnungen";
 import { initFeiern } from "./lib/feiern";
 import { initFreigaben } from "./lib/freigaben";
 import { initInline, mitwachsen } from "./lib/inline";
+import { initLightbox } from "./lib/lightbox";
 import { initListeneditor } from "./lib/listeneditor";
 import { initNotizbaum } from "./lib/notizbaum";
 import { initPersonenauswahl } from "./lib/personenauswahl";
@@ -103,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAnhangfelder();
   initFeiern();
   initInline();
+  initLightbox();
   initListeneditor();
   initSofort();
   initToasts();
