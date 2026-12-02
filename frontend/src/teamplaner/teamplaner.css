@@ -251,19 +251,16 @@ a.tp-balken:hover { color: var(--pf-fg); filter: brightness(0.97); }
   .tp .meldung { padding: 6px 10px; font-size: 13px; }
 }
 
-/* Doppelbelegung: Markierung über den Balken, damit sie auch bei voller Zeile sichtbar bleibt */
+/* Doppelbelegung: Markierung über den Balken, damit sie auch bei voller Zeile sichtbar bleibt.
+   Ohne eigenes Symbol: farbunabhängig erkennbar an der gestrichelten Leiste, der Schraffur der Zelle
+   und dem Hinweis „N Tage doppelt“ in der Personenspalte (Farbsehschwäche). */
 .tp-konfliktmarken {
   grid-row: 1; grid-column: 1 / -1; align-self: start; z-index: 3; pointer-events: none;
   display: grid; grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
 }
 .tp-konfliktmarken .an {
-  position: relative; height: 4px; margin: 0 2px; border-radius: 0 0 3px 3px;
+  height: 4px; margin: 0 2px; border-radius: 0 0 3px 3px;
   background: repeating-linear-gradient(90deg, var(--konflikt) 0 6px, transparent 6px 9px);
-}
-/* Symbol zusätzlich zur Farbe (Farbsehschwäche) */
-.tp-konfliktmarken .an::after {
-  content: "!"; position: absolute; top: 4px; right: 2px; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--konflikt); color: var(--flaeche); font-size: 11px; font-weight: 800; line-height: 14px; text-align: center;
 }
 
 /* Dialog einer geplanten Karte: Aufgabe deutlich zum Öffnen anbieten */
