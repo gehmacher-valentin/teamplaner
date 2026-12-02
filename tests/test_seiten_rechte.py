@@ -313,6 +313,13 @@ def test_teamplaner_unter_eigenem_pfad_und_logo_zur_startseite(konten):
     assert 'href="/teamplaner/"' in inhalt  # Navigation
 
 
+def test_teamplaner_gibt_namen_fuer_druckansicht_mit(konten):
+    """Seitenkopf der Druckansicht (#118): „Gedruckt am … · Name“ kommt aus data-nutzer."""
+    konto = konten[BL]
+    inhalt = angemeldet(konto).get("/teamplaner/").content.decode()
+    assert f'data-nutzer="{konto.person.anzeigename}"' in inhalt
+
+
 @pytest.mark.parametrize("rolle", [P, M, L])
 def test_anmeldung_ohne_next_zu_meine_aufgaben_mit_next_zur_seite(konten, rolle):
     from .conftest import TESTPASSWORT

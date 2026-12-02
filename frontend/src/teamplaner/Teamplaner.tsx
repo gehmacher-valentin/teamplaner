@@ -14,6 +14,7 @@ import { toast } from "../lib/toast";
 import { ohnePaletteVorgabe, paletteAusAdresse } from "./adresse";
 import { api, ApiFehler, CLIENT_ID } from "./api";
 import { BearbeitenDialog, FreigabeDialog, useBestaetigung } from "./Dialoge";
+import { Druckansicht } from "./Druckansicht";
 import { useEntprellt, useGespeichert, useMediaQuery } from "./hooks";
 import {
   doppelbelegungen,
@@ -619,6 +620,15 @@ export function Teamplaner({ planen }: { planen: boolean }) {
             {ziehen ? <div className="tp-ziehbild">{ziehTitel}</div> : null}
           </DragOverlay>
         </DndContext>
+      )}
+
+      {raster && gruppen.length > 0 && (
+        <Druckansicht
+          titel={`${darfPlanen ? t("titel_planen") : t("titel_lesen")}${ansicht ? ` · ${ansicht.name}` : ""}`}
+          spalten={spalten} frei={frei} infos={infos} tagesfreigaben={tagesfreigaben} freigabeName={raster.freigabe_name}
+          gruppen={gruppen} eintraegeJePerson={eintraegeJePerson} konflikte={konflikte}
+          aufgaben={raster.aufgaben} projekte={raster.projekte} gedimmt={gedimmt}
+        />
       )}
 
       {dialog?.art === "freigabe-zeitraum" && raster && (

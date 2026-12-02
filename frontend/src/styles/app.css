@@ -124,8 +124,9 @@
   --kopf-hoehe: 56px;
 }
 
-/* Dunkel: data-theme="dark" am <html> (Konto: Darstellung); "system" folgt der Einstellung des Geräts */
-@media (prefers-color-scheme: dark) {
+/* Dunkel: data-theme="dark" am <html> (Konto: Darstellung); "system" folgt der Einstellung des Geräts.
+   Nur am Bildschirm: gedruckt wird immer mit den hellen Tokens (#118). */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #121514;
@@ -231,7 +232,8 @@
     --gt-wochenende: rgba(255, 255, 255, 0.035); --pfeil: #8f9791;
   }
 }
-:root[data-theme="dark"] {
+@media screen {
+  :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #121514;
     --flaeche: #1b1f1d;
@@ -335,6 +337,7 @@
     --griff-schatten: rgba(255, 255, 255, 0.18); --knopf-auf-balken: rgba(18, 21, 20, 0.85);
     --gt-wochenende: rgba(255, 255, 255, 0.035); --pfeil: #8f9791;
   }
+}
 
 /* Projektfarben: Hintergrund, Balkenrand, Text */
 .pf-bernstein { --pf-bg: var(--pf-bernstein-bg); --pf-bar: var(--pf-bernstein-bar); --pf-fg: var(--pf-bernstein-fg); --pf-stark: var(--pf-bernstein-stark); }

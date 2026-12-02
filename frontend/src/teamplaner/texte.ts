@@ -119,6 +119,12 @@ const de = {
   wochentage: "Mo,Di,Mi,Do,Fr,Sa,So",
   datum_kurz: "{t}.{m}.",
   datum_lang: "{t}.{m}.{j}",
+  // Druckansicht
+  druck_woche: "{kw} · {von} – {bis}",
+  druck_gedruckt: "Gedruckt {datum}, {zeit}",
+  druck_gedruckt_von: "Gedruckt {datum}, {zeit} · {name}",
+  druck_tagesinfo: "Tagesinfo",
+  druck_aufgabe: "Aufgabe (Farbe = Projekt)",
 };
 
 const en: Woerterbuch<typeof de> = {
@@ -229,6 +235,11 @@ const en: Woerterbuch<typeof de> = {
   wochentage: "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
   datum_kurz: "{t}/{m}",
   datum_lang: "{t}/{m}/{j}",
+  druck_woche: "{kw} · {von} – {bis}",
+  druck_gedruckt: "Printed {datum}, {zeit}",
+  druck_gedruckt_von: "Printed {datum}, {zeit} · {name}",
+  druck_tagesinfo: "Day info",
+  druck_aufgabe: "Task (colour = project)",
 };
 
 export type Schluessel = keyof typeof de;
