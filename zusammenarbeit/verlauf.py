@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy
 
 from kern import rechte
 from kern.models import Person, Protokolleintrag
+from kern.protokoll import KONTEXT
 from planung import rechte as planungsrechte
 
 ERWAEHNUNG = re.compile(r"@\[(\d+)\]")
@@ -16,6 +17,7 @@ FELDNAMEN = {
     "gewerk": gettext_lazy("Gruppe"), "raum": gettext_lazy("Raum"), "beginn_am": gettext_lazy("Beginn"), "faellig_am": gettext_lazy("Fällig"),
     "status": gettext_lazy("Status"), "wiederholung": gettext_lazy("Wiederholung"),
     "schaetzung_personentage": gettext_lazy("Schätzung"), "eltern": gettext_lazy("Hauptaufgabe"),
+    "person": gettext_lazy("Person"), "zeitraum": gettext_lazy("Zeitraum"), "text": gettext_lazy("Text"),
 }
 
 
@@ -34,8 +36,31 @@ def zeitraum_text(daten):
     return von if von == bis else f"{von[:6]}–{bis}"
 
 
+def kontext(eintrag):
+    """Gespeicherter Kontext des Eintrags (neuere Einträge), sonst leeres Dict."""
+    k = eintrag.daten.get(KONTEXT)
+    return k if isinstance(k, dict) else {}
+
+
+def zeitraum_aenderung_teile(d, k):
+    """Geänderte Felder einer Einteilung, Abwesenheit oder eines Freitexts mit Feldnamen;
+    ``von`` und ``bis`` als ein Zeitraum (das unveränderte Ende kommt aus dem Kontext ``k``)."""
+    teile = []
+    if "person" in d:
+        alt, neu = d["person"]
+        teile.append(f"{FELDNAMEN['person']}: {wert_text(alt)} → {wert_text(neu)}")
+    if "von" in d or "bis" in d:
+        alt = {f: d[f][0] if f in d else k.get(f) for f in ("von", "bis")}
+        neu = {f: d[f][1] if f in d else k.get(f) for f in ("von", "bis")}
+        teile.append(f"{FELDNAMEN['zeitraum']}: {zeitraum_text(alt)} → {zeitraum_text(neu)}")
+    if "text" in d:
+        alt, neu = d["text"]
+        teile.append(f"{FELDNAMEN['text']}: „{alt}“ → „{neu}“")
+    return teile
+
+
 def verlauf_text(eintrag):
-    d = eintrag.daten
+    d = {k: v for k, v in eintrag.daten.items() if k != KONTEXT}
     if eintrag.objekt_typ == "aufgabe":
         if eintrag.aktion == "angelegt":
             if d.get("wiederholung_von"):
@@ -56,8 +81,15 @@ def verlauf_text(eintrag):
             return _("hat die Aufgabe auf %(person)s, %(zeitraum)s eingeplant.") % {"person": person, "zeitraum": zeitraum_text(d)}
         if eintrag.aktion == "geloescht":
             return _("hat die Einteilung von %(person)s (%(zeitraum)s) entfernt.") % {"person": person, "zeitraum": zeitraum_text(d)}
-        teile = [f"{wert_text(a)} → {wert_text(n)}" for _feld, (a, n) in d.items()]
-        return _("hat eine Einteilung geändert: %(teile)s") % {"teile": "; ".join(teile)}
+        k = kontext(eintrag)
+        if not k:  # ältere Einträge ohne Kontext: wie bisher
+            teile = [f"{wert_text(a)} → {wert_text(n)}" for _feld, (a, n) in d.items()]
+            return _("hat eine Einteilung geändert: %(teile)s") % {"teile": "; ".join(teile)}
+        teile = "; ".join(zeitraum_aenderung_teile(d, k))
+        if "person" in d:
+            return _("hat eine Einteilung geändert: %(teile)s") % {"teile": teile}
+        return _("hat die Einteilung von %(person)s geändert: %(teile)s") % {
+            "person": wert_text(k.get("person")), "teile": teile}
     if eintrag.objekt_typ == "unteraufgabe":
         texte = {"angelegt": _("hat die Unteraufgabe „%(t)s“ angelegt."), "erledigt": _("hat „%(t)s“ erledigt."),
                  "wieder_offen": _("hat „%(t)s“ wieder geöffnet."), "geloescht": _("hat die Unteraufgabe „%(t)s“ gelöscht."),
@@ -81,7 +113,9 @@ def _einteilung_sichtbar(konto, eintrag, sichtbar):
         return True
     if sichtbar is None:
         return True
-    person = eintrag.daten.get("person") or {}
+    person = eintrag.daten.get("person") or kontext(eintrag).get("person") or {}
+    if isinstance(person, list):  # Person geändert: nur, wenn beide sichtbar sind
+        return all(isinstance(p, dict) and p.get("id") in sichtbar for p in person)
     return isinstance(person, dict) and person.get("id") in sichtbar
 
 

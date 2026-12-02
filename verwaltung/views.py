@@ -39,7 +39,7 @@ from kern.models import (
     Rolle,
     Systemeinstellungen,
 )
-from kern.protokoll import aenderungen, protokollieren
+from kern.protokoll import KONTEXT, aenderungen, protokollieren
 from notizen.models import NotizAnhang
 from planung.rechte import hat_planungsansicht
 from projekte.models import Aufgabe, Status
@@ -792,6 +792,16 @@ def protokoll(request):
         aufgaben = Aufgabe.objects.select_related("projekt", "eltern").in_bulk([e.aufgabe_id for e in seite])
         for e in seite:
             e.aufgabe = aufgaben.get(e.aufgabe_id)
+    else:
+        # Titel und Projekt stehen im Eintrag (Schnappschuss); verlinkt nur, solange die Aufgabe existiert
+        for e in seite:
+            k = e.daten.get(KONTEXT)
+            e.bezug = k if isinstance(k, dict) and isinstance(k.get("aufgabe"), dict) else None
+        vorhanden = set(Aufgabe.objects.filter(pk__in=[e.aufgabe_id for e in seite if e.bezug])
+                        .values_list("pk", flat=True))
+        for e in seite:
+            if e.bezug and e.aufgabe_id in vorhanden:
+                e.bezug_url = reverse("aufgabe", args=[e.aufgabe_id])
     typen = Protokolleintrag.objects.order_by().values_list("objekt_typ", flat=True).distinct() if voll else []
     parameter = "ansicht=erledigt" if erledigt and voll else f"typ={typ}"
     return render(request, "kern/protokoll.html", {

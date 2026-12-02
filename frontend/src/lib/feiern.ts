@@ -3,7 +3,7 @@
  * der Server setzt dann data-feiern am <body> (nach einem Seitenwechsel) oder schickt
  * das HTMX-Ereignis „feiern“ (beim Abhaken in der Liste).
  * Jedes Abhaken feiert, mit einer zufälligen Figur, nie zweimal hintereinander dieselbe.
- * Bei „Bewegung reduzieren“ wird die Figur in der Mitte nur ein- und ausgeblendet, ohne Bewegung, ohne Konfetti.
+ * Die Animation ist ein Opt-in und spielt deshalb immer voll, auch bei „Bewegung reduzieren“ im System.
  * Grafiken: Fluent Emoji von Microsoft (MIT-Lizenz) und das Einhorn „Unicorn Rainbow“ von
  * Praveen Singh (Lottie Simple License), siehe feiern/LIZENZ.txt.
  */
@@ -111,22 +111,6 @@ function bildElement(quelle: string) {
   return bild;
 }
 
-function zeigeRuhig(figur: Figur & { bild: string }) {
-  const huelle = document.createElement("div");
-  huelle.className = "feier feier--ruhig";
-  huelle.dataset.figur = figur.name;
-  huelle.setAttribute("aria-hidden", "true");
-  const figurElement = document.createElement("div");
-  figurElement.className = "feier__figur";
-  const bild = bildElement(figur.bild);
-  figurElement.append(bild);
-  huelle.append(figurElement);
-  bild.decode().catch(() => undefined).then(() => {
-    document.body.append(huelle);
-    window.setTimeout(() => huelle.remove(), 1800);
-  });
-}
-
 function zeigeFigur(figur: Figur & { bild: string }) {
   const huelle = document.createElement("div");
   huelle.className = `feier feier--${figur.name}`;
@@ -159,11 +143,8 @@ function zeigeFigur(figur: Figur & { bild: string }) {
 
 /** Spielt eine Figur ab: die genannte oder eine zufällige (nie zweimal hintereinander dieselbe). */
 export function feiern(name?: string) {
-  const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Das Einhorn lebt von der Bewegung; ruhig nur die Figuren mit Grafik
-  const moeglich = FIGUREN.filter((f) => !ruhig || f.bild);
-  const gewaehlt = name ?? naechsteFigur(moeglich.map((f) => f.name), letzteLesen());
-  const figur = moeglich.find((f) => f.name === gewaehlt) ?? moeglich[0];
+  const gewaehlt = name ?? naechsteFigur(FIGUREN.map((f) => f.name), letzteLesen());
+  const figur = FIGUREN.find((f) => f.name === gewaehlt) ?? FIGUREN[0];
   letzteMerken(figur.name);
 
   if (!figur.bild) {
@@ -172,9 +153,7 @@ export function feiern(name?: string) {
       .catch(() => feiern("rakete"));
     return;
   }
-  const mitBild = figur as Figur & { bild: string };
-  if (ruhig) zeigeRuhig(mitBild);
-  else zeigeFigur(mitBild);
+  zeigeFigur(figur as Figur & { bild: string });
 }
 
 /** Knopf „Nächste Figur“ in den Einstellungen: alle Figuren der Reihe nach ansehen. */

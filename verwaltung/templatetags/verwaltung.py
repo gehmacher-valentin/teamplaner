@@ -3,8 +3,16 @@
 from django import template
 from django.utils.translation import gettext_lazy
 
+from kern.protokoll import KONTEXT
 from verwaltung.einstellungen import unternavigation
-from zusammenarbeit.verlauf import verlauf_text, wert_text, zeitraum_text
+from zusammenarbeit.verlauf import (
+    FELDNAMEN,
+    kontext,
+    verlauf_text,
+    wert_text,
+    zeitraum_aenderung_teile,
+    zeitraum_text,
+)
 
 register = template.Library()
 
@@ -39,32 +47,68 @@ AKTIONEN = {
     "projekt_entfernt": gettext_lazy("Projekt entfernt"),
     "mail_erneut": gettext_lazy("E-Mail erneut eingereiht"),
 }
+# Lesbare Feldnamen der übrigen Typen (Konto, Bestellung, Einstellungen ...); unbekannte Schlüssel
+# erscheinen mit Leerzeichen statt Unterstrichen
+PROTOKOLL_FELDNAMEN = {
+    **FELDNAMEN,
+    "von": gettext_lazy("Von"), "bis": gettext_lazy("Bis"), "name": gettext_lazy("Name"), "vorher": gettext_lazy("Vorher"),
+    "email": gettext_lazy("E-Mail"), "rolle": gettext_lazy("Rolle"), "bereich": gettext_lazy("Bereich"),
+    "bereiche": gettext_lazy("Bereiche"), "personen": gettext_lazy("Personen"), "freigaben": gettext_lazy("Freigaben"),
+    "mitglieder": gettext_lazy("Mitglieder"), "notizen": gettext_lazy("Notizen"), "datum": gettext_lazy("Datum"),
+    "stufe": gettext_lazy("Stufe"), "prioritaet": gettext_lazy("Priorität"), "beginn": gettext_lazy("Beginn"),
+    "ende": gettext_lazy("Ende"), "projekt": gettext_lazy("Projekt"), "tage": gettext_lazy("Tage"),
+    "bezeichnung": gettext_lazy("Bezeichnung"), "reihenfolge": gettext_lazy("Reihenfolge"),
+    "anzeigename": gettext_lazy("Anzeigename"), "notiz": gettext_lazy("Notiz"),
+    "weiterleiten_an": gettext_lazy("Weiterleiten an"), "systemkonto": gettext_lazy("Systemkonto"),
+    "darf_tagesfreigabe": gettext_lazy("Darf die Tagesfreigabe setzen"), "organisation": gettext_lazy("Organisationsname"),
+    "freigabe_name": gettext_lazy("Name der Tagesfreigabe"), "freigabe_zeile": gettext_lazy("Tagesfreigabe"),
+    "mail_versand": gettext_lazy("E-Mail-Versand"), "prio": gettext_lazy("Prio"), "bedarf": gettext_lazy("Bedarf"),
+    "aufnahmedatum": gettext_lazy("Aufnahmedatum"), "eingetragen_von": gettext_lazy("Eingetragen von"),
+    "bestellt_am": gettext_lazy("Bestellt am"), "bestellt_von": gettext_lazy("Bestellt von"),
+    "lieferant": gettext_lazy("Lieferant"), "liefertermin": gettext_lazy("Liefertermin"),
+}
+
+
+def feldname(schluessel):
+    return PROTOKOLL_FELDNAMEN.get(schluessel) or schluessel.replace("_", " ").capitalize()
 
 
 @register.simple_tag
 def protokoll_text(eintrag):
-    """Lesbare Zusammenfassung eines Protokolleintrags."""
+    """Lesbare Zusammenfassung eines Protokolleintrags. Bei neueren Einträgen zu Aufgaben zeigt die
+    Vorlage Titel und Projekt aus dem Kontext davor, ältere behalten „(#id)“."""
+    k = kontext(eintrag)
     if eintrag.objekt_typ in {"aufgabe", "einteilung", "unteraufgabe", "anhang", "abhaengigkeit"}:
         text = verlauf_text(eintrag)
-        if eintrag.aufgabe_id:
+        if eintrag.aufgabe_id and "aufgabe" not in k:
             text += f" (#{eintrag.aufgabe_id})"
         return text
-    d = eintrag.daten
+    d = {schluessel: wert for schluessel, wert in eintrag.daten.items() if schluessel != KONTEXT}
     kopf = f"{OBJEKTE.get(eintrag.objekt_typ, eintrag.objekt_typ)} {AKTIONEN.get(eintrag.aktion, eintrag.aktion)}"
-    if eintrag.objekt_typ == "abwesenheit" and eintrag.aktion != "geaendert":
-        return f"{kopf}: {wert_text(d.get('person'))}, {zeitraum_text(d)}"
-    if eintrag.objekt_typ == "freitext" and eintrag.aktion != "geaendert":
-        return f"{kopf}: {wert_text(d.get('person'))}, {zeitraum_text(d)}, „{d.get('text', '')}“"
+    if eintrag.objekt_typ in {"abwesenheit", "freitext"}:
+        if eintrag.aktion != "geaendert":
+            text = f"{kopf}: {wert_text(d.get('person'))}, {zeitraum_text(d)}"
+            return f"{text}, „{d.get('text', '')}“" if eintrag.objekt_typ == "freitext" else text
+        if k:
+            teile = zeitraum_aenderung_teile(d, k)
+            if "person" not in d:
+                teile.insert(0, wert_text(k.get("person")))
+            return f"{kopf}: {'; '.join(teile)}"
     teile = []
+    if "von" in d and "bis" in d and not isinstance(d["von"], list) and not isinstance(d["bis"], list):
+        # fester Zeitraum (z. B. freie Tage) als ein Feld
+        teile.append(f"{FELDNAMEN['zeitraum']}: {zeitraum_text(d)}")
+        d = {schluessel: wert for schluessel, wert in d.items() if schluessel not in ("von", "bis")}
     for schluessel, wert in d.items():
+        name = feldname(schluessel)
         if isinstance(wert, list) and len(wert) == 2 and eintrag.aktion == "geaendert":
-            teile.append(f"{schluessel}: {wert_text(wert[0])} → {wert_text(wert[1])}")
+            teile.append(f"{name}: {wert_text(wert[0])} → {wert_text(wert[1])}")
         elif isinstance(wert, list):
-            teile.append(f"{schluessel}: {', '.join(map(str, wert)) or '–'}")
+            teile.append(f"{name}: {', '.join(map(str, wert)) or '–'}")
         elif isinstance(wert, dict) and "name" not in wert:
-            teile.append(f"{schluessel}: {', '.join(f'{k}={v}' for k, v in wert.items()) or '–'}")
+            teile.append(f"{name}: {', '.join(f'{k}={v}' for k, v in wert.items()) or '–'}")
         else:
-            teile.append(f"{schluessel}: {wert_text(wert)}")
+            teile.append(f"{name}: {wert_text(wert)}")
     return f"{kopf}: {'; '.join(teile)}" if teile else kopf
 
 

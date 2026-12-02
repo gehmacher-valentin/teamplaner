@@ -196,8 +196,10 @@ def _aendern(modell, art, konto, objekt_id, *, version, person=None, von=None, b
             objekt.text = text
         objekt.version += 1
         objekt.save()
+        # Kontext: Person und Zeitraum nach der Änderung, auch wenn sie sich nicht geändert haben
         protokollieren(konto, art, objekt.pk, "geaendert", aenderungen(alt, _protokolldaten(objekt)),
-                       aufgabe_id=getattr(objekt, "aufgabe_id", None))
+                       aufgabe_id=getattr(objekt, "aufgabe_id", None),
+                       kontext={"person": objekt.person, "von": objekt.von, "bis": objekt.bis})
         _melden(art, "geaendert", objekt, [alt_person.pk, neue_person.pk],
                 min(alt_von, neu_von), max(alt_bis, neu_bis), konto, client_id)
         if modell is Einteilung:

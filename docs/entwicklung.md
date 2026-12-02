@@ -123,6 +123,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_einstellungen.py` | Einstellungsbereich: Schalter, Farbschema (hell, dunkel, wie am Gerät), Listen-Editor, Kalender mit Zeiträumen, Personen, Freigaben, Ansichten |
 | `tests/test_wiederholung.py` | Wiederkehrende Aufgaben: Regel (Monatsende, Intervalle, vierteljährlich und halbjährlich, Wochentage, Enddatum), Folgeaufgabe auf allen Wegen des Abhakens, kein Doppelanlegen, Unteraufgaben, nicht übernommene Daten, Eingabe im Detail |
 | `tests/test_raeume.py` | Räume: Liste in den Einstellungen (anlegen, umbenennen, sortieren, löschen auch wenn verwendet), Auswahl im Aufgabendetail (Rechte, Verlauf, nicht in der Zeile), Übernahme in die Folgeaufgabe, Filter „Raum“ in der Projektliste allein und kombiniert |
+| `tests/test_protokoll_kontext.py` | Änderungsprotokoll: Kontext neuer Einträge (Aufgabentitel, Projekt, Person), Feldnamen und Zeitraum, Link nur solange die Aufgabe existiert, ältere Einträge unverändert |
 | `tests/test_vorlagen.py` | Vorlagen ohne mehrzeilige `{# #}`-Kommentare (erscheinen sonst als Text) |
 | `tests/test_notizen_gemeinsam.py` | Notizen gemeinsam bearbeiten: Yjs-Änderungen speichern, nachholen und zusammenfassen, Anwesenheit, Stream (nur diese Notiz, endet ohne Freigabe), Rechte wie beim Bearbeiten |
 | `tests/test_editor_formatierung.py` | Formatierung aus dem Editor: Überschriften, Schriftfarbe und Marker, Bereinigung der Beschreibungen (HTML) und Anzeige der Notizen (Markdown) |
@@ -143,7 +144,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `frontend/e2e/09-meine-aufgaben.spec.ts` | Abgehakte Aufgaben 5 s sichtbar, rückgängig, Folgeaufgabe danach (Meine Aufgaben, Projektliste); betreute Platzhalter in drei Breiten; Einteilungen nebeneinander |
 | `frontend/e2e/10-anhaenge.spec.ts` | Anhänge über die Kachel: auswählen, ziehen, verwerfen, hochladen, zu große Datei, Auswahl in der Seitenleiste, Rückfrage beim Verlassen, Notizen; PDF mit Vorschau der ersten Seite (Aufgabe, Seitenleiste, Notiz) |
 | `frontend/e2e/11-navigation.spec.ts` | Seitennavigation am Desktop: bleibt beim Scrollen stehen, nur die Projektliste scrollt, Verwaltung unten, aktives Projekt sichtbar, Scrollposition beim Seitenwechsel, niedriges Fenster (legt viele Projekte an, läuft deshalb nach den Abläufen mit Projektlisten) |
-| `frontend/e2e/12-feiern.spec.ts` | Feieranimation: alle Figuren über „Nächste Figur“, Einhorn per Lottie, Abhaken feiert, bei „Bewegung reduzieren“ ohne Bewegung in der Mitte |
+| `frontend/e2e/12-feiern.spec.ts` | Feieranimation: alle Figuren über „Nächste Figur“, Einhorn per Lottie, Abhaken feiert, auch bei „Bewegung reduzieren“ voll animiert |
 
 Dazu prüft `shellcheck` die Betriebs- und Bauskripte.
 

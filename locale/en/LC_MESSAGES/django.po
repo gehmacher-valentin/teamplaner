@@ -4050,3 +4050,20 @@ msgid "%(n)s Aufgabe hat danach keinen Raum mehr."
 msgid_plural "%(n)s Aufgaben haben danach keinen Raum mehr."
 msgstr[0] "%(n)s task will no longer have a room."
 msgstr[1] "%(n)s tasks will no longer have a room."
+
+#: verwaltung/templatetags/verwaltung.py
+msgid "Vorher"
+msgstr "Before"
+
+#: verwaltung/templatetags/verwaltung.py
+msgid "Reihenfolge"
+msgstr "Order"
+
+#: verwaltung/templatetags/verwaltung.py
+msgid "Weiterleiten an"
+msgstr "Forward to"
+
+#: zusammenarbeit/verlauf.py
+#, python-format
+msgid "hat die Einteilung von %(person)s geändert: %(teile)s"
+msgstr "changed the assignment of %(person)s: %(teile)s"

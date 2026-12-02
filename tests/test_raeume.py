@@ -130,7 +130,7 @@ def test_raum_setzen_und_entfernen_mit_verlauf(client_fuer, konten, raeume, aufg
     aufgabe.refresh_from_db()
     assert aufgabe.raum == raeume["Werkstatt"] and aufgabe.version == 2
     eintrag = Protokolleintrag.objects.filter(objekt_typ="aufgabe", aktion="geaendert", aufgabe_id=aufgabe.pk).latest("id")
-    assert eintrag.daten == {"raum": [None, {"id": raeume["Werkstatt"].pk, "name": "Werkstatt"}]}
+    assert eintrag.daten["raum"] == [None, {"id": raeume["Werkstatt"].pk, "name": "Werkstatt"}]
     antwort = feld(c, aufgabe, "")
     assert antwort.status_code == 200
     aufgabe.refresh_from_db()

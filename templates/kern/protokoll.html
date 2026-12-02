@@ -49,7 +49,7 @@
       <div class="liste__zeile">
         <div class="mono klein">{{ e.zeitpunkt|date:"d.m.Y H:i" }}</div>
         <div class="zelle-text">{% if e.akteur %}{{ e.akteur }}{% else %}{% translate "System" %}{% endif %}</div>
-        <div style="overflow-wrap:anywhere">{% protokoll_text e %}</div>
+        <div style="overflow-wrap:anywhere">{% if e.bezug %}{% if e.bezug_url %}<a href="{{ e.bezug_url }}">„{{ e.bezug.aufgabe.name }}“</a>{% else %}„{{ e.bezug.aufgabe.name }}“{% endif %}{% if e.bezug.projekt %} <span class="gedaempft">({{ e.bezug.projekt.name }})</span>{% endif %}: {% endif %}{% protokoll_text e %}</div>
       </div>
     {% empty %}
       <div class="leer">{% translate "Keine Einträge." %}</div>
