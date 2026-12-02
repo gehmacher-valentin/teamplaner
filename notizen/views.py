@@ -10,6 +10,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from kern import rechte as kern_rechte
@@ -69,6 +70,7 @@ def _kontext(request, ordner=None, notiz_pk=None):
     }
 
 
+@never_cache
 @erfordert(kern_rechte.darf_lesen)
 def uebersicht(request, pk=None):
     """Liste der Notizen eines Ordners; ohne ``pk`` die persönlichen Notizen."""
@@ -106,6 +108,7 @@ def _notiz_kontext(request, eintrag):
     }
 
 
+@never_cache
 @erfordert(kern_rechte.darf_lesen)
 def notiz(request, pk):
     """Notiz ansehen und – mit Schreibrecht – direkt bearbeiten."""
@@ -122,6 +125,7 @@ def _neue_notiz(konto, ordner_id):
     return Notiz(ordner=ordner, besitzer=None if ordner else konto.person, erstellt_von=konto.person)
 
 
+@never_cache
 @erfordert(kern_rechte.darf_lesen)
 def notiz_neu(request):
     """Leere Notiz in derselben Ansicht; angelegt wird sie erst beim ersten Speichern (notiz_speichern)."""
@@ -129,6 +133,7 @@ def notiz_neu(request):
     return render(request, "notizen/notiz.html", {**_notiz_kontext(request, eintrag), "gemeinsam": startdaten(eintrag)})
 
 
+@never_cache
 @require_POST
 @erfordert(kern_rechte.darf_lesen)
 def notiz_speichern(request):
@@ -189,6 +194,7 @@ def notiz_speichern(request):
     return antwort
 
 
+@never_cache
 @require_POST
 @erfordert(kern_rechte.darf_lesen)
 def notiz_loeschen(request, pk):
@@ -201,6 +207,7 @@ def notiz_loeschen(request, pk):
     return redirect(ziel)
 
 
+@never_cache
 @erfordert(rechte.darf_ordner_anlegen)
 def ordner_bearbeiten(request, pk=None):
     konto = request.user
@@ -216,6 +223,8 @@ def ordner_bearbeiten(request, pk=None):
                 gespeichert.erstellt_von = konto.person
             gespeichert.save()
             form.save_m2m()
+            if ordner is None:
+                gespeichert.mitglieder.add(konto)  # niemand sperrt sich aus dem eigenen neuen Ordner aus
             protokollieren(konto, "notizordner", gespeichert.pk, "geaendert" if ordner else "angelegt", {
                 "name": gespeichert.name,
                 "mitglieder": [k.person.anzeigename for k in gespeichert.mitglieder.select_related("person")],
@@ -227,6 +236,7 @@ def ordner_bearbeiten(request, pk=None):
     return render(request, "notizen/ordner.html", {**_kontext(request, ordner), "form": form, "bearbeitet": ordner})
 
 
+@never_cache
 @require_POST
 @erfordert(rechte.darf_ordner_anlegen)
 def ordner_loeschen(request, pk):
@@ -242,6 +252,7 @@ def ordner_loeschen(request, pk):
 
 # ---------- Anhänge ----------
 
+@never_cache
 @require_POST
 @erfordert(kern_rechte.darf_lesen)
 def anhang_hochladen(request, pk):
@@ -263,6 +274,7 @@ def anhang_hochladen(request, pk):
     return redirect(reverse("notiz", args=[eintrag.pk]) + "#anhaenge")
 
 
+@never_cache
 @erfordert(kern_rechte.darf_lesen)
 def anhang_herunterladen(request, pk):
     anhang = get_object_or_404(NotizAnhang.objects.select_related("notiz"), pk=pk)
@@ -271,6 +283,7 @@ def anhang_herunterladen(request, pk):
     return ausliefern(anhang.datei, anhang.content_type, anhang.dateiname)
 
 
+@never_cache
 @erfordert(kern_rechte.darf_lesen)
 def anhang_vorschau(request, pk):
     """Erste Seite eines PDF-Anhangs als Bild, mit denselben Rechten wie der Anhang selbst."""
@@ -280,6 +293,7 @@ def anhang_vorschau(request, pk):
     return ausliefern(anhang.vorschau, "image/webp")
 
 
+@never_cache
 @require_POST
 @erfordert(kern_rechte.darf_lesen)
 def anhang_loeschen(request, pk):

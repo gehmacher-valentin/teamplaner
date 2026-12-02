@@ -150,7 +150,9 @@ def test_stream_liefert_aenderungen_und_endet_ohne_freigabe(konten, notiz, ordne
     aenderung = NotizAenderung.objects.create(notiz=notiz, daten=b"\x07")
 
     async def ablauf():
-        stream = SseLeser(await live.stream(anfrage, notiz.pk))
+        antwort = await live.stream(anfrage, notiz.pk)
+        assert "no-store" in antwort["Cache-Control"]  # nichts im Browser-Cache
+        stream = SseLeser(antwort)
         assert (await stream.naechstes()).startswith("retry:")
         # Was vor dem Öffnen schon da war, kommt sofort
         assert f"id: {aenderung.pk}" in await stream.naechstes()

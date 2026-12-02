@@ -71,7 +71,7 @@ def test_schreiben_ab_mitarbeiter(konten, ordner):
     (A, True, True, True),      # Admin: alle Gruppenordner, auch ohne Mitgliedschaft
     (BL, False, False, False),  # nicht Mitglied: sieht den Ordner nicht, darf ihn also auch nicht ändern
     (P, True, True, True),
-    (M, True, True, False),
+    (M, True, True, True),      # Mitarbeiter:in: alle Ordner, die ihr freigegeben sind
     (L, True, False, False),
 ])
 def test_ordnerrechte_je_rolle(konten, ordner, rolle, lesen, schreiben, verwalten):
@@ -93,7 +93,8 @@ def test_ordnerrechte_ohne_mitgliedschaft_und_inaktiv(konten, ordner):
     ordner.mitglieder.remove(konten[P])
     assert not rechte.darf_ordner_verwalten(konten[P], ordner)
     assert not rechte.darf_ordner_lesen(konten[P], ordner)
-    assert rechte.darf_ordner_anlegen(konten[P]) and not rechte.darf_ordner_anlegen(konten[M])
+    assert rechte.darf_ordner_anlegen(konten[P]) and rechte.darf_ordner_anlegen(konten[M])
+    assert not rechte.darf_ordner_anlegen(konten[L])
     # Deaktiviert: nichts mehr, auch nicht im eigenen Ordner
     konten[M].person.archivieren()
     konten[M].refresh_from_db()
@@ -144,10 +145,10 @@ def test_neue_notiz_in_nicht_freigegebenem_ordner_abgewiesen(konten, ordner):
     assert not Notiz.objects.exists()
 
 
-@pytest.mark.parametrize("rolle", [BL, P])
+@pytest.mark.parametrize("rolle", [BL, P, M])
 def test_ordner_verwalten_ohne_mitgliedschaft_abgewiesen(konten, ordner, rolle):
-    """Planer:in und Bereichsleitung dürfen Ordner anlegen, fremde aber weder ändern noch löschen."""
-    ordner.mitglieder.remove(konten[P])
+    """Bereichsleitung, Planer:in und Mitarbeiter:in dürfen Ordner anlegen, fremde aber weder ändern noch löschen."""
+    ordner.mitglieder.remove(konten[P], konten[M])
     c = angemeldet(konten[rolle])
     assert c.get(f"/notizen/ordner/{ordner.pk}/bearbeiten/").status_code == 403
     antwort = c.post(f"/notizen/ordner/{ordner.pk}/bearbeiten/", {"name": "Übernommen", "mitglieder": [konten[rolle].pk]})
@@ -155,7 +156,7 @@ def test_ordner_verwalten_ohne_mitgliedschaft_abgewiesen(konten, ordner, rolle):
     assert c.post(f"/notizen/ordner/{ordner.pk}/loeschen/").status_code == 403
     ordner.refresh_from_db()
     assert ordner.name == "Bereich A intern"
-    assert set(ordner.mitglieder.all()) == {konten[M], konten[L]}
+    assert set(ordner.mitglieder.all()) == {konten[L]}
 
 
 def ordnerspalte(client, adresse):
@@ -201,15 +202,44 @@ def test_ordnerspalte_nach_dem_speichern_aktuell(konten, ordner):
     assert "Umbenannt" in antwort and 'id="notizbaum-persoenlich"' not in antwort
 
 
-def test_ordner_verwalten_ab_planer(konten, ordner):
-    assert angemeldet(konten[M]).get("/notizen/ordner/neu/").status_code == 403
-    assert angemeldet(konten[M]).get(f"/notizen/ordner/{ordner.pk}/bearbeiten/").status_code == 403
-    # Planer:in legt an; das eigene Konto ist vorausgewählt
-    antwort = angemeldet(konten[P]).post("/notizen/ordner/neu/", {"name": "Firma", "mitglieder": [konten[P].pk, konten[BL].pk]})
+def test_ordner_verwalten_ab_mitarbeiter(konten, ordner):
+    c = angemeldet(konten[L])
+    assert c.get("/notizen/ordner/neu/").status_code == 403
+    assert c.post("/notizen/ordner/neu/", {"name": "Lesend", "mitglieder": [konten[L].pk]}).status_code == 403
+    assert c.get(f"/notizen/ordner/{ordner.pk}/bearbeiten/").status_code == 403
+    assert c.post(f"/notizen/ordner/{ordner.pk}/loeschen/").status_code == 403
+    assert not Ordner.objects.filter(name="Lesend").exists() and Ordner.objects.filter(pk=ordner.pk).exists()
+    assert "/notizen/ordner/neu/" not in c.get("/notizen/").content.decode()
+    # Mitarbeiter:in legt an; das eigene Konto ist vorausgewählt
+    c = angemeldet(konten[M])
+    assert 'href="/notizen/ordner/neu/"' in c.get("/notizen/").content.decode()
+    assert c.get("/notizen/ordner/neu/").status_code == 200
+    antwort = c.post("/notizen/ordner/neu/", {"name": "Firma", "mitglieder": [konten[M].pk, konten[BL].pk]})
     neu = Ordner.objects.get(name="Firma")
-    assert antwort.status_code == 302 and set(neu.mitglieder.all()) == {konten[P], konten[BL]}
-    assert angemeldet(konten[P]).post(f"/notizen/ordner/{ordner.pk}/loeschen/").status_code == 302
+    assert antwort.status_code == 302 and set(neu.mitglieder.all()) == {konten[M], konten[BL]}
+    assert neu.erstellt_von == konten[M].person
+    # ... und verwaltet jeden Ordner, der ihr freigegeben ist, auch einen von Planer:in angelegten
+    assert c.get(f"/notizen/ordner/{ordner.pk}/bearbeiten/").status_code == 200
+    antwort = c.post(f"/notizen/ordner/{ordner.pk}/bearbeiten/",
+                     {"name": "Umbenannt", "mitglieder": [konten[M].pk, konten[BL].pk]})
+    ordner.refresh_from_db()
+    assert antwort.status_code == 302 and ordner.name == "Umbenannt"
+    assert set(ordner.mitglieder.all()) == {konten[M], konten[BL]}
+    assert c.post(f"/notizen/ordner/{ordner.pk}/loeschen/").status_code == 302
     assert not Ordner.objects.filter(pk=ordner.pk).exists()
+
+
+@pytest.mark.parametrize("rolle", [M, P])
+def test_wer_anlegt_ist_immer_mitglied(konten, rolle):
+    """Auch ohne Häkchen beim eigenen Konto sperrt sich niemand aus dem neuen Ordner aus."""
+    c = angemeldet(konten[rolle])
+    antwort = c.post("/notizen/ordner/neu/", {"name": "Ohne mich", "mitglieder": [konten[BL].pk]})
+    neu = Ordner.objects.get(name="Ohne mich")
+    assert antwort.status_code == 302 and antwort["Location"] == f"/notizen/ordner/{neu.pk}/"
+    assert set(neu.mitglieder.all()) == {konten[rolle], konten[BL]}
+    # Beim Bearbeiten darf man sich dagegen selbst austragen
+    antwort = c.post(f"/notizen/ordner/{neu.pk}/bearbeiten/", {"name": "Ohne mich", "mitglieder": [konten[BL].pk]})
+    assert antwort["Location"] == "/notizen/" and set(neu.mitglieder.all()) == {konten[BL]}
 
 
 def test_gleichzeitig_bearbeitet(konten, ordner):

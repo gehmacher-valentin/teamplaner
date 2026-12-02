@@ -53,6 +53,14 @@ const de = {
   anhang_verwerfen: "Verwerfen",
   gespeichert: "Gespeichert",
   speichern_fehlgeschlagen: "Speichern fehlgeschlagen – bitte erneut versuchen.",
+  lightbox_zurueck: "Vorheriges Bild",
+  lightbox_weiter: "Nächstes Bild",
+  lightbox_vergroessern: "Vergrößern",
+  lightbox_verkleinern: "Verkleinern",
+  lightbox_einpassen: "Einpassen",
+  lightbox_herunterladen: "Herunterladen",
+  lightbox_neuer_tab: "In neuem Tab öffnen",
+  lightbox_position: "{i} / {n}",
 };
 
 const en = {
@@ -107,6 +115,14 @@ const en = {
   anhang_verwerfen: "Discard",
   gespeichert: "Saved",
   speichern_fehlgeschlagen: "Saving failed – please try again.",
+  lightbox_zurueck: "Previous image",
+  lightbox_weiter: "Next image",
+  lightbox_vergroessern: "Zoom in",
+  lightbox_verkleinern: "Zoom out",
+  lightbox_einpassen: "Fit to screen",
+  lightbox_herunterladen: "Download",
+  lightbox_neuer_tab: "Open in new tab",
+  lightbox_position: "{i} / {n}",
 };
 
 export const t = uebersetzer({ de, en });

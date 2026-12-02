@@ -23,6 +23,7 @@ from asgiref.sync import sync_to_async
 from django.db import connection, transaction
 from django.db.models import F, Max
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from kern import rechte as kern_rechte
@@ -133,6 +134,7 @@ def _speichern(konto, notiz, felder, eigen):
     notiz.save(update_fields=[*felder, "version", "geaendert_am"])
 
 
+@never_cache
 @require_POST
 @erfordert(kern_rechte.darf_lesen)
 def aenderung(request, pk):
@@ -160,6 +162,7 @@ def aenderung(request, pk):
     return JsonResponse({"id": neu.pk if neu else None})
 
 
+@never_cache
 @require_POST
 @erfordert(kern_rechte.darf_lesen)
 def start(request, pk):
@@ -184,6 +187,7 @@ def start(request, pk):
     return JsonResponse({"id": neu.pk})
 
 
+@never_cache
 @require_POST
 @erfordert(kern_rechte.darf_lesen)
 def zusammenfassen(request, pk):
@@ -207,6 +211,7 @@ def zusammenfassen(request, pk):
     return HttpResponse(status=204)
 
 
+@never_cache
 @require_POST
 @erfordert(kern_rechte.darf_lesen)
 def anwesend(request, pk):
@@ -296,6 +301,6 @@ async def stream(request, pk):
             _offen[konto.pk] -= 1
 
     antwort = StreamingHttpResponse(ereignisse(), content_type="text/event-stream")
-    antwort["Cache-Control"] = "no-cache"
+    antwort["Cache-Control"] = "no-cache, no-store"
     antwort["X-Accel-Buffering"] = "no"
     return antwort

@@ -1400,6 +1400,50 @@ dialog::backdrop { background: var(--backdrop); }
 .rueckfrage { max-width: min(460px, calc(100vw - 32px)); }
 .rueckfrage h2 { font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
 
+/* Bild-Anhänge im Overlay (lib/lightbox.ts): ganzer Bildschirm, dunkel, in beiden Farbschemata gleich */
+dialog.lightbox {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border-radius: 0; box-shadow: none;
+  background: rgba(12, 14, 13, 0.94); color: #f4f5f2; display: flex; flex-direction: column; overflow: hidden;
+}
+dialog.lightbox:not([open]) { display: none; }
+dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
+.lightbox__kopf { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; min-height: 52px; flex: none; }
+.lightbox__titel { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.lightbox__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.lightbox__position { flex: none; font-size: 13px; color: #b9c0bb; font-variant-numeric: tabular-nums; }
+.lightbox__aktionen { display: flex; align-items: center; gap: 2px; flex: none; }
+.lightbox__knopf {
+  width: 40px; height: 40px; border: 0; border-radius: var(--radius); background: transparent; color: inherit;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; text-decoration: none;
+}
+.lightbox__knopf:hover { background: rgba(255, 255, 255, 0.12); }
+.lightbox__knopf:focus-visible { outline: 2px solid var(--fokus-hell); outline-offset: 1px; }
+.lightbox__knopf:disabled { opacity: 0.3; cursor: default; background: transparent; }
+.lightbox__buehne {
+  position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  padding: 0 56px 16px; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.lightbox__bild {
+  max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; cursor: zoom-in;
+  transition: transform 0.15s ease-out; -webkit-user-drag: none;
+}
+.lightbox--gezoomt .lightbox__bild { cursor: grab; }
+.lightbox--zieht .lightbox__bild { cursor: grabbing; transition: none; }
+.lightbox__pfeil { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 64px; background: rgba(0, 0, 0, 0.35); }
+.lightbox__pfeil--zurueck { left: 6px; }
+.lightbox__pfeil--weiter { right: 6px; }
+.lightbox__pfeil:hover { background: rgba(0, 0, 0, 0.6); }
+.lightbox__pfeil[hidden] { display: none; }
+@media (max-width: 640px) {
+  .lightbox__kopf { padding-left: 12px; gap: 6px; }
+  .lightbox__titel { flex-direction: column; gap: 0; }
+  .lightbox__knopf { width: 36px; height: 36px; }
+  .lightbox__pfeil { width: 36px; height: 52px; }
+  .lightbox__buehne { padding: 0 0 8px; }
+  .lightbox [data-lb="verkleinern"], .lightbox [data-lb="vergroessern"] { display: none; } /* Zwei-Finger-Geste */
+}
+@media (prefers-reduced-motion: reduce) { .lightbox__bild { transition: none; } }
+
 /* Anmeldung */
 .anmeldung { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .anmeldung__karte { width: 100%; max-width: 400px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
