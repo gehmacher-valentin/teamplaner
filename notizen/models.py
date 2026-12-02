@@ -1,7 +1,7 @@
 """Notizen: persönliche Notizen je Person und Gruppenordner mit Freigabe an einzelne Personen.
 
 Der Ordner „Persönliche Notizen“ ist kein Datensatz – persönliche Notizen haben einen
-``besitzer`` und keinen ``ordner``. Gruppenordner legen Planer:innen und höher an und geben
+``besitzer`` und keinen ``ordner``. Gruppenordner legen Mitarbeiter:innen und höher an und geben
 sie einzelnen Konten frei; Rechte stehen in ``notizen.rechte``.
 """
 

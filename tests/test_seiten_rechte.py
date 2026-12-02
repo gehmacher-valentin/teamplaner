@@ -43,7 +43,7 @@ GET_SEITEN = [
     ("/posteingang/", {A, BL, P, M, L}),
     ("/posteingang/feld/", {A, BL, P, M, L}),
     ("/notizen/", {A, BL, P, M, L}),
-    ("/notizen/ordner/neu/", {A, BL, P}),
+    ("/notizen/ordner/neu/", {A, BL, P, M}),
     ("/bestellungen/", {A, BL, P, M, L}),
 ]
 

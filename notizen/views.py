@@ -223,6 +223,8 @@ def ordner_bearbeiten(request, pk=None):
                 gespeichert.erstellt_von = konto.person
             gespeichert.save()
             form.save_m2m()
+            if ordner is None:
+                gespeichert.mitglieder.add(konto)  # niemand sperrt sich aus dem eigenen neuen Ordner aus
             protokollieren(konto, "notizordner", gespeichert.pk, "geaendert" if ordner else "angelegt", {
                 "name": gespeichert.name,
                 "mitglieder": [k.person.anzeigename for k in gespeichert.mitglieder.select_related("person")],
