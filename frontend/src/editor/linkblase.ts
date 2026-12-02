@@ -10,8 +10,37 @@
  */
 import { getMarkRange, type Editor } from "@tiptap/core";
 import type { MarkType, Node as PMNode } from "@tiptap/pm/model";
+import type { Transaction } from "@tiptap/pm/state";
+import { ReplaceStep } from "@tiptap/pm/transform";
 import { t } from "../lib/texte";
 import { SYMBOLE } from "./symbole";
+
+/**
+ * Position über eine Transaktion abbilden. Das gemeinsame Bearbeiten (Yjs) ersetzt bei jeder fremden
+ * Änderung und beim ersten Verbinden das ganze Dokument in einem Schritt; über das normale Mapping
+ * fiele jede Position dann an den Anfang oder das Ende. Bei so einem Komplett-Austausch zählt deshalb
+ * nur der Teil, der sich wirklich unterscheidet (wie ein Diff der beiden Fassungen).
+ */
+export function positionAbbilden(tr: Transaction): (pos: number, assoc: -1 | 1) => number {
+  const schritt = tr.steps.length === 1 ? tr.steps[0] : null;
+  const ganz = schritt instanceof ReplaceStep && schritt.from === 0 && schritt.to === tr.before.content.size;
+  if (!ganz) return (pos, assoc) => tr.mapping.map(pos, assoc);
+  return (pos, assoc) => diffAbbilden(tr.before, tr.doc, pos, assoc);
+}
+
+/** Position aus ``vorher`` in ``nachher`` übertragen: vor der ersten und nach der letzten Abweichung exakt. */
+export function diffAbbilden(vorher: PMNode, nachher: PMNode, pos: number, assoc: -1 | 1): number {
+  const start = vorher.content.findDiffStart(nachher.content);
+  if (start === null) return pos; // inhaltlich gleich
+  if (pos <= start) return pos;
+  const ende = vorher.content.findDiffEnd(nachher.content);
+  if (!ende) return start;
+  // Überlappen sich Anfang und Ende der Abweichung (wiederholte Zeichen), das Ende nach hinten schieben
+  const endeA = Math.max(ende.a, start);
+  const endeB = ende.b + (endeA - ende.a);
+  if (pos >= endeA) return pos + (endeB - endeA);
+  return assoc < 0 ? start : endeB;
+}
 
 // So lange bleibt die Blase nach dem Verlassen des Links, damit man die Maus hineinbewegen kann
 export const NACHLAUF_MS = 250;
@@ -302,6 +331,9 @@ export function linkBlase(editor: Editor, halter: HTMLElement) {
 
   function einfuegen() {
     if (!editor.isEditable) return;
+    // Eine eben per Tastatur geänderte Auswahl (Umschalt+Pfeil, gleich danach Strg+K) steht schon im
+    // Browser, ProseMirror übernimmt sie aber erst beim nächsten selectionchange: jetzt abgleichen
+    (view as unknown as { domObserver?: { flush?: () => void } }).domObserver?.flush?.();
     const { from, to } = editor.state.selection;
     window.clearTimeout(nachlauf);
     mausPos = null;
@@ -408,10 +440,11 @@ export function linkBlase(editor: Editor, halter: HTMLElement) {
   editor.on("transaction", ({ transaction: tr }) => {
     if (tr.docChanged) {
       // Fremde Änderungen (gemeinsames Bearbeiten) verschieben den Link
-      if (mausPos !== null) mausPos = tr.mapping.map(mausPos);
+      const abbilden = positionAbbilden(tr);
+      if (mausPos !== null) mausPos = abbilden(mausPos, 1);
       if (bereich && modus === "bearbeiten") {
-        const from = tr.mapping.map(bereich.from, 1);
-        bereich = { from, to: Math.max(from, tr.mapping.map(bereich.to, -1)) };
+        const from = abbilden(bereich.from, 1);
+        bereich = { from, to: Math.max(from, abbilden(bereich.to, -1)) };
       }
     } else if (tr.selectionSet) {
       ruhe = !view.hasFocus() && !blase.contains(document.activeElement);

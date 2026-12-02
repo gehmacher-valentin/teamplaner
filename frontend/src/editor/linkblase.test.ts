@@ -235,6 +235,30 @@ describe("Link-Blase im Editor", () => {
   });
 });
 
+describe("Dokument wird komplett ersetzt (gemeinsames Bearbeiten)", () => {
+  afterEach(() => editor.destroy());
+
+  it("Auswahl bleibt erhalten, wenn Yjs das Dokument beim Verbinden gleich ersetzt", () => {
+    starten("<p>Siehe Plan und mehr</p>");
+    editor.commands.setTextSelection({ from: 7, to: 11 }); // „Plan“
+    blase.einfuegen();
+    editor.commands.setContent("<p>Siehe Plan und mehr</p>"); // ein Schritt über das ganze Dokument
+    feld().value = "https://boku.ac.at/plan";
+    enter(feld(), "Enter");
+    expect(html()).toBe('<p>Siehe <a target="_blank" rel="noopener noreferrer nofollow" href="https://boku.ac.at/plan">Plan</a> und mehr</p>');
+  });
+
+  it("fremder Text davor verschiebt die Auswahl mit", () => {
+    starten("<p>Siehe Plan und mehr</p>");
+    editor.commands.setTextSelection({ from: 7, to: 11 });
+    blase.einfuegen();
+    editor.commands.setContent("<p>Bitte Siehe Plan und mehr</p>");
+    feld().value = "https://boku.ac.at/plan";
+    enter(feld(), "Enter");
+    expect(editor.view.dom.querySelector("a")!.textContent).toBe("Plan");
+  });
+});
+
 describe("schreibgeschützter Editor", () => {
   it("zeigt keine Blase", () => {
     starten(INHALT, false);
