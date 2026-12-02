@@ -110,3 +110,12 @@ def test_andere_typen_mit_feldnamen(konten, person_a, person_c):
                                                         "bezeichnung": "Betriebsurlaub", "tage": 5})
     assert protokoll_text(freier_tag) == (
         "Freier Tag angelegt: Zeitraum: 24.12.–31.12.2026; Bezeichnung: Betriebsurlaub; Tage: 5")
+
+
+def test_reihenfolge_der_personen_lesbar():
+    from kern.models import Protokolleintrag
+    from verwaltung.templatetags.verwaltung import protokoll_text
+
+    eintrag = Protokolleintrag(objekt_typ="teamplaneransicht", objekt_id=1, aktion="geaendert",
+                               daten={"personen_sortierung": ["manuell", "gruppe"]})
+    assert protokoll_text(eintrag).endswith("Reihenfolge der Personen: Manuell → Nach Gruppe")

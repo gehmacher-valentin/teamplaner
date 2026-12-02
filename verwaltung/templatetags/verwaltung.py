@@ -3,6 +3,7 @@
 from django import template
 from django.utils.translation import gettext_lazy
 
+from kern.models import PersonenSortierung
 from kern.protokoll import KONTEXT
 from verwaltung.einstellungen import unternavigation
 from zusammenarbeit.verlauf import (
@@ -67,7 +68,10 @@ PROTOKOLL_FELDNAMEN = {
     "aufnahmedatum": gettext_lazy("Aufnahmedatum"), "eingetragen_von": gettext_lazy("Eingetragen von"),
     "bestellt_am": gettext_lazy("Bestellt am"), "bestellt_von": gettext_lazy("Bestellt von"),
     "lieferant": gettext_lazy("Lieferant"), "liefertermin": gettext_lazy("Liefertermin"),
+    "personen_sortierung": gettext_lazy("Reihenfolge der Personen"),
 }
+# Gespeicherte Auswahlwerte, die im Protokoll mit ihrer Bezeichnung erscheinen
+PROTOKOLL_WERTE = {"personen_sortierung": dict(PersonenSortierung.choices)}
 
 
 def feldname(schluessel):
@@ -102,6 +106,9 @@ def protokoll_text(eintrag):
         d = {schluessel: wert for schluessel, wert in d.items() if schluessel not in ("von", "bis")}
     for schluessel, wert in d.items():
         name = feldname(schluessel)
+        if schluessel in PROTOKOLL_WERTE:
+            bezeichnung = PROTOKOLL_WERTE[schluessel]
+            wert = [bezeichnung.get(w, w) for w in wert] if isinstance(wert, list) else bezeichnung.get(wert, wert)
         if isinstance(wert, list) and len(wert) == 2 and eintrag.aktion == "geaendert":
             teile.append(f"{name}: {wert_text(wert[0])} → {wert_text(wert[1])}")
         elif isinstance(wert, list):
