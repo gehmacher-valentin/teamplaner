@@ -719,6 +719,9 @@ legend { font-size: 13px; font-weight: 600; color: var(--text-2); padding: 0 4px
 .personenauswahl__eintrag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .personenauswahl__eintrag:hover { background: var(--flaeche-3); }
 .personenauswahl__eintrag--an { background: var(--akzent-hell-2); }
+/* „über Bereich …“: gehört schon über den gewählten Bereich dazu */
+.personenauswahl__eintrag .personenauswahl__bereich { flex: none; margin-left: auto; font-size: 12px; color: var(--text-3); }
+.personenauswahl__bereich[hidden] { display: none; }
 
 /* ---------- Meldungen ---------- */
 .meldungen { display: flex; flex-direction: column; gap: 8px; }
@@ -1620,6 +1623,9 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 .freigabe-zeile { border-top: 1px solid var(--linie); }
 .freigabe-zeile .person__name { min-width: 0; }
 .freigabe-zeile[hidden] { display: none; }
+.freigabe-zeile__bereich { display: block; color: var(--text-3); }
+.freigabe-zeile__bereich[hidden] { display: none; }
+.freigabe-gruppe__hinweis { margin: 0; padding: 0 16px 8px; }
 @media (max-width: 520px) { .freigabe-zeile { flex-wrap: wrap; } }
 /* Reiter (Ansichten & Freigaben: Teamplaner | Gantt) */
 .reiter { display: flex; gap: 4px; border-bottom: 1px solid var(--rand); }

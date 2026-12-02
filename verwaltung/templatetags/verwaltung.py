@@ -46,6 +46,7 @@ AKTIONEN = {
     "projekt_hinzugefuegt": gettext_lazy("Projekt hinzugefügt"),
     "projekt_entfernt": gettext_lazy("Projekt entfernt"),
     "mail_erneut": gettext_lazy("E-Mail erneut eingereiht"),
+    "mitglied_aufgenommen": gettext_lazy("Mitglied automatisch aufgenommen"),
 }
 # Lesbare Feldnamen der übrigen Typen (Konto, Bestellung, Einstellungen ...); unbekannte Schlüssel
 # erscheinen mit Leerzeichen statt Unterstrichen

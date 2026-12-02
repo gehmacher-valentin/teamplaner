@@ -1,4 +1,3 @@
-from django.db.models import Q
 from django.utils.functional import SimpleLazyObject
 
 from gantt import rechte as gantt_rechte
@@ -21,7 +20,7 @@ def navigation(request):
     verwalten = rechte.darf_projekte_verwalten(konto)
     projekte = Projekt.objects.aktiv()
     if not verwalten:
-        projekte = projekte.filter(Q(mitglieder=konto.person) | Q(projektleitung=konto.person)).distinct()
+        projekte = projekte.mit_mitglied(konto.person)  # auch über den Bereich
 
     return {
         "organisation": organisation,

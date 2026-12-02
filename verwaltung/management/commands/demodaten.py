@@ -18,12 +18,13 @@ from django.db import transaction
 from django.utils import timezone
 
 from bestellungen.models import Bestellung
-from gantt.models import GanttAnsicht, GanttFreigabe
+from gantt.models import GanttAnsicht, GanttBereichFreigabe, GanttFreigabe
 from kern.models import Bereich, Gewerk, Konto, Person, Raum, Rolle, Systemeinstellungen
 from notizen.models import Notiz, Ordner
 from planung.kalender import montag
 from planung.models import (
     Abwesenheit,
+    AnsichtBereichFreigabe,
     AnsichtFreigabe,
     Einteilung,
     FreigabeStufe,
@@ -47,9 +48,10 @@ def notizen_anlegen(p):
         if nr in p:
             Notiz.objects.create(besitzer=p[nr], titel=titel, text=text, erstellt_von=p[nr], geaendert_von=p[nr])
 
-    def ordner(name, nummern, notizen):
+    def ordner(name, nummern, notizen, bereiche=()):
         o = Ordner.objects.create(name=name, erstellt_von=p.get(nummern[0]))
         o.mitglieder.set([p[nr].konto for nr in nummern if nr in p])
+        o.bereiche.set(Bereich.objects.filter(name__in=bereiche))
         for nr, titel, text in notizen:
             Notiz.objects.create(ordner=o, titel=titel, text=text, erstellt_von=p.get(nr), geaendert_von=p.get(nr))
 
@@ -96,10 +98,11 @@ def notizen_anlegen(p):
         (21, "Testprotokoll Vorlage", "**Datum:** \n**Last:** \n**Dauer:** \n\n### Beobachtungen\n- "),
         (11, "Datenblatt Motor", "Neues Datenblatt liegt als PDF im Projektordner."),
     ])
-    ordner("Kundendienst Süd", [15, 8, 10, 5], [
+    # Freigabe an den ganzen Bereich Service und zusätzlich an Person 05
+    ordner("Kundendienst Süd", [15, 5], [
         (15, "Standorte", "1. Standort Nord\n2. Standort Mitte\n3. Standort Süd"),
         (8, "Anfahrt und Schlüssel", "Schlüssel beim Empfang abholen, Parkplatz hinter dem Gebäude."),
-    ])
+    ], bereiche=["Service"])
     ordner("Leitungsrunde", [90, 0, 15, 20], [
         (90, "Protokoll Leitungsrunde", "## Beschlüsse\n- Bestellungen laufen über die Liste\n\n"
                                         "## Offen\n- Urlaubssperre Dezember?"),
@@ -200,6 +203,7 @@ class Command(BaseCommand):
         B, b_ab = projekt("Prototyp Förderband", "blau", p[21], ["Produktion", "Prototyp"],
                           [p[3], p[5], p[11], hl], ["Planung", "Fertigung", "Tests"])
         C, c_ab = projekt("Kundendienst Süd", "gruen", p[15], ["Service"], [p[8], p[10]], ["Vorbereitung", "Einsätze", "Abschluss"])
+        C.mitglieder_bereiche.set([F])  # ganzer Bereich: gilt auch für später aufgenommene Personen
         D, d_ab = projekt("Betrieb intern", "violett", p[0], ["Produktion"], [p[1], p[2], p[3]], ["Wartung", "Einrichtung"])
         for pr, prio in [(A, 1), (B, 2), (C, 3)]:  # „Betrieb intern“ ohne Priorität
             pr.prioritaet = prio
@@ -336,7 +340,9 @@ class Command(BaseCommand):
 
         ansicht("Produktion", 10, [W], [(p[5], Recht.BEARBEITEN), (p[1], Recht.SEHEN), (p[2], Recht.SEHEN),
                                        (p[3], Recht.SEHEN), (p[4], Recht.SEHEN), (p[7], Recht.SEHEN)])
-        ansicht("Service", 20, [F], [(p[8], Recht.SEHEN), (p[10], Recht.SEHEN), (p[5], Recht.SEHEN)])
+        service = ansicht("Service", 20, [F], [(p[5], Recht.SEHEN)])
+        # Ganzer Bereich statt einzelner Personen: gilt auch für später aufgenommene
+        AnsichtBereichFreigabe.objects.create(ansicht=service, bereich=F, recht=Recht.SEHEN)
         ansicht("Entwicklung", 30, [L], [(p[21], Recht.BEARBEITEN), (p[11], Recht.SEHEN), (p[22], Recht.SEHEN), (p[30], Recht.SEHEN)])
         ansicht("Alle Bereiche", 40, [W, F, L], [(p[21], Recht.SEHEN)])
 
@@ -394,6 +400,8 @@ class Command(BaseCommand):
             (gesamt, p[30], Recht.SEHEN), (produktion_gantt, p[5], Recht.BEARBEITEN), (produktion_gantt, p[1], Recht.SEHEN),
         ]:
             GanttFreigabe.objects.create(ansicht=ansicht_, konto=person.konto, recht=recht)
+        # Bereichsfreigabe: alle in der Produktion sehen die Gantt-Ansicht „Produktion“, auch neue Kolleg:innen
+        GanttBereichFreigabe.objects.create(ansicht=produktion_gantt, bereich=W, recht=Recht.SEHEN)
 
         # Tagesfreigabe, Bestellungen, Notizen
         Systemeinstellungen.objects.update_or_create(pk=1, defaults={"freigabe_zeile": True})

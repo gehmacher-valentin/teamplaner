@@ -13,9 +13,10 @@
     </div>
   </div>
   <div class="zeile">
+    {% for b in mitglieder_bereiche %}<span class="tag" title="{% translate 'Bereiche als Mitglieder' %}">{{ b.name }}</span>{% endfor %}
     <div style="display:flex" aria-label="{% translate 'Mitglieder' %}">
-      {% for m in projekt.mitglieder.all|slice:":5" %}<span style="margin-left:-6px; border:2px solid var(--bg); border-radius:50%; display:inline-flex">{% avatar m "klein" %}</span>{% endfor %}
-      {% if projekt.mitglieder.count > 5 %}<span class="avatar avatar--klein" style="margin-left:-6px">+{{ projekt.mitglieder.count|add:"-5" }}</span>{% endif %}
+      {% for m in mitglieder|slice:":5" %}<span style="margin-left:-6px; border:2px solid var(--bg); border-radius:50%; display:inline-flex">{% avatar m "klein" %}</span>{% endfor %}
+      {% if mitglieder|length > 5 %}<span class="avatar avatar--klein" style="margin-left:-6px">+{{ mitglieder|length|add:"-5" }}</span>{% endif %}
     </div>
     {% if darf_planen %}<a class="knopf" href="{% url 'teamplaner' %}">{% translate "Teamplaner" %}</a>{% endif %}
     {% if darf_verwalten %}<a class="knopf" href="{% url 'projekt_bearbeiten' projekt.pk %}">{% translate "Projekt bearbeiten" %}</a>{% endif %}

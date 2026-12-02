@@ -147,11 +147,11 @@ def darf_projekte_verwalten(konto):
 
 
 def ist_projektmitglied(konto, projekt):
+    """Projektleitung, Mitglied oder über den eigenen Bereich Mitglied (``Projekt.mitglieder_bereiche``,
+    beim Prüfen aufgelöst: gilt sofort für neue Personen im Bereich und endet beim Bereichswechsel)."""
     if not _aktiv(konto):
         return False
-    if projekt.projektleitung_id == konto.person_id:
-        return True
-    return projekt.mitglieder.filter(pk=konto.person_id).exists()
+    return projekt.hat_mitglied(konto.person_id, konto.person.bereich_id)
 
 
 def darf_aufgaben_bearbeiten(konto, projekt):

@@ -10,6 +10,7 @@
       {% csrf_token %}
       <h2>{% if bearbeitet %}{% translate "Gruppenordner bearbeiten" %}{% else %}{% translate "Neuer Gruppenordner" %}{% endif %}</h2>
       {% include "teile/feld.html" with feld=form.name %}
+      {% include "teile/bereichsauswahl.html" with feld=form.bereiche %}
       {% include "teile/personenauswahl.html" with feld=form.mitglieder %}
       <div class="formular__aktionen">
         <button type="submit" class="knopf knopf--primaer">{% translate "Speichern" %}</button>

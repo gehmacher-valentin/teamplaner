@@ -1,0 +1,8 @@
+{% load i18n %}{# Ganze Bereiche wählen (kern.forms.BereichsAuswahl); in der Personenauswahl daneben erscheint „über Bereich …“ (lib/personenauswahl.ts) #}<fieldset class="personenauswahl bereichsauswahl" data-bereichsauswahl>
+  <legend>{{ feld.label }}</legend>
+  <div class="personenauswahl__liste" role="group" aria-label="{{ feld.label }}">
+    {% for option in feld %}<label class="personenauswahl__eintrag{% if option.data.selected %} personenauswahl__eintrag--an{% endif %}">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% empty %}<span class="klein gedaempft">{% translate "Noch keine Bereiche." %}</span>{% endfor %}
+  </div>
+  {% if feld.help_text %}<div class="hilfetext klein gedaempft">{{ feld.help_text }}</div>{% endif %}
+  {% if feld.errors %}<ul class="fehlerliste">{% for f in feld.errors %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+</fieldset>

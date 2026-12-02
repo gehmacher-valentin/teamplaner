@@ -100,7 +100,8 @@
       <div class="freigabe-gruppe__titel">{% if gruppe.art == "gantt" %}{% translate "Gantt-Diagramm" %}{% else %}{% translate "Teamplaner" %}{% endif %}</div>
       {% for f in gruppe.ansichten %}
         <form class="einstellungszeile" hx-post="{% url 'einst_person_freigabe' ziel.pk %}" hx-trigger="change" hx-swap="none" hx-vals='{"art": "{{ gruppe.art }}", "ansicht": "{{ f.ansicht.pk }}"}'>
-          <a class="luecke" href="{% url gruppe.url_name f.ansicht.pk %}">{{ f.ansicht.name }}</a>
+          <span class="luecke"><a href="{% url gruppe.url_name f.ansicht.pk %}">{{ f.ansicht.name }}</a>{% if f.bereich_recht and not immer_bearbeiten %}
+            <span class="freigabe-zeile__bereich klein">{% blocktranslate with name=ziel.person.bereich.name %}über Bereich {{ name }}{% endblocktranslate %}: {% if f.bereich_recht == "bearbeiten" %}{% translate "Bearbeiten" %}{% else %}{% translate "Sehen" %}{% endif %}</span>{% endif %}</span>
           {% include "teile/segment.html" with name="recht" wert=f.recht immer=immer_bearbeiten darf_bearbeiten=ab_planer bezeichnung=f.ansicht.name %}
         </form>
       {% empty %}<div class="einstellungszeile gedaempft klein">{% translate "Noch keine Ansichten." %}</div>{% endfor %}

@@ -86,6 +86,7 @@ def uebersicht(request, pk=None):
     suche = request.GET.get("q", "").strip()
     if suche:
         notizen = notizen.filter(titel__icontains=suche) | notizen.filter(text__icontains=suche)
+    bereiche = list(ordner.bereiche.all()) if ordner else []  # „Freigegeben für“: Bereiche und Personen
     return render(request, "notizen/uebersicht.html", {
         **_kontext(request, ordner),
         "notizen": notizen.select_related("geaendert_von").annotate(anzahl_anhaenge=Count("anhaenge")),
@@ -94,6 +95,8 @@ def uebersicht(request, pk=None):
         "darf_verwalten": ordner is not None and rechte.darf_ordner_verwalten(konto, ordner),
         "mitglieder_personen": [k.person for k in ordner.mitglieder.select_related("person").order_by("person__anzeigename")]
         if ordner else [],
+        "mitglieder_bereiche": bereiche,
+        "mitglieder_bereiche_anzahl": len(bereiche),
     })
 
 
@@ -228,6 +231,7 @@ def ordner_bearbeiten(request, pk=None):
             protokollieren(konto, "notizordner", gespeichert.pk, "geaendert" if ordner else "angelegt", {
                 "name": gespeichert.name,
                 "mitglieder": [k.person.anzeigename for k in gespeichert.mitglieder.select_related("person")],
+                "bereiche": [b.name for b in gespeichert.bereiche.all()],
             })
         messages.success(request, _("Ordner „%(name)s“ gespeichert.") % {"name": gespeichert.name})
         if not rechte.darf_ordner_lesen(konto, gespeichert):

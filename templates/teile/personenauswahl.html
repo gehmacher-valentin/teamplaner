@@ -6,7 +6,7 @@
   </div>
   {# option.tag gibt nur das Kästchen aus, die Beschriftung setzen wir selbst (Name · Bereich) #}
   <div class="personenauswahl__liste" role="group" aria-label="{{ feld.label }}">
-    {% for option in feld %}<label class="personenauswahl__eintrag">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}
+    {% for option in feld %}<label class="personenauswahl__eintrag">{{ option.tag }}<span>{{ option.choice_label }}</span><span class="personenauswahl__bereich" data-ueber-bereich hidden></span></label>{% endfor %}
   </div>
   <div class="personenauswahl__leer klein gedaempft" data-personenauswahl-leer hidden>{% translate "Keine Person gefunden." %}</div>
   {% if feld.help_text %}<div class="hilfetext klein gedaempft">{{ feld.help_text }}</div>{% endif %}

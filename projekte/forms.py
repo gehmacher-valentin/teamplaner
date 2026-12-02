@@ -4,7 +4,7 @@ from django import forms
 from django.db.models import Count
 from django.utils.translation import gettext_lazy as _
 
-from kern.forms import PersonenAuswahl
+from kern.forms import BereichsAuswahl, KaestchenMitBereich, PersonenAuswahl
 from kern.hilfen import TEXT_MAX_ZEICHEN
 from kern.models import Person
 
@@ -23,7 +23,7 @@ def seltenste_farbe():
 class PersonenMehrfachAuswahl(forms.ModelMultipleChoiceField):
     """Kästchenliste mit Suche (teile/personenauswahl.html); Beschriftung „Name · Bereich“."""
 
-    widget = forms.CheckboxSelectMultiple
+    widget = KaestchenMitBereich
 
     def label_from_instance(self, person):
         teile = [person.anzeigename, str(person.bereich)]
@@ -37,7 +37,8 @@ class ProjektForm(forms.ModelForm):
 
     class Meta:
         model = Projekt
-        fields = ["name", "farbe", "prioritaet", "projektleitung", "beginn", "ende", "mitglieder", "beschreibung"]
+        fields = ["name", "farbe", "prioritaet", "projektleitung", "beginn", "ende", "mitglieder_bereiche",
+                  "mitglieder", "verantwortliche_als_mitglieder", "beschreibung"]
         widgets = {
             "beginn": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "ende": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
@@ -60,6 +61,10 @@ class ProjektForm(forms.ModelForm):
         self.fields["mitglieder"] = PersonenMehrfachAuswahl(
             aktive.select_related("konto", "bereich").order_by("anzeigename"), required=False,
             label=_("Mitglieder"),
+        )
+        self.fields["mitglieder_bereiche"] = BereichsAuswahl(
+            label=_("Bereiche als Mitglieder"),
+            help_text=_("Gilt für alle, die gerade im Bereich sind, auch für später aufgenommene."),
         )
         self.fields["prioritaet"].choices = [("", "–"), *PRIORITAETEN]
         self.fields["projektleitung"] = PersonenAuswahl(

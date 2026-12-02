@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from kern import textfarben
 from kern.hilfen import als_zahl
-from kern.models import Protokolleintrag
+from kern.models import Person, Protokolleintrag
 from kern.protokoll import aenderungen, protokollieren
 from planung.dienste import einteilungen_entfernt_melden
 from zusammenarbeit.dienste import (
@@ -85,6 +85,27 @@ def _verlauf_diff(alt, neu):
     return diff
 
 
+def als_mitglied_aufnehmen(konto, projekt, person_id):
+    """Verantwortliche und Projektleitung beim Zuweisen als Projektmitglied aufnehmen, wenn das Projekt
+    es vorsieht (``Projekt.verantwortliche_als_mitglieder``). Nur hinzufügen, nie entfernen; wer schon
+    Mitglied ist, bleibt unverändert (kein Verlaufseintrag). Gibt zurück, ob jemand aufgenommen wurde."""
+    if not person_id or not projekt.verantwortliche_als_mitglieder:
+        return False
+    if projekt.mitglieder.filter(pk=person_id).exists():
+        return False
+    projekt.mitglieder.add(person_id)
+    protokollieren(konto, "projekt", projekt.pk, "mitglied_aufgenommen",
+                   {"name": projekt.name, "person": Person.objects.get(pk=person_id)})
+    return True
+
+
+def projekt_gespeichert(konto, projekt, alte_projektleitung_id=None):
+    """Nach dem Anlegen oder Bearbeiten eines Projekts (nach ``save_m2m``): eine neu gesetzte oder
+    geänderte Projektleitung wird Mitglied (gleiche Option und Regeln wie bei Verantwortlichen)."""
+    if projekt.projektleitung_id and projekt.projektleitung_id != alte_projektleitung_id:
+        als_mitglied_aufnehmen(konto, projekt, projekt.projektleitung_id)
+
+
 def aufgabe_speichern(konto, aufgabe, daten, version, nachziehen=True):
     """Übernimmt ``daten`` (Feld → Wert), wenn ``version`` noch aktuell ist.
 
@@ -128,6 +149,7 @@ def aufgabe_speichern(konto, aufgabe, daten, version, nachziehen=True):
             protokollieren(konto, "unteraufgabe", aktuell.pk, "erledigt" if aktuell.status.ist_erledigt else "wieder_offen",
                            {"titel": aktuell.titel}, aufgabe_id=aktuell.eltern_id)
         if aktuell.verantwortlich_id and aktuell.verantwortlich_id != alter_verantwortlicher:
+            als_mitglied_aufnehmen(konto, aktuell.projekt, aktuell.verantwortlich_id)
             zuweisung_benachrichtigen(konto, aktuell)
         aufgabe_geaendert_benachrichtigen(konto, aktuell, list(diff))
         if nachziehen and ("beginn_am" in diff or "faellig_am" in diff):
@@ -158,6 +180,7 @@ def _kopie(konto, vorlage, *, eltern, abschnitt, versatz, **felder):
     protokollieren(konto, "aufgabe", neu.pk, "angelegt",
                    {"titel": neu.titel, "wiederholung_von": vorlage}, aufgabe_id=neu.pk)
     if neu.verantwortlich_id:
+        als_mitglied_aufnehmen(konto, neu.projekt, neu.verantwortlich_id)
         zuweisung_benachrichtigen(konto, neu)
     return neu
 
@@ -239,6 +262,7 @@ def aufgabe_anlegen(konto, projekt, abschnitt, titel, eltern=None, **felder):
     if eltern is not None:
         protokollieren(konto, "unteraufgabe", aufgabe.pk, "angelegt", {"titel": titel}, aufgabe_id=eltern.pk)
     if aufgabe.verantwortlich_id:
+        als_mitglied_aufnehmen(konto, projekt, aufgabe.verantwortlich_id)
         zuweisung_benachrichtigen(konto, aufgabe)
     projekt_aufgabe_benachrichtigen(konto, aufgabe)
     if eltern is not None and (aufgabe.beginn_am or aufgabe.faellig_am):

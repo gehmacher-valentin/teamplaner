@@ -1,8 +1,21 @@
-{% load i18n teamplaner %}{# Gemeinsames Freigaben-Bauteil der Teamplaner- und Gantt-Ansichten; Filter und Sammelaktion in lib/freigaben.ts #}<section class="karte freigaben" aria-labelledby="freigaben-titel" data-freigaben>
+{% load i18n teamplaner %}{# Gemeinsames Freigaben-Bauteil der Teamplaner- und Gantt-Ansichten (kern.freigaben.Formular); Filter, Sammelaktion und „über Bereich“ in lib/freigaben.ts #}<section class="karte freigaben" aria-labelledby="freigaben-titel" data-freigaben>
   <div class="karte__kopf">
     <h2 id="freigaben-titel">{% translate "Freigaben" %}</h2>
     <span class="klein gedaempft"><span data-zahl-sehen>{{ zusammenfassung.sehen }}</span> {% translate "sehen" %} · <span data-zahl-bearbeiten>{{ zusammenfassung.bearbeiten }}</span> {% translate "bearbeiten" %}</span>
   </div>
+  {% if bereich_zeilen %}
+  <div class="freigabe-gruppe" role="group" aria-labelledby="freigaben-bereiche-titel">
+    <div class="freigabe-gruppe__titel" id="freigaben-bereiche-titel">{% translate "Bereiche" %}</div>
+    <p class="freigabe-gruppe__hinweis klein gedaempft">{% translate "Gilt für alle, die gerade im Bereich sind, auch für später aufgenommene. „Bearbeiten“ wirkt erst ab Planer:in." %}</p>
+    {% for b in bereich_zeilen %}{% with bid=b.bereich.pk|stringformat:"s" %}
+      <div class="einstellungszeile freigabe-zeile freigabe-zeile--bereich" data-bereich-freigabe="{{ b.bereich.pk }}" data-bereich-name="{{ b.bereich.name }}">
+        <span class="luecke person__name"><strong>{{ b.bereich.name }}</strong> <span class="gedaempft klein">· {% blocktranslate count n=b.bereich.anzahl %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span></span>
+        {% include "teile/segment.html" with name="freigabe-bereich-"|add:bid wert=b.recht darf_bearbeiten=True bezeichnung=b.bereich.name %}
+      </div>
+    {% endwith %}{% endfor %}
+  </div>
+  <div class="freigabe-gruppe__titel">{% translate "Personen" %}</div>
+  {% endif %}
   <div class="filterleiste">
     <label class="suchfeld"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input type="search" data-freigaben-suche aria-label="{% translate 'Person suchen' %}" placeholder="{% translate 'Person suchen' %}" autocomplete="off"></label>
@@ -16,9 +29,10 @@
     <button type="button" class="knopf knopf--klein" data-freigaben-alle="">{% translate "Alle auf —" %}</button>
   </div>
   {% for z in zeilen %}{% with k=z.konto kid=z.konto.pk|stringformat:"s" %}
-    <div class="einstellungszeile freigabe-zeile" data-name="{{ k.person.anzeigename|lower }}" data-bereich="{{ k.person.bereich_id }}"{% if z.immer %} data-immer{% endif %}>
+    <div class="einstellungszeile freigabe-zeile" data-name="{{ k.person.anzeigename|lower }}" data-bereich="{{ k.person.bereich_id }}"{% if z.immer %} data-immer{% endif %}{% if z.darf_bearbeiten %} data-darf-bearbeiten{% endif %}>
       {% avatar k.person "klein" %}
-      <span class="luecke person__name"><strong>{{ k.person.anzeigename }}</strong> <span class="gedaempft klein">· {{ k.person.bereich }}</span></span>
+      <span class="luecke person__name"><strong>{{ k.person.anzeigename }}</strong> <span class="gedaempft klein">· {{ k.person.bereich }}</span>
+        {% if not z.immer %}<span class="freigabe-zeile__bereich klein" data-ueber-bereich{% if not z.bereich_recht %} hidden{% endif %}>{% if z.bereich_recht %}{% blocktranslate with name=k.person.bereich.name %}über Bereich {{ name }}{% endblocktranslate %}: {% if z.bereich_recht == "bearbeiten" %}{% translate "Bearbeiten" %}{% else %}{% translate "Sehen" %}{% endif %}{% endif %}</span>{% endif %}</span>
       <span class="rolle rolle--{{ k.rolle }} mobil-aus">{{ k.get_rolle_display }}</span>
       {% include "teile/segment.html" with name="freigabe-"|add:kid wert=z.recht immer=z.immer darf_bearbeiten=z.darf_bearbeiten bezeichnung=k.person.anzeigename %}
     </div>

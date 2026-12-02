@@ -61,6 +61,9 @@ const de = {
   lightbox_herunterladen: "Herunterladen",
   lightbox_neuer_tab: "In neuem Tab öffnen",
   lightbox_position: "{i} / {n}",
+  ueber_bereich: "über Bereich {name}",
+  recht_sehen: "Sehen",
+  recht_bearbeiten: "Bearbeiten",
 };
 
 const en = {
@@ -123,6 +126,9 @@ const en = {
   lightbox_herunterladen: "Download",
   lightbox_neuer_tab: "Open in new tab",
   lightbox_position: "{i} / {n}",
+  ueber_bereich: "via unit {name}",
+  recht_sehen: "View",
+  recht_bearbeiten: "Edit",
 };
 
 export const t = uebersetzer({ de, en });
