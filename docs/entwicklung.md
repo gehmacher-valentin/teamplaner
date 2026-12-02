@@ -107,6 +107,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_tagesfreigabe.py` | Zeile „Tagesfreigabe“: eigenes Recht (Haken am Konto, nur Admin vergibt ihn, nur mit Teamplaner-Zugang), Protokoll, Stufen, Name, Ein- und Ausschalten |
 | `tests/test_notizen.py`, `tests/test_bestellungen.py` | Notizen (Sichtbarkeit, Ordnerrechte als Funktion und über HTTP, Schreibzugriffe auf Fremdes, Markdown, Längengrenze und Frist der Umwandlung) und Bestellungen (Prio, Liefertermin und Warnung, „bestellt“ ausfüllen, Lieferanten-Vorschläge) |
 | `tests/test_heic.py` | HEIC-Fotos werden zu JPEG (Anhänge, Notiz-Anhänge, Profilfoto), Testbild in `tests/daten/` |
+| `tests/test_mpo.py` | JPEGs mit Multi-Picture-Segment (Pillow: MPO) als Bild mit Vorschau, Anzeige im Browser, Korrigieren alter Anhänge mit `anhang_typen` |
 | `tests/test_pdf_vorschau.py` | Vorschau der ersten Seite bei PDF-Anhängen: eine und mehrere Seiten, beschädigt, verschlüsselt, Zeit-, Speicher- und Rechenzeitgrenze, Rechte und Kopfzeilen der Vorschau-Adresse, Löschen mit Anhang, Aufgabe, Notiz, Ordner und beim Aufräumen, Nachtragen mit `pdf_vorschauen` |
 | `tests/test_projektliste.py` | Projektpriorität, Navigation, Mitgliederauswahl, Aufgabe anlegen per Knopf, Protokoll „erledigt“, Posteingang im Kopf, Gesamtansicht |
 | `tests/test_version.py` | Versionsanzeige auf der Seite „Über“ |
@@ -158,7 +159,7 @@ Dazu prüft `shellcheck` die Betriebs- und Bauskripte.
 | `gantt/` | Gantt-Ansichten mit Freigaben; `daten.py` (Abgleich, Verletzungen), `dienste.py` (Termine, Abhängigkeiten, neue Projekte in Gesamtansichten) |
 | `notizen/` | Persönliche Notizen und freigegebene Gruppenordner; `rechte.py`, `markdown.py` (Markdown → bereinigtes HTML, mit Frist gegen aufwendige Eingaben) |
 | `bestellungen/` | Bestellungsverfolgung (eine Liste für alle); `warnungen.py` (überschrittene Liefertermine) |
-| `verwaltung/` | Oberste Schicht ohne eigene Modelle: Anmeldung, Passwort und Zwei-Faktor-Oberfläche, Personenverwaltung, Einstellungsseiten (`einstellungen.py`), Protokollseite, Speicherplatz, Navigation (`context_processors.py`), Aufräumen nach Fristen (`aufraeumen.py`); Versandverlauf der E-Mails (Seite „E-Mail-Versand“); Befehle `mails_versenden`, `mail_protokoll`, `konto_anlegen`, `konto_aendern`, `aufraeumen`, `pdf_vorschauen`, `demodaten`, `lasttest` |
+| `verwaltung/` | Oberste Schicht ohne eigene Modelle: Anmeldung, Passwort und Zwei-Faktor-Oberfläche, Personenverwaltung, Einstellungsseiten (`einstellungen.py`), Protokollseite, Speicherplatz, Navigation (`context_processors.py`), Aufräumen nach Fristen (`aufraeumen.py`); Versandverlauf der E-Mails (Seite „E-Mail-Versand“); Befehle `mails_versenden`, `mail_protokoll`, `konto_anlegen`, `konto_aendern`, `aufraeumen`, `pdf_vorschauen`, `anhang_typen`, `demodaten`, `lasttest` |
 | `templates/` | Django-Templates (HTMX); die Seiten von `verwaltung` liegen unter `templates/kern/` |
 | `frontend/` | Vite-Projekt: `src/main.ts` (alle Seiten), `src/teamplaner/` und `src/gantt/` (React), `src/editor/` (Tiptap); `e2e/` (Browser-Tests) |
 | `locale/en/` | englische Übersetzung |

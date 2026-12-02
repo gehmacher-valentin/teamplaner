@@ -9,16 +9,20 @@ from django.http import FileResponse, Http404
 log = logging.getLogger(__name__)
 
 INLINE_TYPEN = {"image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"}
-BILDFORMATE = {"PNG": "image/png", "JPEG": "image/jpeg", "GIF": "image/gif", "WEBP": "image/webp"}
+# Pillow meldet JPEGs mit Multi-Picture-Segment (viele Smartphone-Fotos, z. B. mit HDR-Gain-Map) als
+# „MPO“; die Datei ist trotzdem ein gewöhnliches JPEG, das jeder Browser anzeigt (er zeigt das erste Bild)
+BILDFORMATE = {"PNG": "image/png", "JPEG": "image/jpeg", "MPO": "image/jpeg", "GIF": "image/gif",
+               "WEBP": "image/webp"}
 
 
-def dateityp(datei):
-    """Inhaltstyp für Vorschau und Anzeige im Browser – bei Bildern und PDF aus den Dateibytes, nicht
+def dateityp(datei, angabe=None):
+    """Inhaltstyp für Vorschau und Anzeige im Browser: bei Bildern und PDF aus den Dateibytes, nicht
     aus der Angabe des Browsers. Was sich als Bild oder PDF ausgibt, aber keins ist, wird
-    zum Download; alle anderen Typen liefert der Teamplaner ohnehin nur als Download aus."""
+    zum Download; alle anderen Typen liefert der Teamplaner ohnehin nur als Download aus.
+    ``angabe`` ersetzt die Angabe des Browsers (``datei.content_type``), etwa bei gespeicherten Dateien."""
     from PIL import Image
 
-    angabe = (datei.content_type or "")[:120]
+    angabe = ((datei.content_type if angabe is None else angabe) or "")[:120]
     kopf = datei.read(5)
     datei.seek(0)
     if kopf == b"%PDF-":
