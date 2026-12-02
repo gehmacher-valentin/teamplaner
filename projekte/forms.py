@@ -37,7 +37,8 @@ class ProjektForm(forms.ModelForm):
 
     class Meta:
         model = Projekt
-        fields = ["name", "farbe", "prioritaet", "projektleitung", "beginn", "ende", "mitglieder", "beschreibung"]
+        fields = ["name", "farbe", "prioritaet", "projektleitung", "beginn", "ende", "mitglieder",
+                  "verantwortliche_als_mitglieder", "beschreibung"]
         widgets = {
             "beginn": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "ende": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),

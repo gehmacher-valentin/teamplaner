@@ -109,6 +109,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_heic.py` | HEIC-Fotos werden zu JPEG (Anhänge, Notiz-Anhänge, Profilfoto), Testbild in `tests/daten/` |
 | `tests/test_pdf_vorschau.py` | Vorschau der ersten Seite bei PDF-Anhängen: eine und mehrere Seiten, beschädigt, verschlüsselt, Zeit-, Speicher- und Rechenzeitgrenze, Rechte und Kopfzeilen der Vorschau-Adresse, Löschen mit Anhang, Aufgabe, Notiz, Ordner und beim Aufräumen, Nachtragen mit `pdf_vorschauen` |
 | `tests/test_projektliste.py` | Projektpriorität, Navigation, Mitgliederauswahl, Aufgabe anlegen per Knopf, Protokoll „erledigt“, Posteingang im Kopf, Gesamtansicht |
+| `tests/test_projektmitglieder.py` | Verantwortliche und Projektleitung automatisch als Mitglieder (Option je Projekt, nur hinzufügen, kein Nachziehen) |
 | `tests/test_version.py` | Versionsanzeige auf der Seite „Über“ |
 | `tests/test_schichten.py` | Abhängigkeitsrichtung der Apps, keine Importe aus fremden `views.py` |
 | `tests/test_direkt_bearbeiten.py` | Aufgabendetail direkt bearbeiten, Konflikte, Toasts, Gantt-Einstellung am Konto |

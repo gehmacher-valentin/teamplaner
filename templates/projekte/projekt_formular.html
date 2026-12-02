@@ -25,6 +25,7 @@
     {% include "teile/feld.html" with feld=form.ende breite="200px" %}
   </div>
   {% include "teile/personenauswahl.html" with feld=form.mitglieder %}
+  {% include "teile/feld.html" with feld=form.verantwortliche_als_mitglieder zeile=True %}
   {% include "teile/feld.html" with feld=form.beschreibung %}
   <div class="formular__aktionen">
     <button type="submit" class="knopf knopf--primaer">{% translate "Speichern" %}</button>

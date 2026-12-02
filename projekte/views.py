@@ -110,6 +110,7 @@ def projekt_anlegen(request):
             form.save_m2m()
             gantt_dienste.neues_projekt_aufnehmen(projekt)
             protokollieren(request.user, "projekt", projekt.pk, "angelegt", {"name": projekt.name})
+            dienste.projekt_gespeichert(request.user, projekt)
         messages.success(request, _("Projekt „%(name)s“ angelegt.") % {"name": projekt.name})
         return redirect(projekt)
     return render(request, "projekte/projekt_formular.html", {"form": form, "aktiv": "projekte"})
@@ -128,8 +129,11 @@ def projekt_bearbeiten(request, pk):
             messages.success(request, _("Projekt archiviert.") if projekt.archiviert_am else _("Projekt wiederhergestellt."))
             return redirect(projekt)
         if form.is_valid():
-            form.save()
-            protokollieren(request.user, "projekt", projekt.pk, "geaendert", {"name": projekt.name})
+            alte_leitung = Projekt.objects.filter(pk=projekt.pk).values_list("projektleitung_id", flat=True).first()
+            with transaction.atomic():
+                form.save()
+                protokollieren(request.user, "projekt", projekt.pk, "geaendert", {"name": projekt.name})
+                dienste.projekt_gespeichert(request.user, projekt, alte_leitung)
             messages.success(request, _("Gespeichert."))
             return redirect(projekt)
     return render(request, "projekte/projekt_formular.html", {

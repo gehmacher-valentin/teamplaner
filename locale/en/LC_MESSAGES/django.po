@@ -4050,3 +4050,11 @@ msgid "%(n)s Aufgabe hat danach keinen Raum mehr."
 msgid_plural "%(n)s Aufgaben haben danach keinen Raum mehr."
 msgstr[0] "%(n)s task will no longer have a room."
 msgstr[1] "%(n)s tasks will no longer have a room."
+
+#: projekte/models.py
+msgid "Verantwortliche automatisch als Mitglieder aufnehmen"
+msgstr "Automatically add assignees as members"
+
+#: verwaltung/templatetags/verwaltung.py
+msgid "Mitglied automatisch aufgenommen"
+msgstr "member added automatically"

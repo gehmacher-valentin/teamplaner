@@ -59,6 +59,11 @@ class Projekt(models.Model):
     mitglieder = models.ManyToManyField(
         Person, blank=True, related_name="projekte", verbose_name=_("Mitglieder")
     )
+    # Verantwortliche von Aufgaben und die Projektleitung beim Zuweisen in ``mitglieder`` aufnehmen
+    # (projekte.dienste.als_mitglied_aufnehmen); nur hinzufügen, nie entfernen
+    verantwortliche_als_mitglieder = models.BooleanField(
+        _("Verantwortliche automatisch als Mitglieder aufnehmen"), default=True,
+    )
     tags = models.ManyToManyField(Tag, blank=True, related_name="projekte", verbose_name=_("Tags"))
     # 1 = höchste Priorität; Projekte ohne Priorität stehen hinten
     prioritaet = models.PositiveSmallIntegerField(_("Priorität"), choices=PRIORITAETEN, null=True, blank=True)
