@@ -18,8 +18,8 @@ describe("Personenauswahl mit Bereichen", () => {
   it("zeigt „über Bereich“ bei Personen gewählter Bereiche und folgt der Auswahl", () => {
     document.documentElement.lang = "de";
     document.body.innerHTML = `<form>
-      <fieldset data-bereichsauswahl><div class="personenauswahl__liste">
-        <label class="personenauswahl__eintrag"><input type="checkbox" name="b" value="1" data-bereich-name="Werkstatt"><span>Werkstatt</span></label>
+      <fieldset class="chips" data-bereichsauswahl><div class="chips__liste">
+        <label class="chip"><input type="checkbox" name="b" value="1" data-bereich-name="Werkstatt">Werkstatt</label>
       </div></fieldset>
       <fieldset data-personenauswahl><div class="personenauswahl__liste">
         <label class="personenauswahl__eintrag"><input type="checkbox" name="p" value="5" data-bereich="1"><span>Person 05</span><span data-ueber-bereich hidden></span></label>
@@ -34,7 +34,6 @@ describe("Personenauswahl mit Bereichen", () => {
     bereich.checked = true;
     bereich.dispatchEvent(new Event("change", { bubbles: true }));
     expect(hinweise.map((h) => [h.hidden, h.textContent])).toEqual([[false, "über Bereich Werkstatt"], [true, ""]]);
-    expect(bereich.closest("label")!.classList.contains("personenauswahl__eintrag--an")).toBe(true);
     // Die Personen selbst bleiben unverändert (nur additiv)
     expect(document.querySelectorAll('input[name="p"]:checked').length).toBe(0);
 

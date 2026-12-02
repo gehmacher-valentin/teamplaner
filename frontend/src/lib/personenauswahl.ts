@@ -25,9 +25,6 @@ export function initBereichsauswahl(wurzel: ParentNode) {
     auswahl.dataset.bereit = "1";
     const formular = auswahl.closest("form") ?? auswahl.parentElement;
     const aktualisieren = () => {
-      auswahl.querySelectorAll<HTMLInputElement>("input[type=checkbox]").forEach((k) => {
-        k.closest(".personenauswahl__eintrag")?.classList.toggle("personenauswahl__eintrag--an", k.checked);
-      });
       const bereiche = gewaehlteBereiche(auswahl);
       formular?.querySelectorAll<HTMLElement>("[data-personenauswahl] .personenauswahl__eintrag").forEach((e) => {
         const hinweis = e.querySelector<HTMLElement>("[data-ueber-bereich]");
