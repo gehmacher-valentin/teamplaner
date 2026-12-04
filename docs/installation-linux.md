@@ -262,7 +262,8 @@ Anmeldung richtet das Konto die Zwei-Faktor-Anmeldung ein; die Ersatzcodes siche
 Danach in der Anwendung unter **Einstellungen**:
 
 1. **Allgemein:** Organisationsname, Tagesfreigabe nach Bedarf
-2. **Listen:** Bereiche, Gruppe und Status an die eigene Organisation anpassen
+2. **Listen:** Bereiche, Gruppen, Räume und Status an die eigene Organisation anpassen; die Reihenfolge der
+   Gruppen gilt für die Sortierung „nach Gruppe“ im Teamplaner
 3. **Kalender:** zusätzliche freie Tage
 4. **Personen:** weitere Personen einladen. Die Einladung testet zugleich den E-Mail-Versand.
 
@@ -370,7 +371,7 @@ Webserver werden unabhängig davon aktualisiert, Python-Bibliotheken kommen mit 
 | 403 beim Anmelden | Adresse mit `https://` fehlt in `DJANGO_CSRF_TRUSTED_ORIGINS` |
 | Anmeldung springt zurück oder Weiterleitungsschleife | Proxy setzt `X-Forwarded-Proto: https` nicht, oder seine IP fehlt in `TEAMPLANER_PROXY_IPS` |
 | Änderungen anderer erscheinen erst nach dem Neuladen | Proxy puffert `/api/planung/stream` |
-| Datenbankfehler „ident authentication failed“ | Eintrag in `pg_hba.conf` fehlt, siehe [Datenbank](#2-datenbank) |
+| Datenbankfehler „Peer authentication failed“ oder „ident authentication failed“ | `POSTGRES_HOST` zeigt auf das Socket-Verzeichnis, dort meldet sich PostgreSQL per `peer` an: auf `127.0.0.1` lassen (Standard) oder in `pg_hba.conf` für die Rolle `teamplaner` `scram-sha-256` eintragen |
 | Mails kommen nicht an | Einstellungen → E-Mail-Versand oder `sudo teamplaner verwalten mail_protokoll`: offen (Dienst läuft nicht? `sudo teamplaner status`), aufgegeben (Grund in `sudo teamplaner logs mailer`) oder verschickt (Spam-Ordner, Mailserver des Empfängers). Schalter „E-Mail-Versand“ unter Einstellungen → Allgemein prüfen |
 | Konto gesperrt | `sudo teamplaner verwalten axes_reset_username <email>` (kleingeschrieben); sonst endet die Sperre nach `TEAMPLANER_SPERRE_MINUTEN` oder mit einem neuen Passwort über „Passwort vergessen“. Nach falschen Codes beim zweiten Faktor hilft nur Abwarten |
 | IP-Adresse gesperrt | `sudo teamplaner verwalten axes_reset_ip <ip>` |

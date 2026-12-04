@@ -21,12 +21,14 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 - Ansichten mit Freigaben je Person oder ganzem Bereich (gilt auch für später aufgenommene): nicht sehen, nur sehen
   oder bearbeiten
 - Reihenfolge der Personen je Ansicht für alle: per Griff ziehen oder nach Gruppe (Reihenfolge der Gruppen in den Einstellungen)
-- Lesekalender für alle ohne Planungsrecht, Tagesansicht am Handy, Drucken
+- Lesekalender für alle ohne Planungsrecht, Tagesansicht am Handy, Drucken (A4 quer, eine Woche je Seite)
 - Änderungen erscheinen sofort bei allen, die die Ansicht offen haben
 
 **Projekte und Aufgaben**
-- Projekte mit Tags, Abschnitten, Status und Priorität 1–10; Aufgaben mit Verantwortlichen, Gruppe, Raum, Schätzung,
+- Projekte mit Abschnitten, Status und Priorität 1–10; Aufgaben mit Verantwortlichen, Gruppe, Raum, Schätzung,
   Fälligkeit, Unteraufgaben und Anhängen
+- Projektmitglieder einzeln oder als ganzer Bereich; Verantwortliche und Projektleitung kommen
+  automatisch dazu (je Projekt abschaltbar)
 - Direkt in der Liste bearbeiten und per Drag-and-drop sortieren, Filter (auch nach Raum), Volltextsuche
 - Aufgabendetail als Seitenleiste neben der Liste
 - Wiederkehrende Aufgaben: täglich, wöchentlich, monatlich, vierteljährlich, halbjährlich, jährlich; beim Abhaken
@@ -36,7 +38,8 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 
 **Gantt-Diagramm**
 - Projektübergreifend, mit eigenen Ansichten und Freigaben
-- Abhängigkeiten „A vor B“, auch zwischen Projekten; Überschneidungen werden rot markiert
+- Abhängigkeiten „A vor B“, auch zwischen Projekten; überschneidende Termine rot, Einteilungen, die eine
+  Abhängigkeit verletzen, mit Warnzeichen
 - Unter jedem Balken der tatsächlich eingeteilte Zeitraum; Termine durch Ziehen ändern
 
 **Notizen und Bestellungen**
