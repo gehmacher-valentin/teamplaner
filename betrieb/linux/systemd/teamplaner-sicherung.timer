@@ -1,7 +1,7 @@
 # Vorlage: @PROGRAMM@, @KONFIG@, @DATEN@ und @SICHERUNGEN@ setzt teamplaner beim Installieren
 # und bei Updates aus der Konfiguration ein (einheiten_installieren).
 [Unit]
-Description=Teamplaner – wöchentliche Sicherung
+Description=Tagora – wöchentliche Sicherung
 Documentation=file://@PROGRAMM@/aktuell/INSTALLATION.md
 
 [Timer]

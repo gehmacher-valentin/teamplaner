@@ -75,7 +75,7 @@ def passender_schritt(geheimnis, eingabe, nach_schritt=None, jetzt=None):
 
 def qr_svg(konto, geheimnis):
     """QR-Code zum Einscannen in die Authenticator-App (SVG zum direkten Einbetten)."""
-    aussteller = f"Teamplaner {Systemeinstellungen.laden().organisation}".strip()
+    aussteller = f"{settings.MARKE} {Systemeinstellungen.laden().organisation}".strip()
     adresse = "otpauth://totp/{}?{}".format(
         quote(f"{aussteller}:{konto.email}", safe=""),
         urlencode({"secret": geheimnis, "issuer": aussteller, "digits": STELLEN, "period": SCHRITT}),

@@ -1,4 +1,4 @@
-"""Favicons, App-Icons und Symbol im Kopf (Quelle: docs/marke)."""
+"""Name, Favicons, App-Icons und Symbol im Kopf (Quelle: docs/marke)."""
 
 import json
 from pathlib import Path
@@ -26,6 +26,7 @@ def test_seiten_verweisen_auf_icons_und_symbol(konten):
     for link in ICON_LINKS:
         assert link in inhalt
     assert 'src="/static/marke/symbol-ohne-kachel.svg"' in inhalt
+    assert 'alt="">Tagora</a>' in inhalt and "– Tagora</title>" in inhalt
 
 
 def test_anmeldung_verweist_auf_icons_und_symbol():
@@ -33,6 +34,7 @@ def test_anmeldung_verweist_auf_icons_und_symbol():
     for link in ICON_LINKS:
         assert link in inhalt
     assert 'src="/static/marke/symbol.svg"' in inhalt
+    assert 'alt="">Tagora</div>' in inhalt and "– Tagora</title>" in inhalt
 
 
 @pytest.mark.parametrize(("datei", "groesse"), [

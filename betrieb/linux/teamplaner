@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Teamplaner auf einem Linux-Server (Ubuntu 24.04 LTS, INSTALLATION.md).
+# Tagora auf einem Linux-Server (Ubuntu 24.04 LTS, INSTALLATION.md).
 # Wird bei der Installation nach /usr/local/sbin/teamplaner kopiert, mit dem Ort der Konfiguration
 # fest eingetragen (KONFIG); Aufruf mit sudo. Alle übrigen Pfade stehen in der Konfiguration.
 set -euo pipefail
@@ -145,7 +145,7 @@ hoeher() {  # ist Version $1 neuer als $2?
 aktuelle_version() { basename "$(readlink "$BASIS/aktuell")"; }
 
 installiert() {
-  [[ -L $BASIS/aktuell ]] || fehler "Teamplaner ist nicht installiert, $BASIS/aktuell fehlt (Erstinstallation: sudo ./installieren.sh)."
+  [[ -L $BASIS/aktuell ]] || fehler "Tagora ist nicht installiert, $BASIS/aktuell fehlt (Erstinstallation: sudo ./installieren.sh)."
   [[ -d $STAND && -d $SICHERUNGEN ]] \
     || fehler "Daten- oder Sicherungsverzeichnis fehlt ($DATEN, $SICHERUNGEN). Pfade in $KONFIG nach der Installation geändert?"
 }
@@ -322,7 +322,7 @@ version_installieren() {
   v="$(cat "$tmp/VERSION" 2>/dev/null || true)"
   if ! ist_version "$v"; then
     rm -rf "$tmp"
-    fehler "Kein Teamplaner-Archiv (VERSION fehlt): $quelle"
+    fehler "Kein Tagora-Archiv (VERSION fehlt): $quelle"
   fi
   ziel="$BASIS/versionen/$v"
   rm -rf "$ziel"
@@ -422,7 +422,7 @@ cmd_einrichten() {
     echo "Konfiguration aus dem ersten Aufruf: $KONFIG"
   fi
   if [[ -L $BASIS/aktuell ]]; then
-    fehler "Teamplaner $(aktuelle_version) ist bereits installiert. Neue Versionen: sudo teamplaner update ARCHIV"
+    fehler "Tagora $(aktuelle_version) ist bereits installiert. Neue Versionen: sudo teamplaner update ARCHIV"
   fi
   getent group "$BENUTZER" >/dev/null || groupadd --system "$BENUTZER"
 
@@ -446,7 +446,7 @@ cmd_einrichten() {
 
   id "$BENUTZER" >/dev/null 2>&1 \
     || useradd --system --gid "$BENUTZER" --home-dir "$DATEN" --no-create-home --shell /usr/sbin/nologin \
-         --comment "Teamplaner" "$BENUTZER"
+         --comment "Tagora" "$BENUTZER"
   # Eigentümer ausdrücklich: auch ein vorab angelegtes Verzeichnis (eingehängtes Laufwerk) bekommt sie
   install -d -o root -g root -m 0755 "$BASIS" "$BASIS/versionen"
   install -d -o "$BENUTZER" -g "$BENUTZER" -m 0750 "$DATEN" "$DATEN/medien" "$SICHERUNGEN"
@@ -478,7 +478,7 @@ cmd_einrichten() {
   systemctl start teamplaner-sicherung.timer
   warten_bis_gesund || fehler "Die Anwendung startet nicht. Protokoll: sudo teamplaner logs web"
 
-  meldung "Teamplaner $NEU_VERSION läuft (intern auf $(adresse_intern))."
+  meldung "Tagora $NEU_VERSION läuft (intern auf $(adresse_intern))."
   echo "Weiter (INSTALLATION.md):"
   echo "  1. Webserver einrichten (Vorlagen in $BASIS/aktuell/betrieb/linux/nginx bzw. apache,"
   echo "     Wartungsseite $BASIS/wartung/wartung.html)"
@@ -497,7 +497,7 @@ cmd_update() {
     echo "Prüfsumme in Ordnung."
   fi
   neu="$(tar -xzOf "$archiv" --wildcards '*/VERSION' 2>/dev/null | head -n 1)"
-  ist_version "$neu" || fehler "Kein Teamplaner-Archiv: $archiv"
+  ist_version "$neu" || fehler "Kein Tagora-Archiv: $archiv"
   alt="$(aktuelle_version)"
   if [[ $neu == "$alt" ]]; then
     echo "Version $alt ist bereits installiert."
@@ -507,9 +507,9 @@ cmd_update() {
   fi
   hoeher "$neu" "$alt" || fehler "$neu ist älter als die installierte Version $alt. Zurück nach einem Update: sudo teamplaner zurueck"
 
-  meldung "Version $neu vorbereiten (Teamplaner läuft solange weiter)"
+  meldung "Version $neu vorbereiten (Tagora läuft solange weiter)"
   version_installieren "$archiv"
-  if ! bestaetigen "Update von $alt auf $neu einspielen? Teamplaner ist dabei kurz nicht erreichbar."; then
+  if ! bestaetigen "Update von $alt auf $neu einspielen? Tagora ist dabei kurz nicht erreichbar."; then
     rm -rf "${BASIS:?}/versionen/$neu"
     fehler "Abgebrochen."
   fi
@@ -604,7 +604,7 @@ cmd_neu_aufbauen() {
   verz="$BASIS/versionen/$v"
   python="$(python_finden)" || fehler "Python 3.11 oder neuer mit venv fehlt (Ubuntu: Paket python3-venv)."
   echo "Version $v, Python-Umgebung bisher: $(umgebung_text "$verz")"
-  bestaetigen "Neu bauen mit $("$python" --version 2>&1) ($python)? Teamplaner ist dabei kurz nicht erreichbar." \
+  bestaetigen "Neu bauen mit $("$python" --version 2>&1) ($python)? Tagora ist dabei kurz nicht erreichbar." \
     || fehler "Abgebrochen."
 
   meldung "Anwendung anhalten (Besucher sehen solange die Wartungsseite)"
@@ -626,7 +626,7 @@ cmd_neu_aufbauen() {
           echo "Warnung: nicht möglich – zurück auf $vorher geht mit dieser Python-Version nicht."
         fi
       fi
-      meldung "Teamplaner $v läuft mit $(umgebung_text "$verz")."
+      meldung "Tagora $v läuft mit $(umgebung_text "$verz")."
       return 0
     fi
     grund="Version $v startet mit der neuen Python-Umgebung nicht (Protokoll: sudo teamplaner logs web)."
@@ -636,9 +636,9 @@ cmd_neu_aufbauen() {
 
   meldung "Zurück zur bisherigen Python-Umgebung"
   dienste_starten || true
-  warten_bis_gesund || fehler "$grund Mit der bisherigen Umgebung startet Teamplaner auch nicht.
+  warten_bis_gesund || fehler "$grund Mit der bisherigen Umgebung startet Tagora auch nicht.
 Python 3.12 mit venv installieren (Ubuntu 24.04: python3-venv), dann noch einmal: sudo teamplaner neu-aufbauen"
-  fehler "$grund Teamplaner läuft mit der bisherigen Umgebung weiter."
+  fehler "$grund Tagora läuft mit der bisherigen Umgebung weiter."
 }
 
 cmd_status() {
@@ -750,9 +750,9 @@ main() {
     update) cmd_update "${1:-}" ;;
     zurueck | zurück) cmd_zurueck ;;
     neu-aufbauen) cmd_neu_aufbauen ;;
-    start) wurzel && installiert && dienste_starten && warten_bis_gesund && echo "Teamplaner läuft." ;;
+    start) wurzel && installiert && dienste_starten && warten_bis_gesund && echo "Tagora läuft." ;;
     stop) wurzel && dienste_stoppen ;;
-    neustart) wurzel && installiert && dienste_stoppen && dienste_starten && warten_bis_gesund && echo "Teamplaner läuft." ;;
+    neustart) wurzel && installiert && dienste_stoppen && dienste_starten && warten_bis_gesund && echo "Tagora läuft." ;;
     logs)
       local einheiten=() dienst
       [[ $# -gt 0 ]] || set -- web mailer

@@ -13,7 +13,7 @@ PHASE=${2:-voll}
 DOMAIN=teamplaner.test
 P=/root/pakete
 DBPASS=probe-db-passwort-2026
-DEMO=Teamplaner-Demo-2026
+DEMO=Tagora-Demo-2026
 # Gehärteter Server (CIS): root arbeitet mit umask 0077, das Archiv wird wie von einem Benutzer mit
 # dieser umask entpackt (Dateien 600, Verzeichnisse 700)
 umask 0077
@@ -216,7 +216,7 @@ schritt "1 Datenbank (wie INSTALLATION.md)"
 datenbank_anlegen
 pruefe "PostgreSQL $(runuser -u postgres -- psql -XAt -c 'show server_version' | cut -d' ' -f1) bereit" 'sql "select 1"'
 
-schritt "2 Teamplaner installieren (umask 0077, Python $ALT_PYTHON)"
+schritt "2 Tagora installieren (umask 0077, Python $ALT_PYTHON)"
 install -m 0755 /usr/bin/python3.12 "$ALT_PYTHON"
 export TEAMPLANER_PYTHON=$ALT_PYTHON
 cd /root && tar -xzf "$P/teamplaner-0.1.0.tar.gz" --no-same-permissions && cd teamplaner-0.1.0
@@ -274,7 +274,7 @@ else
   systemctl reload apache2
 fi
 pruefe "HTTPS /gesund/ 200" '[[ $(code /gesund/) == 200 ]]'
-pruefe "Anmeldeseite" 'https "https://$DOMAIN/anmelden/" | grep -q "Teamplaner"'
+pruefe "Anmeldeseite" 'https "https://$DOMAIN/anmelden/" | grep -q "Tagora"'
 CSS="$(https "https://$DOMAIN/anmelden/" | grep -o '/static/dist/main\.[^"]*\.css' | head -n 1)"
 pruefe "Statische Dateien (gehasht) $CSS" '[[ -n $CSS && $(code "$CSS") == 200 ]]'
 pruefe "HTTP/2" '[[ $(https --http2 -o /dev/null -w "%{http_version}" "https://$DOMAIN/gesund/") == 2 ]]'
@@ -379,13 +379,13 @@ schritt "12 Upgrade der Distribution: Python $ALT_PYTHON → $NEU_PYTHON, neu-au
 teamplaner update "$P/teamplaner-0.2.0.tar.gz" --ja >/dev/null
 pruefe "0.2.0 und vorherige 0.1.0 mit $ALT_PYTHON" '[[ $(version) == 0.2.0 && $(python_von 0.2.0) == $(readlink -f "$ALT_PYTHON") && $(python_von 0.1.0) == $(readlink -f "$ALT_PYTHON") ]]'
 mv "$PROG/versionen/0.2.0/wheelhaus" /root/wheelhaus
-pruefe "ohne passende Pakete bleibt die bisherige Umgebung, Teamplaner läuft weiter" \
+pruefe "ohne passende Pakete bleibt die bisherige Umgebung, Tagora läuft weiter" \
   '! teamplaner neu-aufbauen --ja && [[ $(code /gesund/) == 200 && $(python_von 0.2.0) == $(readlink -f "$ALT_PYTHON") ]]'
 mv /root/wheelhaus "$PROG/versionen/0.2.0/wheelhaus"
 # Das Upgrade entfernt die alte Python-Version
 rm "$ALT_PYTHON"
 unset TEAMPLANER_PYTHON
-pruefe "danach startet Teamplaner nicht mehr" '! teamplaner neustart'
+pruefe "danach startet Tagora nicht mehr" '! teamplaner neustart'
 pruefe "status verweist auf neu-aufbauen" 'teamplaner status | grep "nicht lauffähig.*neu-aufbauen"'
 pruefe "pruefen meldet die Umgebung" '{ teamplaner pruefen || true; } | grep "FEHLER.*neu-aufbauen"'
 pruefe "update derselben Version verweist auf neu-aufbauen" 'teamplaner update "$P/teamplaner-0.2.0.tar.gz" --ja | grep "neu-aufbauen"'

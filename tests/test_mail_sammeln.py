@@ -50,7 +50,7 @@ def test_zwei_benachrichtigungen_in_einer_mail(konten, aufgabe):
     zweite = hinweis(konten[M], "Sie wurden eingeteilt: Dienstag", vor=20, aufgabe=aufgabe)
     assert offene_versenden() == 1
     (nachricht,) = mail.outbox
-    assert nachricht.subject == "[Teamplaner] 2 neue Benachrichtigungen"
+    assert nachricht.subject == "[Tagora] 2 neue Benachrichtigungen"
     text = nachricht.body
     assert text.index("Montag") < text.index("Dienstag")  # zeitliche Reihenfolge
     assert text.count(f"https://teamplaner.example.test/aufgaben/{aufgabe.pk}/") == 2
@@ -69,7 +69,7 @@ def test_einzelne_erst_nach_dem_fenster_und_wie_bisher(konten, aufgabe):
     Benachrichtigung.objects.filter(pk=b.pk).update(erstellt_am=timezone.now() - timedelta(seconds=61))
     assert offene_versenden() == 1
     (nachricht,) = mail.outbox
-    assert nachricht.subject == "[Teamplaner] Sie wurden eingeteilt: Hallenboden Nord"
+    assert nachricht.subject == "[Tagora] Sie wurden eingeteilt: Hallenboden Nord"
     assert nachricht.body.startswith("Sie wurden eingeteilt: Hallenboden Nord\n\nZur Aufgabe: https://")
 
 
@@ -120,7 +120,7 @@ def test_sammelmail_in_sprache_der_person(konten):
     hinweis(konten[M], vor=90)
     hinweis(konten[M], vor=5)
     offene_versenden()
-    assert mail.outbox[0].subject == "[Team planner] 2 new notifications"
+    assert mail.outbox[0].subject == "[Tagora] 2 new notifications"
     assert "Go to inbox" in html_teil(mail.outbox[0])
 
 
@@ -166,7 +166,7 @@ def test_system_mails_mit_html_das_nach_dem_versand_geleert_wird(konten, ausloes
     assert knopf in m.html
     assert offene_versenden() == 1
     html = html_teil(mail.outbox[0])
-    assert f">{knopf}</a>" in html and "Teamplaner" in html
+    assert f">{knopf}</a>" in html and "Tagora" in html
     if "passwort" in knopf.lower():
         assert f'href="{LINK}"' in html and LINK in mail.outbox[0].body
     m.refresh_from_db()

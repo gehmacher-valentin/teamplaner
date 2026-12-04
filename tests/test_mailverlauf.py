@@ -442,7 +442,7 @@ def test_sicherheitshinweis_erneut_versuchen(konten, monkeypatch):
     with monkeypatch.context() as kaputt:
         kaputt.setattr("zusammenarbeit.mail._senden", _verbindung_abgelehnt)
         m = aufgegeben(konten[M], sicherheitshinweis, "passwort_geaendert")
-    assert "das Passwort Ihres Teamplaner-Kontos" in m.text and m.html
+    assert "das Passwort Ihres Tagora-Kontos" in m.text and m.html
     html = zeile(konten[A], m)
     assert "Erneut versuchen" in html and NEUER_LINK not in html
     assert "das Passwort Ihres" not in html  # der Text bleibt, erscheint aber nie im Verlauf
@@ -455,7 +455,7 @@ def test_sicherheitshinweis_erneut_versuchen(konten, monkeypatch):
     assert (eintrag.objekt_id, eintrag.akteur) == (m.pk, konten[A].person)
     assert eintrag.daten["person"]["id"] == konten[M].person.pk
     assert "System-Mail E-Mail erneut eingereiht" in c.get("/protokoll/").content.decode()
-    assert offene_versenden() == 1 and "das Passwort Ihres Teamplaner-Kontos" in mail.outbox[0].body
+    assert offene_versenden() == 1 and "das Passwort Ihres Tagora-Kontos" in mail.outbox[0].body
     m.refresh_from_db()
     assert (m.status, m.text, m.html) == (MailStatus.GESENDET, "", "")
     # Ein zweites Mal gibt es nichts mehr einzureihen
