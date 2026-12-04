@@ -180,9 +180,16 @@ if [[ $PHASE == von-release ]]; then
   pruefe "Anhang von vor dem Update lesbar" 'anhang_unveraendert'
 
   schritt "Eintrag in neuen Tabellen, dann Rücksprung auf $ALT"
-  if [[ $(sql "select to_regclass('kern_raum') is not null") == t ]]; then
+  # Nur in Tabellen, die das alte Release nicht kennt (/tmp/datenspalten): der Rücksprung entfernt sie samt
+  # Inhalt. Einträge in Tabellen, die es schon gab, bleiben dagegen zu Recht erhalten.
+  neue_tabelle() { [[ $(sql "select to_regclass('$1') is not null") == t ]] && ! grep -q "^$1|" /tmp/datenspalten; }
+  if neue_tabelle kern_raum; then  # neu in 1.7.0
     sql "with r as (insert into kern_raum (name, sortierung) values ('Proberaum', 1) returning id)
          update projekte_aufgabe set raum_id = r.id from r where projekte_aufgabe.id = (select min(id) from projekte_aufgabe)"
+  fi
+  if neue_tabelle projekte_projekt_mitglieder_bereiche; then  # neu in 1.8.0
+    sql "insert into projekte_projekt_mitglieder_bereiche (projekt_id, bereich_id)
+         select (select min(id) from projekte_projekt), (select min(id) from kern_bereich)"
   fi
   teamplaner zurueck --ja | tee /tmp/zurueck.txt
   pruefe "ohne Einspielen der Sicherung" '! grep -q "lassen sich nicht automatisch" /tmp/zurueck.txt'
