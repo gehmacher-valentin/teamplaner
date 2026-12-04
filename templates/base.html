@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block titel %}{% endblock %} – {% translate "Teamplaner" %}</title>
-  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  {% include "teile/icons.html" %}
   <link rel="stylesheet" href="{% static 'dist/main.css' %}">
   {% block kopf %}{% endblock %}
   <script type="module" src="{% static 'dist/main.js' %}"></script>
@@ -17,7 +17,7 @@
   <a class="sr-only" href="#inhalt">{% translate "Zum Inhalt springen" %}</a>
   <header class="kopf">
     <button type="button" class="kopf__menue" data-menue="seitennav" aria-expanded="false" aria-controls="seitennav">{% translate "Menü" %}</button>
-    <a class="kopf__marke" href="{% url 'start' %}">{% translate "Teamplaner" %}</a>
+    <a class="kopf__marke" href="{% url 'start' %}"><img class="kopf__symbol" src="{% static 'marke/symbol-ohne-kachel.svg' %}" width="22" height="22" alt="">{% translate "Teamplaner" %}</a>
     {% if organisation %}<div class="kopf__org">{{ organisation }}</div>{% endif %}
     <div class="kopf__luecke"></div>
     <form class="suche" role="search" action="{% url 'suche' %}" method="get">

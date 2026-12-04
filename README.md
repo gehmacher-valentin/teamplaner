@@ -1,4 +1,4 @@
-# Teamplaner
+# <img src="docs/marke/tagora-symbol.svg" width="32" height="32" alt=""> Teamplaner
 
 [![Tests](https://github.com/gehmacher-valentin/teamplaner/actions/workflows/tests.yml/badge.svg)](https://github.com/gehmacher-valentin/teamplaner/actions/workflows/tests.yml)
 
