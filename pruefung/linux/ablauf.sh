@@ -13,7 +13,7 @@ PHASE=${2:-voll}
 DOMAIN=teamplaner.test
 P=/root/pakete
 DBPASS=probe-db-passwort-2026
-DEMO=Tagora-Demo-2026
+DEMO=Teamplaner-Demo-2026  # wie DEMO_PASSWORT in verwaltung/management/commands/demodaten.py
 # Gehärteter Server (CIS): root arbeitet mit umask 0077, das Archiv wird wie von einem Benutzer mit
 # dieser umask entpackt (Dateien 600, Verzeichnisse 700)
 umask 0077
@@ -158,6 +158,10 @@ if [[ $PHASE == von-release ]]; then
   sql "update kern_konto set rolle='admin', email='entfernt@konto.invalid', password='!probe' where email='lesend@example.test'"
   bereinigt() { sql "select rolle from kern_konto where email='entfernt@konto.invalid'"; }
   pruefe "bereinigtes Admin-Konto angelegt" '[[ $(bereinigt) == admin ]]'
+  # Die Migration setzt es nur herab, wenn sie mit dem Update erstmals läuft (Releases vor 1.7.0)
+  BEREINIGT_NACHHER="lesend"
+  [[ $(sql "select count(*) from django_migrations where app='kern' and name='0009_bereinigte_admins'") == 0 ]] \
+    || BEREINIGT_NACHHER="admin"
   datenspalten > /tmp/datenspalten
   datenstand > /tmp/stand-vorher
   pruefe "Datenstand von $(wc -l < /tmp/stand-vorher) Tabellen festgehalten" '[[ $(wc -l < /tmp/stand-vorher) -gt 20 ]]'
@@ -169,16 +173,23 @@ if [[ $PHASE == von-release ]]; then
   echo "  neue Migrationen: $(($(sql "select count(*) from django_migrations") - MIGRATIONEN))"
   daten_gleich || { echo "  FEHLER  Daten nach dem Update verändert"; exit 1; }
   echo "  OK      Daten unverändert"
-  pruefe "bereinigtes Admin-Konto herabgesetzt" '[[ $(bereinigt) == lesend ]]'
+  pruefe "bereinigtes Admin-Konto: $BEREINIGT_NACHHER" '[[ $(bereinigt) == "$BEREINIGT_NACHHER" ]]'
   pruefe "Prüfung ohne Fehler" 'teamplaner pruefen'
   anmelden
   pruefe "Anmeldung nach dem Update" 'angemeldet'
   pruefe "Anhang von vor dem Update lesbar" 'anhang_unveraendert'
 
   schritt "Eintrag in neuen Tabellen, dann Rücksprung auf $ALT"
-  if [[ $(sql "select to_regclass('kern_raum') is not null") == t ]]; then
+  # Nur in Tabellen, die das alte Release nicht kennt (/tmp/datenspalten): der Rücksprung entfernt sie samt
+  # Inhalt. Einträge in Tabellen, die es schon gab, bleiben dagegen zu Recht erhalten.
+  neue_tabelle() { [[ $(sql "select to_regclass('$1') is not null") == t ]] && ! grep -q "^$1|" /tmp/datenspalten; }
+  if neue_tabelle kern_raum; then  # neu in 1.7.0
     sql "with r as (insert into kern_raum (name, sortierung) values ('Proberaum', 1) returning id)
          update projekte_aufgabe set raum_id = r.id from r where projekte_aufgabe.id = (select min(id) from projekte_aufgabe)"
+  fi
+  if neue_tabelle projekte_projekt_mitglieder_bereiche; then  # neu in 1.8.0
+    sql "insert into projekte_projekt_mitglieder_bereiche (projekt_id, bereich_id)
+         select (select min(id) from projekte_projekt), (select min(id) from kern_bereich)"
   fi
   teamplaner zurueck --ja | tee /tmp/zurueck.txt
   pruefe "ohne Einspielen der Sicherung" '! grep -q "lassen sich nicht automatisch" /tmp/zurueck.txt'

@@ -115,6 +115,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_projektliste.py` | Projektpriorität, Navigation, Mitgliederauswahl, Aufgabe anlegen per Knopf, Protokoll „erledigt“, Posteingang im Kopf, Gesamtansicht |
 | `tests/test_bereichsfreigaben.py` | Freigaben an ganze Bereiche (Teamplaner, Gantt, Notizordner, Projektmitglieder): neue Person im Bereich, Bereichswechsel, Maximum aus Person und Bereich, „Bearbeiten“ ab Planer:in, archivierte Konten, Admin, Formulare, Abfragen ohne N+1 |
 | `tests/test_projektmitglieder.py` | Verantwortliche und Projektleitung automatisch als Mitglieder (Option je Projekt, nur hinzufügen, kein Nachziehen) |
+| `tests/test_marke.py` | Name in Titel und Kopfzeile, Favicons und App-Icons verlinkt, Größen der PNG- und ICO-Dateien, Manifest |
 | `tests/test_version.py` | Versionsanzeige auf der Seite „Über“ |
 | `tests/test_schichten.py` | Abhängigkeitsrichtung der Apps, keine Importe aus fremden `views.py` |
 | `tests/test_direkt_bearbeiten.py` | Aufgabendetail direkt bearbeiten, Konflikte, Toasts, Gantt-Einstellung am Konto |
@@ -138,7 +139,6 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `frontend/src/teamplaner/*.test.ts` | Rasterlogik und Übersetzung im Browser |
 | `frontend/src/editor/*.test.ts`, `frontend/src/lib/*.test.ts` | Gemeinsam bearbeiten (`gemeinsam-senden.test.ts`: Warteschlange, erneuter Versuch bei 5xx und offline, Neuladen bei 4xx, Abgleich nach fremden Änderungen, Anwesenheit), @-Erwähnungen (Auslösemuster, verstecktes Feld), Nachlauf nach dem Abhaken mit Fake-Timern, Markdown beim Einfügen, Editor-Rundlauf, Zitat, Spaltenbreiten, Personenauswahl, Vorschläge, Restzeit der Admin-Sitzung, nur die jüngste Ladeanfrage zählt (`neueste.ts`), Stand vom Server nach dem Neuladen (`sofort.ts`), Zähler nach dem Abhaken (`offenzaehler.ts`), Feieranimation ohne dieselbe Figur zweimal hintereinander (`feiern.ts`), Schatten und Scrollposition der Projektliste in der Navigation (`seitennav.ts`), Bild-Overlay für Anhänge (`lightbox.ts`: Öffnen nur bei normalem Klick, Blättern mit Grenzen, Zoom und Zurücksetzen, Schließen mit Fokus-Rückgabe), effektives Recht aus Person und Bereich im Freigaben-Bauteil (`freigaben.ts`), „über Bereich“ in der Personenauswahl (`personenauswahl.ts`) |
 | `frontend/src/gantt/logik.test.ts` | Zeitachse, Zeilen, Pfeile (rot nur bei verletzten geplanten Terminen), Warnzeichen je Zeile |
-
 | `frontend/e2e/01-rundgang.spec.ts` | alle Seiten der Navigation am Desktop und am Handy, Einstellungen, keine Vorlagenreste |
 | `frontend/e2e/02-einladen.spec.ts` | Konto einladen, auch in der eigenen Rolle: Link erscheint einmal und funktioniert; auf die eigene Rolle anheben |
 | `frontend/e2e/03-einteilen.spec.ts` | Teamplaner: aus der Palette ziehen, verschieben, verlängern, rückgängig, live bei einer zweiten Person; Freitext-Chip ziehen, Text eingeben und ändern; „Im Teamplaner einteilen“ stellt die Palette auf die Aufgabe und setzt die Filter zurück |
