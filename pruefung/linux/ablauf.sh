@@ -158,6 +158,10 @@ if [[ $PHASE == von-release ]]; then
   sql "update kern_konto set rolle='admin', email='entfernt@konto.invalid', password='!probe' where email='lesend@example.test'"
   bereinigt() { sql "select rolle from kern_konto where email='entfernt@konto.invalid'"; }
   pruefe "bereinigtes Admin-Konto angelegt" '[[ $(bereinigt) == admin ]]'
+  # Die Migration setzt es nur herab, wenn sie mit dem Update erstmals läuft (Releases vor 1.7.0)
+  BEREINIGT_NACHHER="lesend"
+  [[ $(sql "select count(*) from django_migrations where app='kern' and name='0009_bereinigte_admins'") == 0 ]] \
+    || BEREINIGT_NACHHER="admin"
   datenspalten > /tmp/datenspalten
   datenstand > /tmp/stand-vorher
   pruefe "Datenstand von $(wc -l < /tmp/stand-vorher) Tabellen festgehalten" '[[ $(wc -l < /tmp/stand-vorher) -gt 20 ]]'
@@ -169,7 +173,7 @@ if [[ $PHASE == von-release ]]; then
   echo "  neue Migrationen: $(($(sql "select count(*) from django_migrations") - MIGRATIONEN))"
   daten_gleich || { echo "  FEHLER  Daten nach dem Update verändert"; exit 1; }
   echo "  OK      Daten unverändert"
-  pruefe "bereinigtes Admin-Konto herabgesetzt" '[[ $(bereinigt) == lesend ]]'
+  pruefe "bereinigtes Admin-Konto: $BEREINIGT_NACHHER" '[[ $(bereinigt) == "$BEREINIGT_NACHHER" ]]'
   pruefe "Prüfung ohne Fehler" 'teamplaner pruefen'
   anmelden
   pruefe "Anmeldung nach dem Update" 'angemeldet'
