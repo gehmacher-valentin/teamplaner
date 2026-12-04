@@ -13,7 +13,7 @@ PHASE=${2:-voll}
 DOMAIN=teamplaner.test
 P=/root/pakete
 DBPASS=probe-db-passwort-2026
-DEMO=Tagora-Demo-2026
+DEMO=Teamplaner-Demo-2026  # wie DEMO_PASSWORT in verwaltung/management/commands/demodaten.py
 # Gehärteter Server (CIS): root arbeitet mit umask 0077, das Archiv wird wie von einem Benutzer mit
 # dieser umask entpackt (Dateien 600, Verzeichnisse 700)
 umask 0077
