@@ -1,7 +1,7 @@
 # Vorlage: @PROGRAMM@, @KONFIG@, @DATEN@ und @SICHERUNGEN@ setzt teamplaner beim Installieren
 # und bei Updates aus der Konfiguration ein (einheiten_installieren).
 [Unit]
-Description=Teamplaner – Sicherung von Datenbank und Anhängen
+Description=Tagora – Sicherung von Datenbank und Anhängen
 Documentation=file://@PROGRAMM@/aktuell/INSTALLATION.md
 After=network-online.target postgresql.service
 

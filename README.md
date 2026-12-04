@@ -1,4 +1,4 @@
-# Teamplaner
+# <img src="docs/marke/tagora-symbol.svg" width="32" height="32" alt=""> Tagora
 
 [![Tests](https://github.com/gehmacher-valentin/teamplaner/actions/workflows/tests.yml/badge.svg)](https://github.com/gehmacher-valentin/teamplaner/actions/workflows/tests.yml)
 
@@ -93,10 +93,13 @@ Die Bilder zeigen Demodaten mit Platzhalternamen.
 
 ## Installation
 
-Teamplaner läuft direkt auf einem Linux-Server (Ubuntu 24.04 LTS, Python 3.12, PostgreSQL 16) mit
+Tagora läuft direkt auf einem Linux-Server (Ubuntu 24.04 LTS, Python 3.12, PostgreSQL 16) mit
 systemd hinter nginx oder Apache: [docs/installation-linux.md](docs/installation-linux.md).
 Wöchentliche Sicherung und Updates auf Befehl sind dabei: Vorher wird gesichert, und startet die neue
 Version nicht, geht es automatisch zurück.
+
+Tagora hieß früher Teamplaner. Technisch heißt die Anwendung weiter `teamplaner` (Befehl, Dienste,
+Pfade, Umgebungsvariablen); bestehende Installationen laufen ohne Umstellung weiter.
 
 ## Schnellstart
 

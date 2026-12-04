@@ -79,7 +79,7 @@ def absolute_url(pfad):
 
 def _marke():
     org = Systemeinstellungen.laden().organisation
-    return _("Teamplaner · %(org)s") % {"org": org} if org else _("Teamplaner")
+    return f"{settings.MARKE} · {org}" if org else settings.MARKE
 
 
 def _fusszeile():
@@ -88,7 +88,7 @@ def _fusszeile():
 
 
 def _html(betreff, bloecke, titel=""):
-    """HTML-Teil im Stil des Teamplaners (Tabellen und Inline-Styles, keine Bilder oder Skripte):
+    """HTML-Teil im Stil der Webseite (Tabellen und Inline-Styles, keine Bilder oder Skripte):
     dunkler Kopf wie auf der Webseite, Inhalt als Karte mit optionalem ``titel``, Blau nur für den
     Hauptknopf und Links.
 
@@ -152,7 +152,7 @@ def benachrichtigung_senden(b):
     """Verschickt eine Benachrichtigung in der Sprache der empfangenden Person."""
     konto = b.empfaenger.konto
     with translation.override(konto.sprache):
-        betreff = f"[{_('Teamplaner')}] {b.text}"
+        betreff = f"[{settings.MARKE}] {b.text}"
         zeilen, bloecke = [b.text], [{"absatz": b.text}]
         ziel = _ziel(b)
         if ziel:
@@ -165,7 +165,7 @@ def sammelmail_senden(liste):
     """Mehrere Benachrichtigungen an dieselbe Person als eine Mail, in zeitlicher Reihenfolge."""
     konto = liste[0].empfaenger.konto
     with translation.override(konto.sprache):
-        betreff = f"[{_('Teamplaner')}] " + _("%(n)s neue Benachrichtigungen") % {"n": len(liste)}
+        betreff = f"[{settings.MARKE}] " + _("%(n)s neue Benachrichtigungen") % {"n": len(liste)}
         posteingang = absolute_url(reverse("posteingang"))
         zeilen, ereignisse = [], []
         for b in liste:
@@ -283,11 +283,11 @@ def einladung_senden(konto, link):
         return False
     with translation.override(konto.sprache):
         gruss = _("Guten Tag %(name)s,") % {"name": konto.person.anzeigename}
-        bitte = _("für Sie wurde ein Konto im Teamplaner angelegt. Bitte legen Sie über diesen Link Ihr Passwort fest:")
+        bitte = _("für Sie wurde ein Tagora-Konto angelegt. Bitte legen Sie über diesen Link Ihr Passwort fest:")
         gilt = _("Der Link gilt einige Tage und nur einmal. Ihre Anmeldung ist Ihre E-Mail-Adresse: %(email)s") % {
             "email": konto.email}
         text = "\n".join([gruss, "", bitte, link, "", gilt])
-        betreff = f"[{_('Teamplaner')}] " + _("Einladung")
+        betreff = f"[{settings.MARKE}] " + _("Einladung")
         html = _html(betreff, [{"absatz": gruss}, {"absatz": bitte}, {"knopf": _("Passwort festlegen"), "url": link},
                                {"link": link}, {"absatz": gilt}], _("Einladung"))
         _einreihen(Postausgang.Art.EINLADUNG, konto, betreff, text + _fusszeile(), html)
@@ -304,7 +304,7 @@ def reset_senden(konto, link):
         gilt = _("Der Link gilt %(n)s Stunden und nur einmal.") % {"n": settings.TEAMPLANER_RESET_GUELTIG_STUNDEN}
         ignorieren = _("Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren.")
         text = "\n".join([gruss, "", bitte, link, "", gilt, ignorieren])
-        betreff = f"[{_('Teamplaner')}] " + _("Passwort zurücksetzen")
+        betreff = f"[{settings.MARKE}] " + _("Passwort zurücksetzen")
         html = _html(betreff, [{"absatz": gruss}, {"absatz": bitte}, {"knopf": _("Passwort festlegen"), "url": link},
                                {"link": link}, {"absatz": gilt}, {"absatz": ignorieren}],
                      _("Passwort zurücksetzen"))
@@ -319,13 +319,13 @@ def email_bestaetigung_senden(konto, wechsel):
     link = absolute_url(reverse("email_bestaetigen", args=[wechsel.schluessel]))
     with translation.override(konto.sprache):
         gruss = _("Guten Tag %(name)s,") % {"name": konto.person.anzeigename}
-        bitte = _("diese Adresse wurde als neue E-Mail-Adresse Ihres Teamplaner-Kontos eingetragen. Bitte bestätigen "
+        bitte = _("diese Adresse wurde als neue E-Mail-Adresse Ihres Tagora-Kontos eingetragen. Bitte bestätigen "
                   "Sie den Wechsel über diesen Link:")
         bisher = _("Dazu melden Sie sich noch mit der bisherigen Adresse an. Sie gilt bis zur Bestätigung weiter.")
         gilt = _("Der Link gilt %(n)s Stunden und nur einmal.") % {"n": settings.TEAMPLANER_RESET_GUELTIG_STUNDEN}
         ignorieren = _("Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren.")
         text = "\n".join([gruss, "", bitte, link, "", bisher, gilt, ignorieren])
-        betreff = f"[{_('Teamplaner')}] " + _("E-Mail-Adresse bestätigen")
+        betreff = f"[{settings.MARKE}] " + _("E-Mail-Adresse bestätigen")
         html = _html(betreff, [{"absatz": gruss}, {"absatz": bitte}, {"knopf": _("Adresse bestätigen"), "url": link},
                                {"link": link}, {"absatz": bisher}, {"absatz": gilt}, {"absatz": ignorieren}],
                      _("E-Mail-Adresse bestätigen"))
@@ -334,16 +334,16 @@ def email_bestaetigung_senden(konto, wechsel):
 
 
 SICHERHEITSHINWEISE = {
-    "passwort_geaendert": gettext_lazy("das Passwort Ihres Teamplaner-Kontos wurde geändert."),
-    "passwort_zurueckgesetzt": gettext_lazy("das Passwort Ihres Teamplaner-Kontos wurde über einen Link neu festgelegt."),
-    "email_geaendert": gettext_lazy("die Anmelde-E-Mail Ihres Teamplaner-Kontos wurde auf %(neu)s geändert."),
-    "zwei_faktor_eingerichtet": gettext_lazy("für Ihr Teamplaner-Konto wurde die Zwei-Faktor-Anmeldung eingerichtet "
+    "passwort_geaendert": gettext_lazy("das Passwort Ihres Tagora-Kontos wurde geändert."),
+    "passwort_zurueckgesetzt": gettext_lazy("das Passwort Ihres Tagora-Kontos wurde über einen Link neu festgelegt."),
+    "email_geaendert": gettext_lazy("die Anmelde-E-Mail Ihres Tagora-Kontos wurde auf %(neu)s geändert."),
+    "zwei_faktor_eingerichtet": gettext_lazy("für Ihr Tagora-Konto wurde die Zwei-Faktor-Anmeldung eingerichtet "
                                              "(bzw. ein neues Telefon verbunden)."),
-    "zwei_faktor_ausgeschaltet": gettext_lazy("die Zwei-Faktor-Anmeldung Ihres Teamplaner-Kontos wurde ausgeschaltet."),
-    "zwei_faktor_zurueckgesetzt": gettext_lazy("die Zwei-Faktor-Anmeldung Ihres Teamplaner-Kontos wurde von der "
+    "zwei_faktor_ausgeschaltet": gettext_lazy("die Zwei-Faktor-Anmeldung Ihres Tagora-Kontos wurde ausgeschaltet."),
+    "zwei_faktor_zurueckgesetzt": gettext_lazy("die Zwei-Faktor-Anmeldung Ihres Tagora-Kontos wurde von der "
                                                "Verwaltung zurückgesetzt."),
-    "admin_entzogen": gettext_lazy("Ihr Teamplaner-Konto hat die Rolle Admin nicht mehr."),
-    "deaktiviert": gettext_lazy("Ihr Teamplaner-Konto wurde deaktiviert."),
+    "admin_entzogen": gettext_lazy("Ihr Tagora-Konto hat die Rolle Admin nicht mehr."),
+    "deaktiviert": gettext_lazy("Ihr Tagora-Konto wurde deaktiviert."),
 }
 
 # Macht in der Regel jemand anderes
@@ -363,7 +363,7 @@ def sicherheitshinweis(konto, anlass, an=None, **werte):
         else:
             warnung = _("Waren Sie das nicht, wenden Sie sich bitte sofort an die Administration.")
         text = "\n".join([gruss, "", hinweis, "", warnung])
-        betreff = f"[{_('Teamplaner')}] " + _("Sicherheitshinweis zu Ihrem Konto")
+        betreff = f"[{settings.MARKE}] " + _("Sicherheitshinweis zu Ihrem Konto")
         html = _html(betreff, [{"absatz": gruss}, {"absatz": hinweis}, {"absatz": warnung, "wichtig": True},
                                {"knopf": _("Zur Anmeldung"), "url": absolute_url(reverse("login"))}],
                      _("Sicherheitshinweis zu Ihrem Konto"))

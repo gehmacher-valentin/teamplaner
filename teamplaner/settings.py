@@ -211,7 +211,9 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", EMAIL_PORT == 587)
 EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", EMAIL_PORT == 465)
 EMAIL_TIMEOUT = 20
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Teamplaner <teamplaner@localhost>")
+# Sichtbarer Name der Anwendung (Kopfzeile, Mails, Authenticator-App); technische Namen bleiben „teamplaner“
+MARKE = "Tagora"
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", f"{MARKE} <teamplaner@localhost>")
 # Empfängeradressen im Protokoll des Versanddienstes (Journal). Das Journal hat eine eigene
 # Aufbewahrung, unabhängig von TEAMPLANER_AUFBEWAHRUNG_TAGE; mit 0 stehen Adressen dort gekürzt.
 TEAMPLANER_PROTOKOLL_EMPFAENGER = env_bool("TEAMPLANER_PROTOKOLL_EMPFAENGER", True)

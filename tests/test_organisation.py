@@ -54,9 +54,9 @@ def test_gesetzt_in_kopfzeile_und_anmeldeseite(konten):
 
 def test_mail_fusszeile(settings):
     settings.TEAMPLANER_ADRESSE = "https://teamplaner.example.test"
-    assert "\nTeamplaner\n" in _fusszeile() and " · " not in _fusszeile()
+    assert "\nTagora\n" in _fusszeile() and " · " not in _fusszeile()
     setzen("Firma 01")
-    assert "\nTeamplaner · Firma 01\n" in _fusszeile()
+    assert "\nTagora · Firma 01\n" in _fusszeile()
     assert mail.outbox == []
 
 
@@ -74,7 +74,7 @@ def test_zwei_faktor_qr_skaliert_mit_dem_css(konten):
 
 
 def test_zwei_faktor_aussteller(konten, monkeypatch):
-    assert "issuer=Teamplaner&" in aussteller_im_qr(konten[A], monkeypatch)
+    assert "issuer=Tagora&" in aussteller_im_qr(konten[A], monkeypatch)
     setzen("Firma/01")
     adresse = aussteller_im_qr(konten[A], monkeypatch)
-    assert "issuer=Teamplaner+Firma%2F01&" in adresse and "Firma%2F01%3A" in adresse
+    assert "issuer=Tagora+Firma%2F01&" in adresse and "Firma%2F01%3A" in adresse

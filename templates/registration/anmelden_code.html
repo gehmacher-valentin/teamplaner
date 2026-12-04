@@ -3,7 +3,7 @@
 {% block titel %}{% translate "Anmelden" %}{% endblock %}
 {% block karte %}
 <h1>{% translate "Code eingeben" %}</h1>
-<p class="gedaempft klein" style="margin:0">{% translate "Öffnen Sie Ihre Authenticator-App und geben Sie den sechsstelligen Code für den Teamplaner ein. Ohne Telefon geht auch einer Ihrer Ersatzcodes." %}</p>
+<p class="gedaempft klein" style="margin:0">{% translate "Öffnen Sie Ihre Authenticator-App und geben Sie den sechsstelligen Code für Tagora ein. Ohne Telefon geht auch einer Ihrer Ersatzcodes." %}</p>
 <form method="post" class="formular" novalidate>
   {% csrf_token %}
   {% include "teile/feld.html" with feld=form.code %}

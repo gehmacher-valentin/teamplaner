@@ -1,6 +1,6 @@
 # Fremdwerke
 
-Teamplaner steht unter der GNU AGPL-3.0 oder später. Enthalten oder eingebunden sind:
+Tagora steht unter der GNU AGPL-3.0 oder später. Enthalten oder eingebunden sind:
 
 | Werk | Verwendung | Lizenz |
 | --- | --- | --- |

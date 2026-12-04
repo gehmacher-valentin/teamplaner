@@ -8,7 +8,7 @@ set -eu
 ZIEL=${BACKUP_ZIEL:-/var/backups/teamplaner}
 MEDIEN=${MEDIEN_VERZEICHNIS:-/var/lib/teamplaner/medien}
 
-# Zugang zur Datenbank aus der Teamplaner-Konfiguration
+# Zugang zur Datenbank aus der Tagora-Konfiguration
 : "${PGHOST:=${POSTGRES_HOST:-localhost}}" "${PGPORT:=${POSTGRES_PORT:-5432}}"
 : "${PGDATABASE:=${POSTGRES_DB:-teamplaner}}" "${PGUSER:=${POSTGRES_USER:-teamplaner}}"
 export PGHOST PGPORT PGDATABASE PGUSER

@@ -35,4 +35,4 @@ jobs:
       - name: Release-Eintrag mit Installationsarchiv anlegen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "Teamplaner ${GITHUB_REF_NAME#v}" --generate-notes dist/*
+        run: gh release create "$GITHUB_REF_NAME" --title "Tagora ${GITHUB_REF_NAME#v}" --generate-notes dist/*

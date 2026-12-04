@@ -68,7 +68,7 @@ def notizen_anlegen(p):
                 "- Person 07: noch offen\n\n> Mindestens **zwei** Personen anwesend")
     persoenlich(0, "Notizen Leitungsrunde", "- Auslastung im **November** hoch → Neubau Lagerhalle priorisieren\n"
                 "- Neue Platzhalter für Aushilfen anlegen\n- Prüftermin Hebebühne mit Person 02 abstimmen")
-    persoenlich(0, "Einschulung neue Kolleg:innen", "1. Sicherheitsunterweisung\n2. Konto im Teamplaner anlegen\n"
+    persoenlich(0, "Einschulung neue Kolleg:innen", "1. Sicherheitsunterweisung\n2. Konto in Tagora anlegen\n"
                 "3. Ausrüstung ausgeben\n4. Erste Woche mit Person 03 einteilen")
     persoenlich(1, "Werkzeug ausgeliehen", "| Werkzeug | an | seit |\n| --- | --- | --- |\n| Bohrmaschine | Person 03 | Mo |\n"
                 "| Messgerät | Person 22 | letzte Woche |")

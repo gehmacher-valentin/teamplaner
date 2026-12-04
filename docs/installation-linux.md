@@ -1,8 +1,9 @@
 # Installation auf einem Linux-Server
 
-Für Administrator:innen, die Linux-Server betreiben. Teamplaner läuft direkt auf dem Server, ohne
+Für Administrator:innen, die Linux-Server betreiben. Tagora läuft direkt auf dem Server, ohne
 Container, als systemd-Dienste unter einem eigenen Benutzer hinter nginx oder Apache. Die Installation
 braucht kein Internet, alle Python-Pakete liegen dem Archiv bei.
+Befehl, Dienste, Benutzer, Pfade und Umgebungsvariablen heißen technisch `teamplaner`.
 
 | Teil | Aufgabe |
 | --- | --- |
@@ -16,7 +17,7 @@ braucht kein Internet, alle Python-Pakete liegen dem Archiv bei.
 ## Aufbau
 
 ```
-Browser ── 443 HTTPS ──▶ Webserver (nginx/Apache, Zertifikat) ── HTTP ──▶ 127.0.0.1:8000 Teamplaner ──▶ PostgreSQL
+Browser ── 443 HTTPS ──▶ Webserver (nginx/Apache, Zertifikat) ── HTTP ──▶ 127.0.0.1:8000 Tagora ──▶ PostgreSQL
         ── 80 HTTP ───▶ Webserver: nur 301 auf HTTPS
 ```
 
@@ -26,7 +27,7 @@ Browser ── 443 HTTPS ──▶ Webserver (nginx/Apache, Zertifikat) ── H
   außen ohnehin nicht erreichbar.
 - Der Webserver ist Pflicht (Reverse Proxy): Er beendet TLS und reicht die Anfragen weiter. Die Anwendung
   braucht und kennt kein Zertifikat.
-- Ein vorhandener Webserver lässt sich nutzen: Teamplaner bekommt dort einen eigenen vHost, siehe
+- Ein vorhandener Webserver lässt sich nutzen: Tagora bekommt dort einen eigenen vHost, siehe
   [Webserver](#4-webserver). Installation der Anwendung (Schritte 1 bis 3) und Webserver sind getrennt.
 
 ## Vor der Installation
@@ -35,9 +36,9 @@ Browser ── 443 HTTPS ──▶ Webserver (nginx/Apache, Zertifikat) ── H
 
 | Frage | Möglichkeiten | Worauf es ankommt |
 | --- | --- | --- |
-| Unter welcher Adresse läuft Teamplaner? | eigene Domain oder Subdomain | Die Adresse steht in allen Links in E-Mails. Später ändern heißt: alte Links gelten nicht mehr. Ein Unterpfad wie `https://intranet.example.org/teamplaner/` geht nicht, Teamplaner liegt immer unter `/`. |
+| Unter welcher Adresse läuft Tagora? | eigene Domain oder Subdomain | Die Adresse steht in allen Links in E-Mails. Später ändern heißt: alte Links gelten nicht mehr. Ein Unterpfad wie `https://intranet.example.org/teamplaner/` geht nicht, Tagora liegt immer unter `/`. |
 | Wer soll es erreichen? | nur intern oder VPN, oder aus dem Internet | Die Anmeldung ist für den Betrieb aus dem Internet ausgelegt (Zwei-Faktor, Sperren). Die Firewall braucht eingehend nur 80 und 443, beide zum Webserver. |
-| Woher kommt das Zertifikat? | vorhandenes, Let's Encrypt, interne CA, gekauft | Nur der Webserver braucht es, nicht die Anwendung. Es muss die Adresse abdecken (Name im Zertifikat oder Wildcard). Ein vorhandenes, automatisch erneuertes Zertifikat geht; die Erneuerung bleibt beim Webserver, Teamplaner merkt davon nichts. HTTPS ist Pflicht, ohne funktionieren Anmeldung und Cookies nicht. |
+| Woher kommt das Zertifikat? | vorhandenes, Let's Encrypt, interne CA, gekauft | Nur der Webserver braucht es, nicht die Anwendung. Es muss die Adresse abdecken (Name im Zertifikat oder Wildcard). Ein vorhandenes, automatisch erneuertes Zertifikat geht; die Erneuerung bleibt beim Webserver, Tagora merkt davon nichts. HTTPS ist Pflicht, ohne funktionieren Anmeldung und Cookies nicht. |
 | Welcher Webserver? | vorhandener nginx oder Apache, neu installierter, zentraler Proxy | Vorlagen liegen für nginx und Apache bei. Für einen eigenen Proxy siehe [Anforderungen an den Webserver](#anforderungen-an-den-webserver). |
 | Wo läuft die Datenbank? | auf demselben Server (empfohlen) oder zentral | Zentral: Verbindung ist nicht verschlüsselt und PgBouncer im Transaktionsmodus geht nicht, weil die Live-Aktualisierung `LISTEN/NOTIFY` nutzt. |
 | Gibt es E-Mail? | SMTP-Server oder keiner | Dringend empfohlen. Ohne E-Mail keine Einladungen, kein „Passwort vergessen“ und keine Benachrichtigungen per Mail; Links gibt dann die Verwaltung von Hand weiter. |
@@ -94,7 +95,7 @@ sudo -u postgres psql -c "CREATE DATABASE teamplaner OWNER teamplaner ENCODING '
 
 Superuser-Rechte sind nicht nötig, die Rolle muss nur Eigentümerin der Datenbank sein.
 
-### 3. Teamplaner
+### 3. Tagora
 
 ```bash
 sha256sum -c teamplaner-1.0.0.tar.gz.sha256
@@ -182,7 +183,7 @@ mehr zu den Diensten passen.
 
 ### 4. Webserver
 
-Teamplaner bekommt im Webserver einen eigenen vHost für seine Adresse. Die Vorlage ist genau dieser
+Tagora bekommt im Webserver einen eigenen vHost für seine Adresse. Die Vorlage ist genau dieser
 vHost: Port 80 leitet auf HTTPS weiter, Port 443 reicht an die Anwendung weiter. Bei einem vorhandenen
 Webserver kommt nur diese eine Datei dazu; übrige vHosts, Zertifikatserneuerung und Firewall bleiben,
 wie sie sind.
@@ -217,7 +218,7 @@ sudo apachectl configtest && sudo systemctl reload apache2
 #### Zertifikat und Erneuerung
 
 Das Zertifikat liest nur der Webserver. Wird es erneuert, reicht wie bei den übrigen vHosts ein Reload
-des Webservers; an Teamplaner wird nichts weitergegeben und nichts neu gestartet. certbot lädt den
+des Webservers; an Tagora wird nichts weitergegeben und nichts neu gestartet. certbot lädt den
 Webserver mit dem nginx- bzw. Apache-Plugin selbst neu, sonst mit
 `--deploy-hook "systemctl reload nginx"` (bzw. `apache2`).
 
@@ -311,7 +312,7 @@ erreichbar sind.
 **Neustart des Servers.** Dienste und Timer starten selbst.
 
 **Upgrade der Distribution.** Die Python-Umgebung gehört zur Python-Version, mit der sie gebaut wurde.
-Wechselt ein Upgrade diese Version, startet Teamplaner nicht mehr und `sudo teamplaner status` zeigt die
+Wechselt ein Upgrade diese Version, startet Tagora nicht mehr und `sudo teamplaner status` zeigt die
 Umgebung als „nicht lauffähig“. `sudo teamplaner neu-aufbauen` baut sie ohne Internet neu, auch für die
 vorherige Version. Daten bleiben unberührt, und startet die neue Umgebung nicht, gilt wieder die alte.
 Das Archiv enthält die Python-Pakete nur für Python 3.12 (Ubuntu 24.04). Vor einem Upgrade auf ein
@@ -326,14 +327,14 @@ Updates gibt es nur auf Befehl. Archiv und `.sha256` in dasselbe Verzeichnis leg
 sudo teamplaner update teamplaner-1.1.0.tar.gz
 ```
 
-1. Prüfsumme kontrollieren und neue Version vorbereiten, Teamplaner läuft weiter.
+1. Prüfsumme kontrollieren und neue Version vorbereiten, Tagora läuft weiter.
 2. Rückfrage, dann Dienste anhalten. Besucher sehen die Wartungsseite.
 3. Datenbank und Anhänge sichern (`…_vor-update-<version>`).
 4. Umschalten, Migrationen, Start, Gesundheitsprüfung.
 5. **Startet die neue Version nicht, geht es automatisch zurück**, mit der alten Version und der
    Datenbank aus Schritt 3. Das Protokoll liegt unter `/var/lib/teamplaner/stand/` (Datenverzeichnis).
 
-Nicht erreichbar ist Teamplaner meist unter einer Minute. Zurück auf die vorherige Version, Einträge seit
+Nicht erreichbar ist Tagora meist unter einer Minute. Zurück auf die vorherige Version, Einträge seit
 dem Update bleiben erhalten:
 
 ```bash
@@ -341,7 +342,7 @@ sudo teamplaner zurueck
 ```
 
 Die erste Version mit Vorschau der ersten Seite bei PDF-Anhängen erzeugt sie nur für neu hochgeladene
-PDFs. Für die vorhandenen einmal nach dem Update (dauert je PDF meist unter einer Sekunde, Teamplaner
+PDFs. Für die vorhandenen einmal nach dem Update (dauert je PDF meist unter einer Sekunde, Tagora
 läuft dabei weiter):
 
 ```bash
@@ -357,7 +358,7 @@ sudo teamplaner verwalten anhang_typen
 ```
 
 Die letzten drei Versionen bleiben unter `versionen` im Programmverzeichnis. Betriebssystem, PostgreSQL und
-Webserver werden unabhängig davon aktualisiert, Python-Bibliotheken kommen mit den Teamplaner-Versionen.
+Webserver werden unabhängig davon aktualisiert, Python-Bibliotheken kommen mit den Tagora-Versionen.
 
 ## Fehlersuche
 
