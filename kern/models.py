@@ -230,6 +230,8 @@ class Konto(AbstractBaseUser):
     rolle = models.CharField(_("Rolle"), max_length=20, choices=Rolle.choices)
     # E-Mail je Ereignis (Schlüssel = zusammenarbeit.models.Benachrichtigungsart); leer = alles aus
     mail_einstellungen = models.JSONField(_("E-Mail-Benachrichtigungen"), default=dict, blank=True)
+    # Push je Ereignis, wie mail_einstellungen; gilt für alle Geräte mit Push (zusammenarbeit.push)
+    push_einstellungen = models.JSONField(_("Push-Benachrichtigungen"), default=dict, blank=True)
     sprache = models.CharField(_("Sprache"), max_length=5, choices=settings.LANGUAGES, default="de")
     feier_animation = models.BooleanField(_("Feieranimation beim Abhaken"), default=False)
     farbschema = models.CharField(_("Farbschema"), max_length=10, choices=Farbschema.choices, default=Farbschema.SYSTEM)

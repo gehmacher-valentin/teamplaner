@@ -13,4 +13,8 @@ urlpatterns = [
     path("posteingang/feld/", views.posteingang_feld, name="posteingang_feld"),
     path("posteingang/zahl/", views.posteingang_zahl, name="posteingang_zahl"),
     path("posteingang/<int:pk>/", views.benachrichtigung_oeffnen, name="benachrichtigung_oeffnen"),
+    path("push/abo/", views.push_abo, name="push_abo"),
+    path("push/abo/entfernen/", views.push_abo_entfernen, name="push_abo_entfernen"),
+    path("push/geraete/<int:pk>/entfernen/", views.push_geraet_entfernen, name="push_geraet_entfernen"),
+    path("push/test/", views.push_test, name="push_test"),
 ]

@@ -64,6 +64,18 @@ const de = {
   ueber_bereich: "über Bereich {name}",
   recht_sehen: "Sehen",
   recht_bearbeiten: "Bearbeiten",
+  push_pruefen: "Wird geprüft …",
+  push_nicht_unterstuetzt: "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
+  push_ios_home:
+    "Auf iPhone und iPad gibt es Push nur in der App auf dem Home-Bildschirm: in Safari „Teilen“ und „Zum Home-Bildschirm“ wählen, Tagora von dort öffnen und Push hier einschalten.",
+  push_https: "Push braucht eine Verbindung über HTTPS.",
+  push_verweigert:
+    "Benachrichtigungen sind für Tagora blockiert. Erlauben Sie sie in den Einstellungen des Browsers oder des Geräts.",
+  push_aus: "Push ist auf diesem Gerät aus.",
+  push_an: "Push ist auf diesem Gerät eingeschaltet.",
+  push_fehler: "Push ließ sich nicht einschalten.",
+  push_eingeschaltet: "Push eingeschaltet",
+  push_ausgeschaltet: "Push ausgeschaltet",
 };
 
 const en = {
@@ -129,6 +141,17 @@ const en = {
   ueber_bereich: "via unit {name}",
   recht_sehen: "View",
   recht_bearbeiten: "Edit",
+  push_pruefen: "Checking …",
+  push_nicht_unterstuetzt: "This browser does not support push notifications.",
+  push_ios_home:
+    "On iPhone and iPad, push is only available in the app on the home screen: in Safari choose “Share” and “Add to Home Screen”, open Tagora from there and turn on push here.",
+  push_https: "Push requires a connection via HTTPS.",
+  push_verweigert: "Notifications are blocked for Tagora. Allow them in the settings of the browser or device.",
+  push_aus: "Push is off on this device.",
+  push_an: "Push is on on this device.",
+  push_fehler: "Push could not be turned on.",
+  push_eingeschaltet: "Push turned on",
+  push_ausgeschaltet: "Push turned off",
 };
 
 export const t = uebersetzer({ de, en });

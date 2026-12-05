@@ -5,9 +5,14 @@ from kern import rechte
 from kern.models import Systemeinstellungen
 from planung.rechte import hat_planungsansicht
 from projekte.models import Projekt
-from zusammenarbeit.models import Benachrichtigung
+from zusammenarbeit.models import Benachrichtigung, PushAbo
 
 from .einstellungen import verwaltungsseite
+
+
+def _push_sitzung(request):
+    schluessel = request.session.session_key if hasattr(request, "session") else None
+    return bool(schluessel) and PushAbo.objects.filter(sitzung=schluessel).exists()
 
 
 def navigation(request):
@@ -35,5 +40,7 @@ def navigation(request):
             "projekte_verwalten": verwalten,
             "projekte": list(projekte.only("id", "name", "farbe")[:25]),
             "ungelesen": Benachrichtigung.objects.filter(empfaenger=konto.person, gelesen_am__isnull=True).count(),
+            # Hat dieses Gerät in dieser Sitzung Push? Sonst meldet lib/push.ts ein vorhandenes Abo neu an
+            "push_sitzung": SimpleLazyObject(lambda: _push_sitzung(request)),
         },
     }

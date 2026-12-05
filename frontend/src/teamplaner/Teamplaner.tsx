@@ -36,6 +36,7 @@ import { RasterAnsicht, type Vorschau } from "./Raster";
 import { Tagesansicht } from "./Tagesansicht";
 import { t } from "./texte";
 import type { Aufgabe, FreigabeTag, Eintrag, EintragArt, Optionen, PaletteDaten, Person, PersonenSortierung, Projekt, Raster } from "./typen";
+import { beiRueckkehr } from "../lib/rueckkehr";
 
 interface Einstellungen {
   ansicht: string;
@@ -197,7 +198,16 @@ export function Teamplaner({ planen }: { planen: boolean }) {
       });
     };
     verbinden();
+    // Nach längerer Zeit im Hintergrund (Handy, App auf dem Home-Bildschirm) frisch verbinden und nachladen
+    const abmelden = beiRueckkehr(() => {
+      window.clearTimeout(timer);
+      quelle?.close();
+      getrennt = true;
+      wartezeit = 2000;
+      verbinden();
+    });
     return () => {
+      abmelden();
       window.clearTimeout(timer);
       quelle?.close();
     };

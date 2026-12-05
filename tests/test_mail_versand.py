@@ -167,8 +167,10 @@ def test_einstellung_ohne_versand_abgelehnt_und_nach_wiedereinschalten_gueltig(k
     assert konten[M].mail_einstellungen == {"erwaehnung": True, "kommentar": True}
 
 
-def schalter(seite):
-    return [t.split(">")[0] for t in seite.split('class="schalter"')[1:]]
+def schalter(seite, kanal="mail"):
+    """Schalter einer Spalte der Seite „Benachrichtigungen“ (E-Mail oder Push)."""
+    alle = [t.split(">")[0] for t in seite.split('class="schalter"')[1:]]
+    return [s for s in alle if f'data-kanal="{kanal}"' in s]
 
 
 def test_schalter_ausgegraut_mit_meldung(konten, settings):
@@ -186,6 +188,8 @@ def test_schalter_ausgegraut_mit_meldung(konten, settings):
     seite = c.get(BENACHRICHTIGUNGEN).content.decode()
     assert "noch nicht eingerichtet" in seite and "E-Mail-Versand ist deaktiviert." not in seite
     assert all("disabled" in s for s in schalter(seite))
+    # Push hängt nicht am E-Mail-Versand
+    assert schalter(seite, "push") and not any("disabled" in s for s in schalter(seite, "push"))
 
 
 # ---------- QR-Code ----------

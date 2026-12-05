@@ -1,7 +1,10 @@
-"""E-Mail-Benachrichtigungen verschicken.
+"""E-Mail- und Push-Benachrichtigungen verschicken.
 
     python manage.py mails_versenden              # einmal alle offenen
     python manage.py mails_versenden --dauerhaft  # Dienst: prüft alle paar Sekunden
+
+Push-Benachrichtigungen (zusammenarbeit.push) gehen unabhängig vom E-Mail-Versand raus, auch ohne
+SMTP-Server.
 
 Als Dienst räumt er außerdem einmal am Tag nach den Lösch- und Aufbewahrungsfristen auf
 (verwaltung.aufraeumen) und warnt bei überschrittenen Lieferterminen (bestellungen.warnungen, einmal je
@@ -23,13 +26,14 @@ from bestellungen.warnungen import liefertermine_pruefen
 from verwaltung.aufraeumen import aufraeumen
 from zusammenarbeit.mail import mail_aktiv, offene_versenden
 from zusammenarbeit.mailverlauf import zahlen
+from zusammenarbeit.push import offene_pushen
 
 log = logging.getLogger(__name__)
 AUFRAEUMEN_SEKUNDEN = 24 * 3600
 
 
 class Command(BaseCommand):
-    help = "Verschickt offene E-Mail-Benachrichtigungen."
+    help = "Verschickt offene E-Mail- und Push-Benachrichtigungen."
 
     def add_arguments(self, parser):
         parser.add_argument("--dauerhaft", action="store_true", help="als Dienst laufen lassen")
@@ -67,11 +71,18 @@ class Command(BaseCommand):
                 except Exception:  # noqa: BLE001 – Versand soll trotzdem weiterlaufen
                     log.exception("Aufräumen fehlgeschlagen")
             offene_versenden()  # je E-Mail eine Protokollzeile (zusammenarbeit.mail)
+            try:
+                offene_pushen()  # je Benachrichtigung eine Protokollzeile (zusammenarbeit.push)
+            except Exception:  # noqa: BLE001 – E-Mail-Versand soll trotzdem weiterlaufen
+                log.exception("Push-Versand fehlgeschlagen")
             time.sleep(o["intervall"])
 
     def einmal(self):
         """Ein Versandlauf, kein Protokoll: verschickt, was noch offen ist. Läuft der Dienst, ist meist
         nichts mehr offen."""
+        gepusht = offene_pushen()
+        if gepusht:
+            self.stdout.write(f"{gepusht} Push-Benachrichtigung(en) verschickt.")
         if not mail_aktiv():
             self.stdout.write("Versand abgeschaltet oder kein SMTP-Server konfiguriert (EMAIL_HOST) – es wird nichts verschickt.")
             return

@@ -61,9 +61,14 @@ class NulZeichenMiddleware:
         return b"\x00" in inhalt or b"%00" in inhalt or b"\\u0000" in inhalt
 
 
+# Holt der Browser selbst (Service Worker, Seite für unterwegs ohne Netz): ohne Sitzungsprüfung
+OHNE_SITZUNG = {"/sw.js", "/offline/"}
+
+
 def ist_hintergrund(request):
     """Abfragen, die ohne Zutun der Person laufen (Glocke, Live-Verbindung, Nachladen nach Live-Ereignis)."""
-    return request.headers.get("X-Hintergrund") == "1" or request.path.startswith("/api/planung/stream")
+    return (request.headers.get("X-Hintergrund") == "1" or request.path.startswith("/api/planung/stream")
+            or request.path in OHNE_SITZUNG)
 
 
 class SitzungMiddleware:
@@ -83,6 +88,8 @@ class SitzungMiddleware:
 
     def __call__(self, request):
         konto = request.user
+        if request.path in OHNE_SITZUNG:
+            return self.get_response(request)
         if konto.is_authenticated and rechte.ist_admin(konto):
             jetzt = time.time()
             letzte = request.session.get(LETZTE_AKTIVITAET)
@@ -149,7 +156,7 @@ class HtmxMeldungenMiddleware:
 
 
 # Seiten, die ohne eingerichteten zweiten Faktor erreichbar bleiben, solange er Pflicht ist
-OHNE_ZWEI_FAKTOR = {"zwei_faktor_einrichten", "logout", "set_language", "gesund"}
+OHNE_ZWEI_FAKTOR = {"zwei_faktor_einrichten", "logout", "set_language", "gesund", "service_worker", "offline"}
 
 
 class ZweiFaktorMiddleware:
@@ -193,6 +200,8 @@ CSP = "; ".join([
     "img-src 'self' data:",
     "font-src 'self' data:",
     "connect-src 'self'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

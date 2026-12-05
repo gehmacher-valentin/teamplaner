@@ -5,11 +5,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from kern import rechte
@@ -19,7 +21,7 @@ from kern.protokoll import protokollieren
 from projekte.models import Aufgabe
 from projekte.seitenleiste import offene_seitenleiste, seitenleiste_antwort
 
-from . import pdf_vorschau
+from . import pdf_vorschau, push
 from .anhaenge import ausliefern, dateityp
 from .dienste import erwaehnung_benachrichtigen, kommentar_benachrichtigen
 from .models import Anhang, Benachrichtigung, Benachrichtigungsart, Erwaehnung, Kommentar
@@ -170,3 +172,70 @@ def benachrichtigung_oeffnen(request, pk):
     if eintrag.art == Benachrichtigungsart.LIEFERTERMIN:
         return redirect("bestellungen")
     return redirect("posteingang")
+
+
+# ---------- Push-Benachrichtigungen (zusammenarbeit.push) ----------
+
+def _json(request):
+    try:
+        return json.loads(request.body or b"{}")
+    except ValueError:
+        return None
+
+
+@require_POST
+@login_required
+def push_abo(request):
+    """Abo dieses Geräts speichern: beim Einschalten und beim Laden einer Seite, wenn das Abo der
+    Sitzung fehlt (z. B. nach erneuter Anmeldung). Antwort 204 oder 400."""
+    daten = _json(request)
+    if not isinstance(daten, dict):
+        return HttpResponse(status=400)
+    if not request.session.session_key:
+        request.session.save()
+    try:
+        push.abo_speichern(request.user, request.session.session_key, daten.get("abo"),
+                           request.headers.get("User-Agent", ""), app=daten.get("app") is True)
+    except push.UngueltigesAbo as fehler:
+        return JsonResponse({"fehler": str(fehler)}, status=400)
+    return HttpResponse(status=204)
+
+
+@require_POST
+@login_required
+def push_abo_entfernen(request):
+    """Push auf diesem Gerät ausschalten: nur ein eigenes Abo."""
+    daten = _json(request)
+    endpunkt = daten.get("endpoint") if isinstance(daten, dict) else None
+    if not isinstance(endpunkt, str):
+        return HttpResponse(status=400)
+    request.user.push_abos.filter(endpunkt=endpunkt).delete()
+    return HttpResponse(status=204)
+
+
+@require_POST
+@login_required
+def push_geraet_entfernen(request, pk):
+    """Gerät aus der Liste auf der Seite „Benachrichtigungen“ entfernen (auch ein anderes eigenes)."""
+    get_object_or_404(request.user.push_abos, pk=pk).delete()
+    messages.success(request, _("Gerät entfernt"))
+    return render(request, "kern/_push_geraete.html", push_geraete_kontext(request))
+
+
+@require_POST
+@login_required
+def push_test(request):
+    zugestellt, geraete = push.testnachricht_senden(request.user)
+    if not geraete:
+        messages.warning(request, _("Kein Gerät mit Push eingerichtet."))
+    elif zugestellt == geraete:
+        messages.success(request, ngettext("Testnachricht an %(n)s Gerät geschickt.",
+                                           "Testnachricht an %(n)s Geräte geschickt.", geraete) % {"n": geraete})
+    else:
+        messages.warning(request, _("Testnachricht an %(ok)s von %(n)s Geräten zugestellt.") % {
+            "ok": zugestellt, "n": geraete})
+    return render(request, "kern/_push_geraete.html", push_geraete_kontext(request))
+
+
+def push_geraete_kontext(request):
+    return {"push_geraete": push.geraete(request.user, request.session.session_key)}

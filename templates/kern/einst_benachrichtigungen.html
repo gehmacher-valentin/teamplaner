@@ -5,20 +5,51 @@
 <h1>{% translate "Benachrichtigungen" %}</h1>
 {% if kein_smtp %}<div class="meldung meldung--warning" role="status">{% translate "E-Mail-Versand ist auf diesem Server noch nicht eingerichtet." %}</div>
 {% elif not mail_aktiv %}<div class="meldung meldung--warning" role="status">{% translate "E-Mail-Versand ist deaktiviert." %}</div>{% endif %}
-<h2 class="einst__untertitel">{% translate "E-Mail" %}</h2>
+
+<h2 class="einst__untertitel">{% translate "Push auf diesem Gerät" %}</h2>
+{# Zustand und Knöpfe setzt lib/push.ts: Unterstützung, Erlaubnis, Abo dieses Geräts #}
+<section class="karte" aria-label="{% translate 'Push auf diesem Gerät' %}" data-push-einrichten data-schluessel="{{ push_schluessel }}">
+  <div class="karte--innen zeile push-einrichten">
+    <p class="luecke push-einrichten__status" data-push-status role="status">{% translate "Wird geprüft …" %}</p>
+    <button type="button" class="knopf knopf--primaer" data-push-an hidden>{% translate "Auf diesem Gerät einschalten" %}</button>
+    <button type="button" class="knopf" data-push-aus hidden>{% translate "Auf diesem Gerät ausschalten" %}</button>
+  </div>
+  {% include "kern/_push_geraete.html" %}
+</section>
+
+<h2 class="einst__untertitel">{% translate "Ereignisse" %}</h2>
 {% for k in kategorien %}
   <section class="karte einst-karte" aria-labelledby="kat-{{ k.schluessel }}">
     <div class="einstellungszeile einstellungszeile--kopf">
       <h3 id="kat-{{ k.schluessel }}" class="luecke">{{ k.titel }}</h3>
-      <input type="checkbox" role="switch" class="schalter" autocomplete="off" aria-label="{% blocktranslate with titel=k.titel %}{{ titel }}: alle{% endblocktranslate %}"
-        name="an" value="1" data-kategorie="{{ k.schluessel }}" {% if k.alle %}checked{% endif %}{% if not mail_aktiv %} disabled{% endif %}
-        hx-post="{% url 'einst_benachrichtigung' %}" hx-trigger="change" hx-swap="none" hx-vals='{"kategorie": "{{ k.schluessel }}"}'>
+      <span class="kanal">
+        <span class="kanal__name" aria-hidden="true">{% translate "E-Mail" %}</span>
+        <input type="checkbox" role="switch" class="schalter" autocomplete="off" aria-label="{% blocktranslate with titel=k.titel %}{{ titel }}: alle per E-Mail{% endblocktranslate %}"
+          name="an" value="1" data-kategorie="{{ k.schluessel }}" data-kanal="mail" {% if k.mail_alle %}checked{% endif %}{% if not mail_aktiv %} disabled{% endif %}
+          hx-post="{% url 'einst_benachrichtigung' %}" hx-trigger="change" hx-swap="none" hx-vals='{"kategorie": "{{ k.schluessel }}"}'>
+      </span>
+      <span class="kanal">
+        <span class="kanal__name" aria-hidden="true">{% translate "Push" %}</span>
+        <input type="checkbox" role="switch" class="schalter" autocomplete="off" aria-label="{% blocktranslate with titel=k.titel %}{{ titel }}: alle per Push{% endblocktranslate %}"
+          name="an" value="1" data-kategorie="{{ k.schluessel }}" data-kanal="push" {% if k.push_alle %}checked{% endif %}
+          hx-post="{% url 'einst_benachrichtigung' %}" hx-trigger="change" hx-swap="none" hx-vals='{"kategorie": "{{ k.schluessel }}", "kanal": "push"}'>
+      </span>
     </div>
     {% for e in k.ereignisse %}
       <div class="einstellungszeile">
-        <label for="mail-{{ e.art }}" class="luecke">{{ e.beschreibung }}</label>
-        <input id="mail-{{ e.art }}" type="checkbox" role="switch" class="schalter" name="an" value="1" autocomplete="off" {% if e.an %}checked{% endif %}{% if not mail_aktiv %} disabled{% endif %}
-          hx-post="{% url 'einst_benachrichtigung' %}" hx-trigger="change" hx-swap="none" hx-vals='{"art": "{{ e.art }}"}'>
+        <span class="luecke" aria-hidden="true">{{ e.beschreibung }}</span>
+        <span class="kanal">
+          <input id="mail-{{ e.art }}" type="checkbox" role="switch" class="schalter" name="an" value="1" autocomplete="off" data-kanal="mail"
+            aria-label="{{ e.beschreibung }} ({% translate 'E-Mail' %})"
+            {% if e.an %}checked{% endif %}{% if not mail_aktiv %} disabled{% endif %}
+            hx-post="{% url 'einst_benachrichtigung' %}" hx-trigger="change" hx-swap="none" hx-vals='{"art": "{{ e.art }}"}'>
+        </span>
+        <span class="kanal">
+          <input id="push-{{ e.art }}" type="checkbox" role="switch" class="schalter" name="an" value="1" autocomplete="off" data-kanal="push"
+            aria-label="{{ e.beschreibung }} ({% translate 'Push' %})"
+            {% if e.push %}checked{% endif %}
+            hx-post="{% url 'einst_benachrichtigung' %}" hx-trigger="change" hx-swap="none" hx-vals='{"art": "{{ e.art }}", "kanal": "push"}'>
+        </span>
       </div>
     {% endfor %}
   </section>

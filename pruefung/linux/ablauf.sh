@@ -288,6 +288,12 @@ pruefe "HTTPS /gesund/ 200" '[[ $(code /gesund/) == 200 ]]'
 pruefe "Anmeldeseite" 'https "https://$DOMAIN/anmelden/" | grep -q "Tagora"'
 CSS="$(https "https://$DOMAIN/anmelden/" | grep -o '/static/dist/main\.[^"]*\.css' | head -n 1)"
 pruefe "Statische Dateien (gehasht) $CSS" '[[ -n $CSS && $(code "$CSS") == 200 ]]'
+# Web-App: Service Worker für die ganze Seite, Manifest, Seite ohne Netz (kern.views)
+pruefe "Service Worker /sw.js mit Scope /" 'https -D - -o /dev/null "https://$DOMAIN/sw.js" | grep -qi "^service-worker-allowed: /"'
+pruefe "Service Worker mit Version" '! https "https://$DOMAIN/sw.js" | grep -q __TAGORA_VERSION__'
+MANIFEST="$(https "https://$DOMAIN/anmelden/" | grep -o '/static/manifest\.[^"]*\.json' | head -n 1)"
+pruefe "Manifest der Web-App $MANIFEST" '[[ -n $MANIFEST ]] && https "https://$DOMAIN$MANIFEST" | grep -q standalone'
+pruefe "Seite ohne Netz /offline/" '[[ $(code /offline/) == 200 ]]'
 pruefe "HTTP/2" '[[ $(https --http2 -o /dev/null -w "%{http_version}" "https://$DOMAIN/gesund/") == 2 ]]'
 pruefe "http → https" '[[ $(curl -s -o /dev/null -w "%{http_code}" -H "Host: $DOMAIN" http://127.0.0.1/) == 301 ]]'
 pruefe "HSTS gesetzt" 'https -I "https://$DOMAIN/anmelden/" | grep -qi "strict-transport-security"'

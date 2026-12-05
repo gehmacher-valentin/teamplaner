@@ -18,6 +18,8 @@ OEFFENTLICH = {
     "gesund": "Gesundheitsprüfung für Webserver und Installationsprobe",
     "passwort_setzen": "Link aus der Einladungs- bzw. Passwort-Mail, prüft selbst Benutzer und Token",
     "set_language": "Sprachwahl von Django, ändert nur ein Cookie",
+    "service_worker": "Skript der Web-App, holt der Browser selbst; ohne Daten",
+    "offline": "Seite ohne Netz, legt der Service Worker beim Einrichten ab; ohne Daten",
 }
 
 

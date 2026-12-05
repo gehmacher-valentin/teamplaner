@@ -130,6 +130,9 @@ class Benachrichtigung(models.Model):
     mail_status = models.CharField(max_length=10, choices=MailStatus.choices, default=MailStatus.KEINE, blank=True)
     mail_versuche = models.PositiveSmallIntegerField(default=0)
     gesendet_am = models.DateTimeField(null=True, blank=True)
+    # Push an die Geräte der empfangenden Person (zusammenarbeit.push), unabhängig von der E-Mail
+    push_status = models.CharField(max_length=10, choices=MailStatus.choices, default=MailStatus.KEINE, blank=True)
+    push_versuche = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         ordering = ["-erstellt_am", "-id"]
@@ -138,6 +141,7 @@ class Benachrichtigung(models.Model):
         indexes = [
             models.Index(fields=["empfaenger", "gelesen_am"]),
             models.Index(fields=["mail_status"]),
+            models.Index(fields=["push_status"], name="benachrichtigung_push"),
         ]
 
     def __str__(self):
@@ -176,3 +180,45 @@ class Postausgang(models.Model):
 
     def __str__(self):
         return f"{self.get_art_display()} an {self.empfaenger}"
+
+
+class PushAbo(models.Model):
+    """Ein Gerät (genauer: ein Browser oder eine installierte Web-App), das Push-Benachrichtigungen
+    erhält. Gehört zur Sitzung, in der es eingerichtet wurde: Nach dem Abmelden oder wenn die Sitzung
+    abläuft, geht nichts mehr an das Gerät (zusammenarbeit.push)."""
+
+    konto = models.ForeignKey(Konto, on_delete=models.CASCADE, related_name="push_abos")
+    # Adresse beim Push-Dienst des Browsers (Apple, Google, Mozilla, Microsoft)
+    endpunkt = models.URLField(max_length=1000, unique=True)
+    p256dh = models.CharField(max_length=100)
+    auth = models.CharField(max_length=40)
+    geraet = models.CharField(_("Gerät"), max_length=80, blank=True)
+    sitzung = models.CharField(max_length=40, blank=True, db_index=True)
+    erstellt_am = models.DateTimeField(default=timezone.now)
+    # Zuletzt von der Seite bestätigt bzw. zuletzt erfolgreich zugestellt
+    gesehen_am = models.DateTimeField(default=timezone.now)
+    zugestellt_am = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-gesehen_am", "-id"]
+        verbose_name = _("Push-Gerät")
+        verbose_name_plural = _("Push-Geräte")
+
+    def __str__(self):
+        return self.geraet or self.endpunkt[:40]
+
+
+class PushSchluessel(models.Model):
+    """VAPID-Schlüssel dieser Installation (nur ein Eintrag, beim ersten Gebrauch erzeugt). Damit
+    weisen sich Push-Nachrichten gegenüber den Push-Diensten aus. Wechselt er, gelten alle Abos nicht
+    mehr; deshalb liegt er in der Datenbank und ist in jeder Sicherung enthalten."""
+
+    privat = models.TextField()
+    erstellt_am = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = _("Push-Schlüssel")
+        verbose_name_plural = _("Push-Schlüssel")
+
+    def __str__(self):
+        return f"Push-Schlüssel vom {self.erstellt_am:%d.%m.%Y}"

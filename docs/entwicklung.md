@@ -80,6 +80,10 @@ ab 400 (`e2e/hilfen.ts`, `Waechter`); erwartete Fehler erlaubt ein Test ausdrüc
 `waechter.erlauben(...)`. Die Tests ändern Daten und laufen deshalb nacheinander. Rechte werden
 weiterhin in `pytest` geprüft, nicht im Browser.
 
+Service Worker sind in den Browser-Tests abgeschaltet (`serviceWorkers: "block"`), damit `page.route`
+und der Wächter alle Anfragen sehen. Ablauf 13 (Web-App) schaltet ihn je Kontext ein; den Push-Dienst
+ersetzt dort ein Stellvertreter im Browser.
+
 GitHub Actions führt alles bei jedem Pull Request und jedem Push auf `main` aus
 (`.github/workflows/tests.yml`), und zwar wie auf dem
 Zielserver: Ubuntu 24.04 LTS mit Python 3.12 und PostgreSQL 16.
@@ -104,6 +108,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_uebersetzung.py` | englische Übersetzung vollständig und kompiliert |
 | `tests/test_gantt.py` | Gantt-Freigaben, Termine, Abhängigkeiten, Ringschluss, Abgleich |
 | `tests/test_mail.py` | E-Mail-Einstellungen, Versand, Einladung, Passwort vergessen |
+| `tests/test_push.py` | Web Push: Verschlüsselung gegen das Beispiel aus RFC 8291, VAPID-Signatur, nur bekannte Push-Dienste, Geräte je Sitzung, Versand und Fehler, Abmelden, Service Worker, Seite ohne Netz |
 | `tests/test_feiern.py`, `tests/test_foto.py` | Feieranimation, Profilfoto |
 | `tests/test_tagesfreigabe.py` | Zeile „Tagesfreigabe“: eigenes Recht (Haken am Konto, nur Admin vergibt ihn, nur mit Teamplaner-Zugang), Protokoll, Stufen, Name, Ein- und Ausschalten |
 | `tests/test_notizen.py`, `tests/test_bestellungen.py` | Notizen (Sichtbarkeit, Ordnerrechte als Funktion und über HTTP, Schreibzugriffe auf Fremdes, Markdown, Längengrenze und Frist der Umwandlung) und Bestellungen (Prio, Liefertermin und Warnung, „bestellt“ ausfüllen, Lieferanten-Vorschläge) |
@@ -161,13 +166,13 @@ Dazu prüft `shellcheck` die Betriebs- und Bauskripte.
 | `kern/` | Basis für alle anderen Apps: Person, Konto, Rolle, Bereich, Gewerk (angezeigt als „Gruppe“), Raum, Protokoll; `rechte.py` = zentrale Rechteprüfung, `middleware.py` (Sitzung, Zwei-Faktor, CSP, Abweisen von NUL-Zeichen), `hilfen.py` (`als_zahl`, `TEXT_MAX_ZEICHEN`, `einstellungsseite`), `freigaben.py` (Freigaben je Ansicht an Konten und Bereiche, effektives Recht), `zwei_faktor.py`, Profilfotos |
 | `projekte/` | Projekte, Abschnitte, Status, Aufgaben (Unteraufgaben = Aufgaben mit `eltern`); Projekt-Tags nur noch im Datenmodell, nicht in der Oberfläche; `dienste.py` (Schreiben mit Verlauf, Folgeaufgabe wiederkehrender Aufgaben), `wiederholung.py` (Regel, nächster Termin), `ansicht.py` (Aufgaben für Liste und Detail laden und aufbereiten), `seitenleiste.py` (Aufgabendetail neben der Liste) |
 | `planung/` | Einteilung, Abwesenheit, Freitext, freie Tage, Ansichten; `kalender.py` (Feiertage, Regeln), `dienste.py` (Schreiben mit Prüfungen), `api.py`, `live.py` (SSE) |
-| `zusammenarbeit/` | Kommentare, Erwähnungen, Anhänge, Benachrichtigungen mit Posteingang; `mail.py` (E-Mail-Kategorien und Versand, je E-Mail eine Protokollzeile), `mailverlauf.py` (Versandverlauf für Befehl und Einstellungsseite), `verlauf.py` (Kommentare und Änderungen als lesbare Einträge), `anhaenge.py` (Inhaltstyp, Anzeige im Browser, Dateien mit dem Anhang löschen), `pdf_vorschau.py` (erste Seite eines PDFs als Bild, gerendert in einem eigenen Prozess mit Grenzen: `pdf_vorschau_prozess.py`) |
+| `zusammenarbeit/` | Kommentare, Erwähnungen, Anhänge, Benachrichtigungen mit Posteingang; `mail.py` (E-Mail-Kategorien und Versand, je E-Mail eine Protokollzeile), `mailverlauf.py` (Versandverlauf für Befehl und Einstellungsseite), `verlauf.py` (Kommentare und Änderungen als lesbare Einträge), `anhaenge.py` (Inhaltstyp, Anzeige im Browser, Dateien mit dem Anhang löschen), `pdf_vorschau.py` (erste Seite eines PDFs als Bild, gerendert in einem eigenen Prozess mit Grenzen: `pdf_vorschau_prozess.py`), `push.py` (Push-Geräte, Versand an die Geräte einer Person, nur an bekannte Push-Dienste), `webpush.py` (Protokoll: Verschlüsselung nach RFC 8291, VAPID nach RFC 8292, Versand mit urllib) |
 | `gantt/` | Gantt-Ansichten mit Freigaben; `daten.py` (Abgleich, Verletzungen), `dienste.py` (Termine, Abhängigkeiten, neue Projekte in Gesamtansichten) |
 | `notizen/` | Persönliche Notizen und freigegebene Gruppenordner; `rechte.py`, `markdown.py` (Markdown → bereinigtes HTML, mit Frist gegen aufwendige Eingaben) |
 | `bestellungen/` | Bestellungsverfolgung (eine Liste für alle); `warnungen.py` (überschrittene Liefertermine) |
 | `verwaltung/` | Oberste Schicht ohne eigene Modelle: Anmeldung, Passwort und Zwei-Faktor-Oberfläche, Personenverwaltung, Einstellungsseiten (`einstellungen.py`), Protokollseite, Speicherplatz, Navigation (`context_processors.py`), Aufräumen nach Fristen (`aufraeumen.py`); Versandverlauf der E-Mails (Seite „E-Mail-Versand“); Befehle `mails_versenden`, `mail_protokoll`, `konto_anlegen`, `konto_aendern`, `aufraeumen`, `pdf_vorschauen`, `anhang_typen`, `demodaten`, `lasttest` |
 | `templates/` | Django-Templates (HTMX); die Seiten von `verwaltung` liegen unter `templates/kern/` |
-| `frontend/` | Vite-Projekt: `src/main.ts` (alle Seiten), `src/teamplaner/` und `src/gantt/` (React), `src/editor/` (Tiptap); `e2e/` (Browser-Tests) |
+| `frontend/` | Vite-Projekt: `src/main.ts` (alle Seiten), `src/teamplaner/` und `src/gantt/` (React), `src/editor/` (Tiptap), `src/sw/` (Service Worker, eigene `tsconfig.json` mit WebWorker-Typen; Django liefert ihn unter `/sw.js` aus), `src/lib/push.ts` (Web-App und Push im Browser); `e2e/` (Browser-Tests) |
 | `locale/en/` | englische Übersetzung |
 | `betrieb/linux/` | Linux-Server: Verwaltungsbefehl `teamplaner`, `installieren.sh`, Sicherung, systemd-Dienste, nginx-/Apache-Vorlagen, Konfigurationsvorlage |
 | `pruefung/linux/` | Probeserver (Ubuntu 24.04) und Ablauf für die lokale Prüfung der Linux-Installation |
