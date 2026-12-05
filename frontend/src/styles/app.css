@@ -1520,6 +1520,8 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 .kanal__name { font-size: 12px; font-weight: 600; color: var(--text-3); }
 /* Push auf diesem Gerät (lib/push.ts) und Geräteliste (kern/_push_geraete.html) */
 .push-einrichten { flex-wrap: wrap; }
+/* .knopf setzt display und hebt damit hidden auf: je Zustand nur der passende Knopf (lib/push.ts) */
+.push-einrichten .knopf[hidden] { display: none; }
 .push-einrichten__status { margin: 0; min-width: min(100%, 280px); font-size: 14px; }
 .push-geraete__liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie); }
 .push-geraete__zeile { display: flex; align-items: center; gap: 12px; padding: 10px 16px; font-size: 14px; }

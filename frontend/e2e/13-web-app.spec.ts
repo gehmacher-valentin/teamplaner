@@ -64,12 +64,16 @@ test("Push auf diesem Gerät ein- und ausschalten", async ({ seiteFuer }) => {
   const bereich = seite.getByRole("region", { name: "Push auf diesem Gerät" });
   await expect(bereich.getByRole("status")).toHaveText("Push ist auf diesem Gerät aus.");
   await expect(bereich.getByText("Dieses Gerät")).toHaveCount(0);
+  // Je Zustand nur der passende Knopf
+  await expect(bereich.getByRole("button", { name: "Auf diesem Gerät ausschalten" })).toBeHidden();
 
   await bereich.getByRole("button", { name: "Auf diesem Gerät einschalten" }).click();
   await expect(seite.locator(".toast", { hasText: "Push eingeschaltet" })).toBeVisible();
   await expect(bereich.getByRole("status")).toHaveText("Push ist auf diesem Gerät eingeschaltet.");
   await expect(bereich.getByText("Dieses Gerät")).toBeVisible();
   await expect(bereich.getByRole("listitem")).toHaveCount(1);
+  await expect(bereich.getByRole("button", { name: "Auf diesem Gerät einschalten" })).toBeHidden();
+  await expect(bereich.getByRole("button", { name: "Auf diesem Gerät ausschalten" })).toBeVisible();
 
   // Beim ersten Gerät: Standardereignisse an (Einteilung ganz, Kommentar nicht); E-Mail bleibt aus
   await seite.reload();
@@ -90,4 +94,6 @@ test("Push auf diesem Gerät ein- und ausschalten", async ({ seiteFuer }) => {
   await expect(seite.locator(".toast", { hasText: "Push ausgeschaltet" })).toBeVisible();
   await expect(bereich.getByRole("status")).toHaveText("Push ist auf diesem Gerät aus.");
   await expect(bereich.getByRole("listitem")).toHaveCount(0);
+  await expect(bereich.getByRole("button", { name: "Auf diesem Gerät ausschalten" })).toBeHidden();
+  await expect(bereich.getByRole("button", { name: "Auf diesem Gerät einschalten" })).toBeVisible();
 });
