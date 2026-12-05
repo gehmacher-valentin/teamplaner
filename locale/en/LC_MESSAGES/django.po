@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Teamplaner\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 00:54+0100\n"
+"POT-Creation-Date: 2026-12-05 11:58+0100\n"
 "PO-Revision-Date: 2026-10-21 21:10+0200\n"
 "Last-Translator: Teamplaner\n"
 "Language-Team: English\n"
@@ -111,7 +111,7 @@ msgstr "Ordered by"
 msgid "Bestellung"
 msgstr "Order"
 
-#: bestellungen/models.py:51 templates/base.html:77
+#: bestellungen/models.py:51 templates/base.html:79
 #: templates/bestellungen/liste.html:3 templates/bestellungen/liste.html:7
 #: templates/bestellungen/liste.html:10 zusammenarbeit/mail.py:49
 msgid "Bestellungen"
@@ -197,7 +197,7 @@ msgstr "Name"
 msgid "Sortierung"
 msgstr "Sort order"
 
-#: gantt/models.py:16 projekte/models.py:106 templates/base.html:82
+#: gantt/models.py:16 projekte/models.py:106 templates/base.html:84
 #: templates/projekte/_suchvorschlaege.html:12
 #: templates/projekte/projekt_formular.html:5
 #: templates/projekte/projekte.html:3 templates/projekte/projekte.html:7
@@ -389,8 +389,8 @@ msgstr "Light"
 msgid "Dunkel"
 msgstr "Dark"
 
-#: kern/models.py:229 templates/kern/einst_benachrichtigungen.html:26
-#: templates/kern/einst_benachrichtigungen.html:43
+#: kern/models.py:229 templates/kern/einst_benachrichtigungen.html:27
+#: templates/kern/einst_benachrichtigungen.html:44
 #: templates/kern/einst_profil.html:30 templates/kern/person_bearbeiten.html:51
 #: verwaltung/forms.py:14 verwaltung/forms.py:31 verwaltung/forms.py:63
 #: verwaltung/forms.py:122 verwaltung/forms.py:179
@@ -438,7 +438,7 @@ msgstr "System account – not selectable as a person"
 msgid "Darf die Tagesfreigabe setzen"
 msgstr "May set the daily clearance"
 
-#: kern/models.py:265 templates/base.html:63 templates/base.html:102
+#: kern/models.py:265 templates/base.html:63 templates/base.html:104
 #: verwaltung/templatetags/verwaltung.py:22
 msgid "Konto"
 msgstr "Account"
@@ -463,7 +463,7 @@ msgstr "Pending email address changes"
 msgid "Protokolleintrag"
 msgstr "Audit log entry"
 
-#: kern/models.py:374 templates/base.html:98 templates/kern/protokoll.html:3
+#: kern/models.py:374 templates/base.html:100 templates/kern/protokoll.html:3
 msgid "Protokoll"
 msgstr "Audit log"
 
@@ -592,7 +592,7 @@ msgstr "Title"
 msgid "Text"
 msgstr "Text"
 
-#: notizen/models.py:63 templates/base.html:76 templates/notizen/notiz.html:5
+#: notizen/models.py:63 templates/base.html:78 templates/notizen/notiz.html:5
 #: templates/notizen/ordner.html:5 templates/notizen/uebersicht.html:7
 #: verwaltung/templatetags/verwaltung.py:59
 msgid "Notizen"
@@ -931,7 +931,7 @@ msgstr "4 weeks"
 msgid "Alle Gruppen"
 msgstr "All groups"
 
-#: planung/views.py:39 templates/base.html:82
+#: planung/views.py:39 templates/base.html:84
 msgid "Alle Projekte"
 msgstr "All projects"
 
@@ -1355,55 +1355,59 @@ msgstr "Inbox"
 msgid "Konto-Menü"
 msgstr "Account menu"
 
-#: templates/base.html:65 templates/base.html:97 templates/base.html:103
+#: templates/base.html:66
+msgid "App installieren"
+msgstr "Install app"
+
+#: templates/base.html:67 templates/base.html:99 templates/base.html:105
 #: templates/kern/_einst_nav.html:1 verwaltung/templatetags/verwaltung.py:26
 msgid "Einstellungen"
 msgstr "Settings"
 
-#: templates/base.html:66 templates/base.html:104
+#: templates/base.html:68 templates/base.html:106
 #: templates/kern/zwei_faktor_einrichten.html:26
 msgid "Abmelden"
 msgstr "Sign out"
 
-#: templates/base.html:71
+#: templates/base.html:73
 msgid "Hauptnavigation"
 msgstr "Main navigation"
 
-#: templates/base.html:74 templates/projekte/meine_aufgaben.html:3
+#: templates/base.html:76 templates/projekte/meine_aufgaben.html:3
 #: templates/projekte/meine_aufgaben.html:7
 msgid "Meine Aufgaben"
 msgstr "My tasks"
 
-#: templates/base.html:75 templates/kern/einst_kalender.html:3
+#: templates/base.html:77 templates/kern/einst_kalender.html:3
 #: templates/kern/einst_kalender.html:5 templates/planung/teamplaner.html:3
 #: verwaltung/einstellungen.py:73
 msgid "Kalender"
 msgstr "Calendar"
 
-#: templates/base.html:79 templates/kern/person_bearbeiten.html:100
+#: templates/base.html:81 templates/kern/person_bearbeiten.html:100
 #: templates/planung/ansicht_bearbeiten.html:6
 #: templates/planung/teamplaner.html:3 templates/projekte/projekt.html:21
 #: verwaltung/einstellungen.py:548
 msgid "Teamplaner"
 msgstr "Team planner"
 
-#: templates/base.html:80 templates/gantt/ansicht_bearbeiten.html:6
+#: templates/base.html:82 templates/gantt/ansicht_bearbeiten.html:6
 #: templates/gantt/gantt.html:3 templates/kern/person_bearbeiten.html:100
 #: verwaltung/einstellungen.py:548
 msgid "Gantt-Diagramm"
 msgstr "Gantt chart"
 
-#: templates/base.html:82
+#: templates/base.html:84
 msgid "Meine Projekte"
 msgstr "My projects"
 
-#: templates/base.html:83 templates/projekte/projekt_formular.html:3
+#: templates/base.html:85 templates/projekte/projekt_formular.html:3
 #: templates/projekte/projekt_formular.html:6
 #: templates/projekte/projekte.html:10
 msgid "Neues Projekt"
 msgstr "New project"
 
-#: templates/base.html:96
+#: templates/base.html:98
 msgid "Verwaltung"
 msgstr "Administration"
 
@@ -1788,21 +1792,25 @@ msgstr "Turn on for this device"
 msgid "Auf diesem Gerät ausschalten"
 msgstr "Turn off for this device"
 
-#: templates/kern/einst_benachrichtigungen.html:20
+#: templates/kern/einst_benachrichtigungen.html:16
+msgid "So geht’s"
+msgstr "How it works"
+
+#: templates/kern/einst_benachrichtigungen.html:21
 msgid "Ereignisse"
 msgstr "Events"
 
-#: templates/kern/einst_benachrichtigungen.html:27
+#: templates/kern/einst_benachrichtigungen.html:28
 #, python-format
 msgid "%(titel)s: alle per E-Mail"
 msgstr "%(titel)s: all by email"
 
-#: templates/kern/einst_benachrichtigungen.html:32
-#: templates/kern/einst_benachrichtigungen.html:49
+#: templates/kern/einst_benachrichtigungen.html:33
+#: templates/kern/einst_benachrichtigungen.html:50
 msgid "Push"
 msgstr "Push"
 
-#: templates/kern/einst_benachrichtigungen.html:33
+#: templates/kern/einst_benachrichtigungen.html:34
 #, python-format
 msgid "%(titel)s: alle per Push"
 msgstr "%(titel)s: all by push"

@@ -67,7 +67,7 @@ const de = {
   push_pruefen: "Wird geprüft …",
   push_nicht_unterstuetzt: "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
   push_ios_home:
-    "Auf iPhone und iPad gibt es Push nur in der App auf dem Home-Bildschirm: in Safari „Teilen“ und „Zum Home-Bildschirm“ wählen, Tagora von dort öffnen und Push hier einschalten.",
+    "Auf iPhone und iPad gibt es Push-Benachrichtigungen, sobald Tagora auf dem Home-Bildschirm installiert ist.",
   push_https: "Push-Benachrichtigungen sind nicht verfügbar.",
   push_verweigert:
     "Benachrichtigungen sind für Tagora blockiert. Erlauben Sie sie in den Einstellungen des Browsers oder des Geräts.",
@@ -76,6 +76,14 @@ const de = {
   push_fehler: "Push ließ sich nicht einschalten.",
   push_eingeschaltet: "Push eingeschaltet",
   push_ausgeschaltet: "Push ausgeschaltet",
+  installieren_titel: "Tagora auf dem Home-Bildschirm",
+  installieren_schritt_teilen: "In Safari auf „Teilen“ tippen (Quadrat mit Pfeil nach oben, je nach Version unter „…“).",
+  installieren_schritt_home: "„Zum Home-Bildschirm“ wählen und „Hinzufügen“ tippen.",
+  installieren_schritt_oeffnen: "Tagora ab jetzt über das neue Symbol auf dem Home-Bildschirm öffnen.",
+  installieren_hinweis: "Dort lassen sich auch Push-Benachrichtigungen einschalten: Einstellungen, Benachrichtigungen.",
+  installieren_verstanden: "Verstanden",
+  neue_version: "Eine neue Version von Tagora ist da.",
+  neu_laden: "Neu laden",
 };
 
 const en = {
@@ -144,7 +152,7 @@ const en = {
   push_pruefen: "Checking …",
   push_nicht_unterstuetzt: "This browser does not support push notifications.",
   push_ios_home:
-    "On iPhone and iPad, push is only available in the app on the home screen: in Safari choose “Share” and “Add to Home Screen”, open Tagora from there and turn on push here.",
+    "On iPhone and iPad, push notifications are available once Tagora is installed on the home screen.",
   push_https: "Push notifications are not available.",
   push_verweigert: "Notifications are blocked for Tagora. Allow them in the settings of the browser or device.",
   push_aus: "Push is off on this device.",
@@ -152,6 +160,14 @@ const en = {
   push_fehler: "Push could not be turned on.",
   push_eingeschaltet: "Push turned on",
   push_ausgeschaltet: "Push turned off",
+  installieren_titel: "Tagora on the home screen",
+  installieren_schritt_teilen: "In Safari, tap “Share” (square with an arrow pointing up, depending on the version under “…”).",
+  installieren_schritt_home: "Choose “Add to Home Screen” and tap “Add”.",
+  installieren_schritt_oeffnen: "From now on, open Tagora with the new icon on the home screen.",
+  installieren_hinweis: "There you can also turn on push notifications: Settings, Notifications.",
+  installieren_verstanden: "Got it",
+  neue_version: "A new version of Tagora is available.",
+  neu_laden: "Reload",
 };
 
 export const t = uebersetzer({ de, en });

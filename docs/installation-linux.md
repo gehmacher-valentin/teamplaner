@@ -307,6 +307,9 @@ Dienst, ist meist nichts mehr offen.
 
 <a id="push-benachrichtigungen"></a>**Push-Benachrichtigungen.** Tagora lässt sich als App installieren (am iPhone: in
 Safari „Teilen“ → „Zum Home-Bildschirm“, ab iOS 16.4; Android und Desktop über das Menü des Browsers).
+Das Menü oben rechts bietet dafür „App installieren“ an: in Chrome und Edge der Dialog des Browsers,
+am iPhone und iPad eine kurze Anleitung. Nach einem Update zeigen offene Seiten und die App den Hinweis
+„Eine neue Version von Tagora ist da.“ mit „Neu laden“.
 Unter **Einstellungen → Benachrichtigungen** schaltet jede Person Push auf ihrem Gerät ein und wählt die
 Ereignisse. Verschickt wird vom selben Dienst wie die E-Mails, auch ohne SMTP-Server:
 
