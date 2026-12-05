@@ -322,8 +322,9 @@ Ereignisse. Verschickt wird vom selben Dienst wie die E-Mails, auch ohne SMTP-Se
   (`TEAMPLANER_SITZUNG_TAGE`) geht nichts mehr hin; nach erneuter Anmeldung richtet die Seite es selbst wieder ein.
 - `sudo teamplaner logs mailer`: je Push eine Zeile mit Art, Konto und Zahl der Geräte, bei Fehlern mit
   Push-Dienst und Grund; nie der Text.
-- Push und die App auf dem Home-Bildschirm brauchen HTTPS mit gültigem Zertifikat. Der Service Worker
-  liegt unter `/sw.js` und muss wie alle anderen Pfade an die Anwendung gehen.
+- Push und die App auf dem Home-Bildschirm brauchen HTTPS mit gültigem Zertifikat. Ohne HTTPS zeigt die
+  Seite „Benachrichtigungen“ nur „Push-Benachrichtigungen sind nicht verfügbar.“ und sperrt die Push-Spalte.
+  Der Service Worker liegt unter `/sw.js` und muss wie alle anderen Pfade an die Anwendung gehen.
 
 **Sicherung.** Sonntags um 02:30 nach `/var/backups/teamplaner` (`datenbank_*.dump`, `anhaenge_*.tar.gz`),
 vor jedem Update zusätzlich. Bitte dieses Verzeichnis und `/etc/teamplaner` (bzw. die eigenen Pfade) in die

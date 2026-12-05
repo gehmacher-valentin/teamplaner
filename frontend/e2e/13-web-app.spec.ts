@@ -104,7 +104,7 @@ test("Ohne HTTPS: Hinweis, keine Knöpfe, Push-Spalte ausgegraut", async ({ seit
   await seite.context().addInitScript(() => Object.defineProperty(window, "isSecureContext", { configurable: true, get: () => false }));
   await seite.goto("/einstellungen/benachrichtigungen/");
   const bereich = seite.getByRole("region", { name: "Push auf diesem Gerät" });
-  await expect(bereich.getByRole("status")).toHaveText("Push braucht eine Verbindung über HTTPS.");
+  await expect(bereich.getByRole("status")).toHaveText("Push-Benachrichtigungen sind nicht verfügbar.");
   await expect(bereich.getByRole("button")).toHaveCount(0);
   const push = seite.locator('input[data-kanal="push"]');
   expect(await push.count()).toBeGreaterThan(5);
