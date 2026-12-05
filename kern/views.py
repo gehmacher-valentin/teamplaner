@@ -1,14 +1,22 @@
 """Views der Basis, die nur kern brauchen: Erreichbarkeit, Profilfotos, Personenvorschläge,
-Restzeit der Sitzung. Anmeldung, Einstellungen und Personenverwaltung liegen in verwaltung."""
+Restzeit der Sitzung, Service Worker der Web-App. Anmeldung, Einstellungen und Personenverwaltung
+liegen in verwaltung."""
 
+import functools
+import hashlib
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.staticfiles import finders
+from django.contrib.staticfiles.storage import staticfiles_storage
 from django.db import connection
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from . import fotos
 from .models import Person
@@ -79,3 +87,58 @@ def sitzung_frist(request):
     if request.method not in ("GET", "POST"):
         return HttpResponse(status=405)
     return HttpResponse(status=204)
+
+
+# ---------- Web-App: Service Worker und Seite ohne Netz ----------
+
+def _sw_quelle():
+    """Gebauter Service Worker (frontend/src/sw.ts). Nach collectstatic liegt er unter STATIC_ROOT,
+    in der Entwicklung nur in static/dist."""
+    try:
+        with staticfiles_storage.open("dist/sw.js") as datei:
+            return datei.read().decode("utf-8")
+    except (OSError, ValueError):
+        pfad = finders.find("dist/sw.js")
+        if not pfad:
+            raise Http404("Service Worker nicht gebaut (cd frontend && npm run build)") from None
+        return Path(pfad).read_text(encoding="utf-8")
+
+
+def _sw_version(quelle):
+    """Ändert sich mit jedem Build und jeder Version: Dann richtet der Browser den neuen Service
+    Worker ein, und der Cache der alten statischen Dateien wird verworfen."""
+    teile = [quelle, settings.TEAMPLANER_VERSION]
+    manifest = getattr(staticfiles_storage, "manifest_name", None)
+    if manifest:
+        try:
+            with staticfiles_storage.open(manifest) as datei:
+                teile.append(datei.read().decode("utf-8"))
+        except (OSError, ValueError):
+            pass
+    return hashlib.sha256("\n".join(teile).encode("utf-8")).hexdigest()[:16]
+
+
+@functools.lru_cache(maxsize=1)
+def _sw_gebaut():
+    quelle = _sw_quelle()
+    return quelle.replace("__TAGORA_VERSION__", _sw_version(quelle))
+
+
+@require_safe
+def service_worker(request):
+    """Unter /sw.js statt /static/, damit er für die ganze Seite gilt (Scope /). Nie lange gecacht:
+    der Browser prüft bei jedem Aufruf, ob es einen neuen gibt."""
+    inhalt = _sw_gebaut() if not settings.DEBUG else _sw_gebaut.__wrapped__()
+    antwort = HttpResponse(inhalt, content_type="text/javascript; charset=utf-8")
+    antwort["Cache-Control"] = "no-cache"
+    antwort["Service-Worker-Allowed"] = "/"
+    return antwort
+
+
+@require_safe
+def offline(request):
+    """Zeigt der Service Worker, wenn der Server nicht erreichbar ist. Ohne Daten der Person, ohne
+    Skript und ohne andere Dateien, weil er sie dann nicht laden könnte."""
+    antwort = render(request, "kern/offline.html")
+    antwort["Cache-Control"] = "no-cache"
+    return antwort

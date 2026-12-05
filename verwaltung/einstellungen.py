@@ -32,7 +32,7 @@ from kern.protokoll import aenderungen, protokollieren
 from planung.kalender import gesetzliche_feiertage, neue_freie_tage, zeitraeume
 from planung.models import FreierTag, FreigabeStufe
 from projekte.models import Aufgabe, Status, Statusfarbe
-from zusammenarbeit import mailverlauf
+from zusammenarbeit import mailverlauf, push
 from zusammenarbeit.mail import (
     KATEGORIEN,
     MAX_VERSUCHE,
@@ -130,27 +130,36 @@ def zwei_faktor_kontext(konto):
 
 @login_required
 def benachrichtigungen(request):
-    werte = request.user.mail_einstellungen or {}
+    mail = request.user.mail_einstellungen or {}
+    push_werte = request.user.push_einstellungen or {}
     kategorien = [
         {"schluessel": schluessel, "titel": titel,
-         "ereignisse": [{"art": str(art), "beschreibung": beschreibung, "an": bool(werte.get(str(art)))}
+         "ereignisse": [{"art": str(art), "beschreibung": beschreibung, "an": bool(mail.get(str(art))),
+                         "push": bool(push_werte.get(str(art)))}
                         for art, beschreibung in arten]}
         for schluessel, titel, arten in KATEGORIEN
     ]
     for k in kategorien:
-        k["alle"] = all(e["an"] for e in k["ereignisse"])
-        k["teilweise"] = not k["alle"] and any(e["an"] for e in k["ereignisse"])
+        for kanal, feld in (("mail", "an"), ("push", "push")):
+            an = [e[feld] for e in k["ereignisse"]]
+            k[f"{kanal}_alle"] = all(an)
+            k[f"{kanal}_teilweise"] = not all(an) and any(an)
     return seite(request, "kern/einst_benachrichtigungen.html", "benachrichtigungen",
-                 kategorien=kategorien, mail_aktiv=mail_aktiv(), kein_smtp=not mail_eingerichtet())
+                 kategorien=kategorien, mail_aktiv=mail_aktiv(), kein_smtp=not mail_eingerichtet(),
+                 push_schluessel=push.oeffentlicher_schluessel(),
+                 push_geraete=push.geraete(request.user, request.session.session_key))
 
 
 @require_POST
 @login_required
 def benachrichtigung_speichern(request):
-    """Ein Ereignis oder eine ganze Kategorie an/aus – immer nur für das eigene Konto.
-    Ohne Mailversand gibt es nichts einzustellen; gespeicherte Werte bleiben für später erhalten."""
-    if not mail_aktiv():
+    """Ein Ereignis oder eine ganze Kategorie an/aus, für E-Mail (``kanal`` fehlt oder „mail“) oder
+    Push – immer nur für das eigene Konto. Ohne Mailversand gibt es für E-Mail nichts einzustellen;
+    gespeicherte Werte bleiben für später erhalten. Push lässt sich auch ohne Gerät einstellen."""
+    kanal = request.POST.get("kanal", "mail")
+    if kanal not in ("mail", "push") or (kanal == "mail" and not mail_aktiv()):
         return HttpResponse(status=400)
+    feld = "mail_einstellungen" if kanal == "mail" else "push_einstellungen"
     konto = request.user
     an = request.POST.get("an") == "1"
     arten = {str(art) for _s, _t, liste in KATEGORIEN for art, _b in liste}
@@ -161,14 +170,14 @@ def benachrichtigung_speichern(request):
         betroffen = [request.POST.get("art")] if request.POST.get("art") in arten else None
     if not betroffen:
         return HttpResponse(status=400)
-    werte = dict(konto.mail_einstellungen or {})
+    werte = dict(getattr(konto, feld) or {})
     for art in betroffen:
         if an:
             werte[art] = True
         else:
             werte.pop(art, None)
-    konto.mail_einstellungen = werte
-    konto.save(update_fields=["mail_einstellungen"])
+    setattr(konto, feld, werte)
+    konto.save(update_fields=[feld])
     return gespeichert(request)
 
 

@@ -25,6 +25,9 @@ export default defineConfig({
     viewport: { width: 1680, height: 1000 },
     colorScheme: "light",
     reducedMotion: "reduce",
+    // Ohne Service Worker, damit page.route und der Fehlerwächter alle Anfragen sehen;
+    // Ablauf 13 (Web-App) schaltet ihn ein
+    serviceWorkers: "block",
     trace: process.env.CI ? "on-first-retry" : "off",
     screenshot: "only-on-failure",
     // Anderer Chromium als der von Playwright mitgebrachte, z. B. ein vorinstallierter

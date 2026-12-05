@@ -223,6 +223,13 @@ TEAMPLANER_MAIL_SAMMELN_SEKUNDEN = int(env("TEAMPLANER_MAIL_SAMMELN_SEKUNDEN", "
 # Öffentliche Adresse für Links in E-Mails
 TEAMPLANER_ADRESSE = env("TEAMPLANER_ADRESSE", "http://localhost:8000")
 
+# --- Push-Benachrichtigungen (zusammenarbeit.push) ---
+# Kontakt für die Push-Dienste (VAPID „sub“, https-Adresse oder mailto:); leer: TEAMPLANER_ADRESSE,
+# wenn sie mit https beginnt, sonst die Absenderadresse der E-Mails
+TEAMPLANER_PUSH_KONTAKT = env("TEAMPLANER_PUSH_KONTAKT", "")
+# Weitere erlaubte Push-Dienste (Hostnamen oder Endungen) zu denen von Apple, Google, Mozilla, Microsoft
+TEAMPLANER_PUSH_DIENSTE = env_list("TEAMPLANER_PUSH_DIENSTE")
+
 # --- Version ---
 # VERSION entsteht beim Bauen des Pakets aus dem Git-Tag; ohne Datei läuft der Quellcode.
 _VERSION_DATEI = BASE_DIR / "VERSION"

@@ -1,12 +1,28 @@
 {
+  "id": "/",
   "name": "Tagora",
   "short_name": "Tagora",
+  "description": "Aufgaben und Wochenplanung für Teams",
+  "lang": "de",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
   "background_color": "#F4F5F2",
   "theme_color": "#1A1D1B",
+  "categories": ["productivity", "business"],
   "icons": [
     { "src": "marke/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "marke/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "marke/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Meine Aufgaben", "short_name": "Aufgaben", "url": "/meine-aufgaben/",
+      "icons": [{ "src": "marke/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Teamplaner", "url": "/teamplaner/",
+      "icons": [{ "src": "marke/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Posteingang", "url": "/posteingang/",
+      "icons": [{ "src": "marke/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

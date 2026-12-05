@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsc -p src/sw && vite build",
     "watch": "vite build --watch --mode development",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc -p e2e",
+    "typecheck": "tsc --noEmit && tsc -p e2e && tsc -p src/sw",
     "e2e": "playwright test",
     "bildschirmfotos": "node werkzeuge/bildschirmfotos.mjs"
   },

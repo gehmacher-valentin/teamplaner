@@ -4,10 +4,11 @@
   das erzwingt der Datenbank-Trigger), Anmeldeprotokoll mit IP-Adressen (django-axes),
   Benachrichtigungen und Postausgang.
 * Deaktivierte Personen nach TEAMPLANER_DEAKTIVIERT_TAGE (90): E-Mail, Passwort, Zwei-Faktor,
-  E-Mail-Einstellungen, Foto, persönliche Notizen und Freigaben werden entfernt, aus Admins wird
+  E-Mail- und Push-Einstellungen mit den Push-Geräten, Foto, persönliche Notizen und Freigaben werden entfernt, aus Admins wird
   „Lesend“. Der Name bleibt – in
   alten Einteilungen, Aufgaben und Kommentaren; Kommentare und Anhänge werden nie gelöscht.
   Archivierte Platzhalter verlieren ihre Notiz.
+* Push-Geräte, deren Sitzung abgelaufen ist (zusammenarbeit.push).
 """
 
 from datetime import timedelta
@@ -29,6 +30,7 @@ from kern.models import (
 )
 from kern.protokoll import protokollieren
 from notizen.models import Notiz
+from zusammenarbeit import push
 from zusammenarbeit.models import Benachrichtigung, Postausgang
 
 PROTOKOLL_MINDESTENS_TAGE = 365  # wie im Trigger kern_protokoll_nur_einfuegen
@@ -53,6 +55,7 @@ def aufraeumen(jetzt=None):
         "platzhalter_notizen": (Person.objects.platzhalter()
                                 .filter(archiviert_am__lt=jetzt - timedelta(days=settings.TEAMPLANER_DEAKTIVIERT_TAGE))
                                 .exclude(notiz="").update(notiz="")),
+        "push_geraete": push.verwaiste_entfernen(),
     }
 
 
@@ -73,12 +76,15 @@ def deaktivierte_bereinigen(jetzt):
             konto.email = f"entfernt-{konto.pk}{ENTFERNT_DOMAIN}"
             konto.set_unusable_password()
             konto.mail_einstellungen = {}
+            konto.push_einstellungen = {}
+            konto.push_abos.all().delete()
             konto.daten_entfernt_am = jetzt
             war_admin = konto.rolle == Rolle.ADMIN
             if war_admin:
                 # Sonst könnte danach niemand mehr die Adresse eintragen. Ohne Schutzfrist: es gibt nichts zu übernehmen
                 konto.rolle, konto.admin_bis = Rolle.LESEND, None
-            konto.save(update_fields=["email", "password", "mail_einstellungen", "daten_entfernt_am", "rolle", "admin_bis"])
+            konto.save(update_fields=["email", "password", "mail_einstellungen", "push_einstellungen", "daten_entfernt_am",
+                                      "rolle", "admin_bis"])
             protokollieren(None, "konto", konto.pk, "daten_entfernt", {"person": person})
             if war_admin:
                 protokollieren(None, "konto", konto.pk, "geaendert",

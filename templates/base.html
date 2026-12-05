@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   {# Formularelemente und Scrollbalken passend; data-theme kommt vom Server, deshalb blitzt nichts hell auf #}
   <meta name="color-scheme" content="{% if farbschema == 'light' %}light{% elif farbschema == 'dark' %}dark{% else %}light dark{% endif %}">{% endwith %}
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block titel %}{% endblock %} – Tagora</title>
   {% include "teile/icons.html" %}
@@ -12,7 +12,7 @@
   {% block kopf %}{% endblock %}
   <script type="module" src="{% static 'dist/main.js' %}"></script>
 </head>
-<body{% if feiern %} data-feiern="1"{% endif %}>
+<body{% if feiern %} data-feiern="1"{% endif %}{% if user.is_authenticated %} data-push-sitzung="{{ nav.push_sitzung|yesno:'1,0' }}"{% endif %}>
 {% if user.is_authenticated %}
   <a class="sr-only" href="#inhalt">{% translate "Zum Inhalt springen" %}</a>
   <header class="kopf">

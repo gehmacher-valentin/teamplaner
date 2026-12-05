@@ -249,3 +249,19 @@ test("Bestellung: Zeile anlegen, Status ändern, für alle sichtbar", async ({ s
   const dort = andere.locator(".bestellzeile").filter({ hasText: "Hydrauliköl HLP 46" });
   await expect(dort).toHaveCount(1);
 });
+
+test("Neue Notiz: Titel vor dem Laden des Skripts getippt legt sie trotzdem an", async ({ seiteFuer }) => {
+  const seite = await seiteFuer("planer");
+  await seite.goto("/notizen/");
+  // Langsame Verbindung: das Skript kommt erst, nachdem der Titel getippt und verlassen ist
+  await seite.route("**/static/dist/main*.js", async (route) => {
+    await new Promise((fertig) => setTimeout(fertig, 1500));
+    await route.continue();
+  });
+  await seite.getByRole("link", { name: "Neue Notiz" }).click();
+  await seite.locator("#notiz-titel-eingabe").fill("Vor dem Skript");
+  await seite.locator("#notiz-titel-eingabe").press("Tab");
+  await expect(seite).toHaveURL(/\/notizen\/\d+\/$/);
+  await seite.reload();
+  await expect(seite.locator("#notiz-titel-eingabe")).toHaveValue("Vor dem Skript");
+});

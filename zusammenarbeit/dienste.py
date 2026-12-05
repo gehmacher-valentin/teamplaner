@@ -1,7 +1,8 @@
 """Benachrichtigungen erzeugen.
 
 Der Text wird in der Sprache der empfangenden Person gespeichert. Ob zusätzlich eine
-E-Mail verschickt wird, entscheidet deren Einstellung (Standard: aus).
+E-Mail oder ein Push verschickt wird, entscheidet deren Einstellung (E-Mail: Standard aus; Push:
+siehe zusammenarbeit.push).
 """
 
 from django.utils import translation
@@ -10,6 +11,7 @@ from django.utils.translation import gettext_lazy as _
 
 from .mail import mail_aktiv, mail_erwuenscht
 from .models import Benachrichtigung, Benachrichtigungsart, MailStatus
+from .push import push_erwuenscht
 from .verlauf import FELDNAMEN
 
 A = Benachrichtigungsart
@@ -52,9 +54,11 @@ def _anlegen(empfaenger, art, vorlage, werte, aufgabe, ausloeser, platzhalter=No
         if platzhalter is not None:
             text = f"{text} " + _("(für Platzhalter „%(name)s“)") % {"name": platzhalter.anzeigename}
     status = MailStatus.OFFEN if mail_erwuenscht(konto, art) and mail_aktiv() else MailStatus.KEINE
+    # Ob das Gerät noch angemeldet ist, prüft erst der Versand (zusammenarbeit.push)
+    push = MailStatus.OFFEN if push_erwuenscht(konto, art) and konto.push_abos.exists() else MailStatus.KEINE
     return Benachrichtigung.objects.create(
         empfaenger=empfaenger, art=art, text=text[:500], aufgabe=aufgabe, ausloeser=ausloeser,
-        mail_status=status,
+        mail_status=status, push_status=push,
     )
 
 

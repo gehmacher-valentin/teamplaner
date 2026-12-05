@@ -14,5 +14,7 @@
     "resolveJsonModule": true,
     "types": ["vite/client"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Service Worker mit eigenen Typen (WebWorker statt DOM): src/sw/tsconfig.json
+  "exclude": ["src/sw/sw.ts"]
 }

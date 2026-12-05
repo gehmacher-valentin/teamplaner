@@ -18,6 +18,8 @@ export default defineConfig(({ mode }) => ({
         teamplaner: resolve(__dirname, "src/teamplaner/index.tsx"),
         editor: resolve(__dirname, "src/editor/index.ts"),
         gantt: resolve(__dirname, "src/gantt/index.tsx"),
+        // Service Worker: Django liefert ihn unter /sw.js aus (kern.views.service_worker)
+        sw: resolve(__dirname, "src/sw/sw.ts"),
       },
       output: {
         entryFileNames: "[name].js",

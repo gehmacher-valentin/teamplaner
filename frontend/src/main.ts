@@ -19,12 +19,13 @@ import { initBestaetigen } from "./lib/dialog";
 import { initErwaehnungen } from "./lib/erwaehnungen";
 import { initFeiern } from "./lib/feiern";
 import { initFreigaben } from "./lib/freigaben";
-import { initInline, mitwachsen } from "./lib/inline";
+import { initInline, mitwachsen, verpassteAenderungenNachholen } from "./lib/inline";
 import { initLightbox } from "./lib/lightbox";
 import { initListeneditor } from "./lib/listeneditor";
 import { initNotizbaum } from "./lib/notizbaum";
 import { initBereichsauswahl, initPersonenauswahl } from "./lib/personenauswahl";
 import { initPersonenwahl } from "./lib/personenwahl";
+import { initPush } from "./lib/push";
 import { initReihenfolge } from "./lib/reihenfolge";
 import { initSeitennav } from "./lib/seitennav";
 import { initSeitenleiste, seitenleisteAbgleichen } from "./lib/seitenleiste";
@@ -80,12 +81,14 @@ function init(wurzel: ParentNode) {
   anhangfelderAbgleichen(wurzel);
 }
 
-// Kategorie-Schalter schaltet alle Ereignisse darin (E-Mail-Benachrichtigungen); gespeichert wird
-// die ganze Kategorie in einer Anfrage (verwaltung.einstellungen.benachrichtigung_speichern)
+// Kategorie-Schalter schaltet alle Ereignisse darin (Benachrichtigungen per E-Mail bzw. Push, je
+// Spalte ``data-kanal``); gespeichert wird die ganze Kategorie in einer Anfrage
+// (verwaltung.einstellungen.benachrichtigung_speichern)
 function initKategorien(wurzel: ParentNode) {
   wurzel.querySelectorAll<HTMLInputElement>("input[data-kategorie]").forEach((alle) => {
+    const kanal = alle.dataset.kanal ? `[data-kanal="${alle.dataset.kanal}"]` : "";
     const kinder = Array.from(
-      alle.closest("section, fieldset")?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:not([data-kategorie])') ?? [],
+      alle.closest("section, fieldset")?.querySelectorAll<HTMLInputElement>(`input[type="checkbox"]:not([data-kategorie])${kanal}`) ?? [],
     );
     const aktualisieren = () => {
       const an = kinder.filter((k) => k.checked).length;
@@ -114,6 +117,9 @@ document.addEventListener("DOMContentLoaded", () => {
   initSeitennav();
   initSitzungsfrist();
   initSuchvorschlaege();
+  initPush();
+  // htmx hat die Seite schon verarbeitet (sein DOMContentLoaded kommt vor diesem)
+  verpassteAenderungenNachholen();
 });
 htmx.onLoad((element) => init(element as ParentNode));
 

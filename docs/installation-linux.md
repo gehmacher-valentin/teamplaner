@@ -8,7 +8,7 @@ Befehl, Dienste, Benutzer, Pfade und Umgebungsvariablen heißen technisch `teamp
 | Teil | Aufgabe |
 | --- | --- |
 | `teamplaner-web.service` | Webanwendung, lauscht lokal auf `127.0.0.1:8000` |
-| `teamplaner-mailer.service` | verschickt E-Mails, wendet täglich die Löschfristen an, prüft Liefertermine |
+| `teamplaner-mailer.service` | verschickt E-Mails und Push-Benachrichtigungen, wendet täglich die Löschfristen an, prüft Liefertermine |
 | `teamplaner-sicherung.timer` | sichert Datenbank und Anhänge jeden Sonntag um 02:30 |
 | PostgreSQL | Daten |
 | nginx oder Apache | HTTPS mit Zertifikat, Weiterleitung an die Anwendung, Wartungsseite bei Updates |
@@ -69,7 +69,7 @@ Tage trägt ein Admin in der Anwendung ein.
 | PostgreSQL | 16 aus Ubuntu (Pakete `postgresql`, `postgresql-client`) |
 | Webserver | nginx oder Apache, mit HTTP/2; ein vorhandener geht |
 | Ressourcen | 2 CPU-Kerne, 4 GB RAM, 20 GB Speicher plus Platz für Anhänge und Sicherungen |
-| Netzwerk | eingehend 80 und 443 zum Webserver, ausgehend nur der SMTP-Server; 8000 bleibt lokal |
+| Netzwerk | eingehend 80 und 443 zum Webserver, ausgehend der SMTP-Server und für Push HTTPS (443) zu den Push-Diensten (siehe [Push](#push-benachrichtigungen)); 8000 bleibt lokal |
 
 Die Installation wird automatisch auf Ubuntu 24.04 LTS (Python 3.12, PostgreSQL 16) geprüft: mit nginx
 und den Standardpfaden sowie mit Apache und eigenen Pfaden.
@@ -129,6 +129,8 @@ haben Standardwerte:
 | `TEAMPLANER_AUFBEWAHRUNG_TAGE` / `TEAMPLANER_DEAKTIVIERT_TAGE` | 365 / 90 | Löschfristen für Protokolle und deaktivierte Konten |
 | `TEAMPLANER_ANHANG_MAX_MB` | 25 | größter Anhang; die Grenze im Webserver (30 MB) mitziehen |
 | `BACKUP_TAGE` | 30 | Aufbewahrung der Sicherungen |
+| `TEAMPLANER_PUSH_KONTAKT` | `TEAMPLANER_ADRESSE` | Kontakt für die Push-Dienste (https-Adresse oder `mailto:`) |
+| `TEAMPLANER_PUSH_DIENSTE` | leer | weitere erlaubte Push-Dienste zu denen von Apple, Google, Mozilla und Microsoft |
 
 Eine bestimmte Python-Version erzwingen: `sudo TEAMPLANER_PYTHON=python3.12 ./installieren.sh`
 
@@ -303,6 +305,26 @@ sieht sie nur der Admin, der die Konten ohnehin verwaltet.
 `sudo teamplaner verwalten mails_versenden` ist ein einzelner Versandlauf, kein Protokoll: Läuft der
 Dienst, ist meist nichts mehr offen.
 
+<a id="push-benachrichtigungen"></a>**Push-Benachrichtigungen.** Tagora lässt sich als App installieren (am iPhone: in
+Safari „Teilen“ → „Zum Home-Bildschirm“, ab iOS 16.4; Android und Desktop über das Menü des Browsers).
+Unter **Einstellungen → Benachrichtigungen** schaltet jede Person Push auf ihrem Gerät ein und wählt die
+Ereignisse. Verschickt wird vom selben Dienst wie die E-Mails, auch ohne SMTP-Server:
+
+- direkt an die Push-Dienste der Browser, verschlüsselt (Web Push mit VAPID); die Push-Dienste sehen den
+  Inhalt nicht. Es gibt keinen zentralen Dienst von Tagora dazwischen.
+- Der Server braucht dafür ausgehend HTTPS zu `*.push.apple.com` (Safari, iPhone, iPad),
+  `fcm.googleapis.com` (Chrome, Android), `*.push.services.mozilla.com` (Firefox) und
+  `*.notify.windows.com` (Edge). Ein Proxy aus `HTTPS_PROXY` in der Konfiguration wird verwendet. Andere
+  Adressen ruft Tagora nicht auf, auch wenn ein Browser eine angibt.
+- Der Schlüssel (VAPID) entsteht beim ersten Gebrauch und liegt in der Datenbank, ist also in jeder
+  Sicherung enthalten. Geht er verloren, müssen alle Push auf ihren Geräten neu einschalten.
+- Ein Gerät bekommt nur, solange die Anmeldung dort gilt. Nach dem Abmelden oder Ablauf der Sitzung
+  (`TEAMPLANER_SITZUNG_TAGE`) geht nichts mehr hin; nach erneuter Anmeldung richtet die Seite es selbst wieder ein.
+- `sudo teamplaner logs mailer`: je Push eine Zeile mit Art, Konto und Zahl der Geräte, bei Fehlern mit
+  Push-Dienst und Grund; nie der Text.
+- Push und die App auf dem Home-Bildschirm brauchen HTTPS mit gültigem Zertifikat. Der Service Worker
+  liegt unter `/sw.js` und muss wie alle anderen Pfade an die Anwendung gehen.
+
 **Sicherung.** Sonntags um 02:30 nach `/var/backups/teamplaner` (`datenbank_*.dump`, `anhaenge_*.tar.gz`),
 vor jedem Update zusätzlich. Bitte dieses Verzeichnis und `/etc/teamplaner` (bzw. die eigenen Pfade) in die
 eigene Sicherung aufnehmen. Zeitpunkt ändern: `sudo systemctl edit teamplaner-sicherung.timer`.
@@ -373,6 +395,7 @@ Webserver werden unabhängig davon aktualisiert, Python-Bibliotheken kommen mit 
 | Änderungen anderer erscheinen erst nach dem Neuladen | Proxy puffert `/api/planung/stream` |
 | Datenbankfehler „Peer authentication failed“ oder „ident authentication failed“ | `POSTGRES_HOST` zeigt auf das Socket-Verzeichnis, dort meldet sich PostgreSQL per `peer` an: auf `127.0.0.1` lassen (Standard) oder in `pg_hba.conf` für die Rolle `teamplaner` `scram-sha-256` eintragen |
 | Mails kommen nicht an | Einstellungen → E-Mail-Versand oder `sudo teamplaner verwalten mail_protokoll`: offen (Dienst läuft nicht? `sudo teamplaner status`), aufgegeben (Grund in `sudo teamplaner logs mailer`) oder verschickt (Spam-Ordner, Mailserver des Empfängers). Schalter „E-Mail-Versand“ unter Einstellungen → Allgemein prüfen |
+| Push kommt nicht an | Unter Einstellungen → Benachrichtigungen „Testnachricht senden“; Ergebnis und `sudo teamplaner logs mailer` zeigen den Grund. Häufig: Server erreicht die Push-Dienste nicht (Firewall, Proxy), am iPhone nicht als App vom Home-Bildschirm geöffnet, Benachrichtigungen in den Einstellungen des Geräts aus |
 | Konto gesperrt | `sudo teamplaner verwalten axes_reset_username <email>` (kleingeschrieben); sonst endet die Sperre nach `TEAMPLANER_SPERRE_MINUTEN` oder mit einem neuen Passwort über „Passwort vergessen“. Nach falschen Codes beim zweiten Faktor hilft nur Abwarten |
 | IP-Adresse gesperrt | `sudo teamplaner verwalten axes_reset_ip <ip>` |
 | Admin soll herabgestuft oder deaktiviert werden, kein anderer Admin erreichbar | [Konten auf dem Server ändern](#konten-auf-dem-server-ändern) |

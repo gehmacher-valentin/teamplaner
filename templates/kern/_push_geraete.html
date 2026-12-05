@@ -1,0 +1,20 @@
+{% load i18n %}<div id="push-geraete" class="push-geraete">
+  {% if push_geraete %}
+    <ul class="push-geraete__liste" aria-label="{% translate 'Geräte mit Push' %}">
+      {% for g in push_geraete %}
+        <li class="push-geraete__zeile" data-push-endpunkt="{{ g.endpunkt }}">
+          <div class="luecke">
+            <div class="push-geraete__name">{{ g.geraet|default:_("Browser") }}{% if g.diese_sitzung %} <span class="badge">{% translate "Dieses Gerät" %}</span>{% endif %}{% if not g.aktiv %} <span class="badge badge--warn">{% translate "Abgemeldet" %}</span>{% endif %}</div>
+            <div class="klein gedaempft">{% blocktranslate with seit=g.erstellt_am|date:"d.m.Y" %}Seit {{ seit }}{% endblocktranslate %}{% if g.zugestellt_am %} · {% blocktranslate with am=g.zugestellt_am|date:"d.m.Y H:i" %}zuletzt zugestellt {{ am }}{% endblocktranslate %}{% endif %}</div>
+          </div>
+          <button type="button" class="knopf knopf--klein" hx-post="{% url 'push_geraet_entfernen' g.pk %}" hx-target="#push-geraete" hx-swap="outerHTML"
+            aria-label="{% blocktranslate with name=g.geraet|default:_('Browser') %}{{ name }} entfernen{% endblocktranslate %}">{% translate "Entfernen" %}</button>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="karte--innen zeile push-geraete__fuss">
+      <span class="luecke klein gedaempft">{% translate "Abgemeldete Geräte bekommen nichts, bis Sie sich dort wieder anmelden." %}</span>
+      <button type="button" class="knopf knopf--klein" hx-post="{% url 'push_test' %}" hx-target="#push-geraete" hx-swap="outerHTML">{% translate "Testnachricht senden" %}</button>
+    </div>
+  {% endif %}
+</div>

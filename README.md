@@ -52,7 +52,9 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 - Feste Rollen: Admin, Bereichsleitung, Planer:in, Mitarbeiter:in, Lesend; Rechte werden immer
   auf dem Server geprüft
 - Platzhalter-Personen ohne Konto, z. B. für Aushilfen
-- Einladung und „Passwort vergessen“ per E-Mail; E-Mail-Benachrichtigungen fein einstellbar
+- Einladung und „Passwort vergessen“ per E-Mail; Benachrichtigungen per E-Mail und Push fein einstellbar
+- Als App installierbar (Home-Bildschirm am iPhone und Android, Desktop): Push-Benachrichtigungen auf Handy
+  und Rechner ohne fremden Dienst, Zahl der ungelesenen am App-Symbol, Hinweisseite ohne Netz
 - Profilfoto, Feieranimation beim Abhaken (beides optional); iPhone-Fotos (HEIC) werden beim Hochladen zu JPEG
 - Anhänge als Kacheln mit Vorschau: Fotos und bei PDFs die erste Seite; Fotos öffnen im Overlay mit
   Blättern, Zoom und Download
@@ -88,7 +90,8 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 <img src="docs/bilder/handy.png" alt="Teamplaner am Handy: Tagesansicht mit den Einteilungen je Person" width="240" align="right">
 
 **Am Handy** zeigt der Teamplaner eine Tagesansicht: Tag wählen, sehen, wer woran arbeitet,
-Karte antippen öffnet die Aufgabe. Eingeteilt wird am Desktop.
+Karte antippen öffnet die Aufgabe. Eingeteilt wird am Desktop. Zum Home-Bildschirm hinzugefügt,
+läuft Tagora wie eine App, mit Push-Benachrichtigungen (iPhone ab iOS 16.4).
 
 Die Bilder zeigen Demodaten mit Platzhalternamen.
 
@@ -137,7 +140,8 @@ Tests und alles Weitere: [docs/entwicklung.md](docs/entwicklung.md).
 
 Python mit Django 5.2 LTS, PostgreSQL, Django-Templates mit HTMX für die Formularseiten, React mit
 TypeScript für Teamplaner und Gantt-Diagramm, Live-Aktualisierung per Server-Sent Events und
-PostgreSQL `LISTEN/NOTIFY`. Tests mit pytest und vitest.
+PostgreSQL `LISTEN/NOTIFY`. Web-App mit Service Worker, Push über Web Push (VAPID, verschlüsselt nach
+RFC 8291) direkt an die Push-Dienste der Browser. Tests mit pytest, vitest und Playwright.
 
 ## Lizenz
 

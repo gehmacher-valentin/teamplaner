@@ -1,0 +1,48 @@
+{% load i18n %}<!doctype html>{# Zeigt der Service Worker ohne Netz (kern.views.offline): eigenständig, ohne Skript und ohne weitere Dateien #}
+<html lang="{{ LANGUAGE_CODE|default:'de' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1a1d1b">
+  <title>{% translate "Keine Verbindung" %} – Tagora</title>
+  <style>
+    :root { --flaeche: #f4f5f2; --karte: #ffffff; --text: #1a1d1b; --text-2: #5c645f; --rand: #dfe3df; --akzent: #2f5fc4; }
+    @media (prefers-color-scheme: dark) {
+      :root { --flaeche: #121413; --karte: #1c1f1d; --text: #eef0ee; --text-2: #a9b1ac; --rand: #2c312e; --akzent: #8fb0f0; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      font: 16px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--flaeche); color: var(--text);
+    }
+    header {
+      background: #1a1d1b; color: #f4f5f2; font-weight: 700; font-size: 18px; letter-spacing: 0.02em;
+      padding: calc(12px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left));
+    }
+    main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .karte {
+      max-width: 420px; width: 100%; background: var(--karte); border: 1px solid var(--rand); border-radius: 12px;
+      padding: 24px; display: flex; flex-direction: column; gap: 12px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    p { margin: 0; color: var(--text-2); }
+    a.knopf {
+      align-self: flex-start; margin-top: 8px; display: inline-flex; align-items: center; height: 40px; padding: 0 16px;
+      border-radius: 8px; background: var(--akzent); color: #fff; font-weight: 600; text-decoration: none;
+    }
+    @media (prefers-color-scheme: dark) { a.knopf { color: #121413; } }
+  </style>
+</head>
+<body>
+  <header>Tagora</header>
+  <main>
+    <div class="karte" role="status">
+      <h1>{% translate "Keine Verbindung zum Server" %}</h1>
+      <p>{% translate "Tagora braucht eine Verbindung, damit alle denselben Stand sehen. Prüfen Sie das Netz und versuchen Sie es dann erneut." %}</p>
+      {# Leeres href lädt die Adresse neu, unter der diese Seite angezeigt wird #}
+      <a class="knopf" href="">{% translate "Erneut versuchen" %}</a>
+    </div>
+  </main>
+</body>
+</html>

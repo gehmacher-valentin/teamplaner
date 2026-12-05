@@ -12,6 +12,7 @@
 import type { Editor } from "@tiptap/core";
 import * as Y from "yjs";
 import { csrfToken, zurAnmeldung } from "../lib/csrf";
+import { beiRueckkehr } from "../lib/rueckkehr";
 
 interface Startdaten {
   notiz: number | null;
@@ -290,6 +291,7 @@ export function gemeinsamVorbereiten(datenId: string, feld: HTMLTextAreaElement)
   // ---------- Live-Verbindung ----------
   const verbinden = () => {
     let wartezeit = 2000;
+    let neuTimer = 0;
     let quelleOffen: EventSource;
     const oeffnen = () => {
       const q = new EventSource(`/api/planung/stream/notiz/${notiz}?ab=${ab}`);
@@ -331,12 +333,19 @@ export function gemeinsamVorbereiten(datenId: string, feld: HTMLTextAreaElement)
       q.addEventListener("error", () => {
         // Bei einer Fehlerantwort gibt der Browser auf – dann selbst mit wachsendem Abstand neu verbinden
         if (q.readyState === EventSource.CLOSED) {
-          window.setTimeout(oeffnen, wartezeit);
+          neuTimer = window.setTimeout(oeffnen, wartezeit);
           wartezeit = Math.min(wartezeit * 2, 30000);
         }
       });
     };
     oeffnen();
+    // Nach längerer Zeit im Hintergrund frisch verbinden; ``ab`` holt die verpassten Änderungen nach
+    beiRueckkehr(() => {
+      window.clearTimeout(neuTimer);
+      quelleOffen?.close();
+      wartezeit = 2000;
+      oeffnen();
+    });
     window.setInterval(() => { melden(); anwesendZeigen(); }, ANWESEND_ALLE_MS);
     window.addEventListener("pagehide", () => { melden(true); quelleOffen?.close(); });
     window.addEventListener("online", () => { if (warteschlange.length) senden_(); });
