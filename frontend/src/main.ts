@@ -20,6 +20,7 @@ import { initErwaehnungen } from "./lib/erwaehnungen";
 import { initFeiern } from "./lib/feiern";
 import { initFreigaben } from "./lib/freigaben";
 import { initInline, mitwachsen, verpassteAenderungenNachholen } from "./lib/inline";
+import { initInstallieren } from "./lib/installieren";
 import { initLightbox } from "./lib/lightbox";
 import { initListeneditor } from "./lib/listeneditor";
 import { initNotizbaum } from "./lib/notizbaum";
@@ -119,6 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initSitzungsfrist();
   initSuchvorschlaege();
   initPush();
+  initInstallieren(() => kopfmenue(false));
   // htmx hat die Seite schon verarbeitet (sein DOMContentLoaded kommt vor diesem)
   verpassteAenderungenNachholen();
 });
@@ -151,13 +153,13 @@ function kopfmenue(oeffnen: boolean, fokus = false) {
   if (!knopf || !liste) return;
   liste.hidden = !oeffnen;
   knopf.setAttribute("aria-expanded", String(oeffnen));
-  if (oeffnen && fokus) liste.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  if (oeffnen && fokus) liste.querySelector<HTMLElement>('[role="menuitem"]:not([hidden])')?.focus();
   if (!oeffnen && fokus) knopf.focus();
 }
 document.addEventListener("keydown", (event) => {
   const liste = document.getElementById("kopfmenue-liste");
   if (!liste || liste.hidden) return;
-  const eintraege = Array.from(liste.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+  const eintraege = Array.from(liste.querySelectorAll<HTMLElement>('[role="menuitem"]:not([hidden])'));
   const i = eintraege.indexOf(document.activeElement as HTMLElement);
   if (event.key === "Escape") kopfmenue(false, true);
   else if (event.key === "ArrowDown" || event.key === "ArrowUp") {

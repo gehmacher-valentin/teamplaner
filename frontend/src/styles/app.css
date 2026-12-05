@@ -456,6 +456,7 @@ h3 { margin: 0; font-size: 15px; font-weight: 700; }
   font: inherit; font-size: 14px; color: var(--text); text-decoration: none; cursor: pointer; text-align: left;
 }
 .kopfmenue__liste form { border-top: 1px solid var(--linie); }
+.kopfmenue__liste button[hidden] { display: none; }
 .kopfmenue__liste a:hover, .kopfmenue__liste button:hover, .kopfmenue__liste :focus-visible { background: var(--flaeche-3); color: var(--text); }
 /* Restzeit der Admin-Sitzung: Klick setzt sie zurück */
 .kopf__frist {
@@ -1407,6 +1408,9 @@ dialog::backdrop { background: var(--backdrop); }
 /* Rückfrage und Eingabe statt Browser-Dialog (lib/dialog.ts) */
 .rueckfrage { max-width: min(460px, calc(100vw - 32px)); }
 .rueckfrage h2 { font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+/* Anleitung zum Installieren auf iPhone und iPad (lib/installieren.ts) */
+.anleitung__schritte { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; }
+.anleitung__hinweis { margin: 0; font-size: 13px; color: var(--text-2); }
 
 /* Bild-Anhänge im Overlay (lib/lightbox.ts): ganzer Bildschirm, dunkel, in beiden Farbschemata gleich */
 dialog.lightbox {

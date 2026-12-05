@@ -2,6 +2,9 @@
 // (Seite „Benachrichtigungen“), Abo nach erneuter Anmeldung neu melden, Zahl am App-Symbol.
 // Gegenstück auf dem Server: zusammenarbeit.push und kern.views.service_worker.
 import { csrfToken } from "./csrf";
+import { istApp, istIos } from "./geraet";
+import { initAktualisierung } from "./aktualisierung";
+import { anleitungZeigen } from "./installieren";
 import { t } from "./texte";
 import { toast } from "./toast";
 
@@ -28,17 +31,7 @@ export function pushZustand(m: PushMoeglichkeiten): PushZustand {
   return m.abo && m.erlaubnis === "granted" ? "an" : "aus";
 }
 
-/** iPadOS meldet sich als Mac, hat aber einen Touchscreen. */
-export function istIos(userAgent: string, beruehrungspunkte: number): boolean {
-  return /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && beruehrungspunkte > 1);
-}
-
-export function istApp(): boolean {
-  return (
-    window.matchMedia?.("(display-mode: standalone)").matches === true ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
+export { istApp, istIos };
 
 export function schluesselBytes(base64url: string): Uint8Array<ArrayBuffer> {
   const b64 = base64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (base64url.length % 4)) % 4);
@@ -123,6 +116,7 @@ export function initPushEinstellungen(wurzel: ParentNode = document) {
   const status = bereich.querySelector<HTMLElement>("[data-push-status]")!;
   const an = bereich.querySelector<HTMLButtonElement>("[data-push-an]")!;
   const aus = bereich.querySelector<HTMLButtonElement>("[data-push-aus]")!;
+  const anleitung = bereich.querySelector<HTMLButtonElement>("[data-push-anleitung]");
   const schluessel = schluesselBytes(bereich.dataset.schluessel ?? "");
 
   const zeigen = async () => {
@@ -140,6 +134,7 @@ export function initPushEinstellungen(wurzel: ParentNode = document) {
     bereich.dataset.pushZustand = zustand;
     an.hidden = zustand !== "aus";
     aus.hidden = zustand !== "an";
+    if (anleitung) anleitung.hidden = zustand !== "ios_home";
   };
 
   an.addEventListener("click", async () => {
@@ -169,6 +164,8 @@ export function initPushEinstellungen(wurzel: ParentNode = document) {
     }
   });
 
+  anleitung?.addEventListener("click", () => void anleitungZeigen());
+
   aus.addEventListener("click", async () => {
     aus.disabled = true;
     try {
@@ -193,7 +190,7 @@ export function initPushEinstellungen(wurzel: ParentNode = document) {
 }
 
 export function initPush() {
-  void registrieren();
+  initAktualisierung(registrieren());
   abgleichen().catch(() => undefined);
   abzeichenAbgleichen();
   document.addEventListener("htmx:afterSettle", abzeichenAbgleichen);
