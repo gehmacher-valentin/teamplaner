@@ -97,3 +97,17 @@ test("Push auf diesem Gerät ein- und ausschalten", async ({ seiteFuer }) => {
   await expect(bereich.getByRole("button", { name: "Auf diesem Gerät ausschalten" })).toBeHidden();
   await expect(bereich.getByRole("button", { name: "Auf diesem Gerät einschalten" })).toBeVisible();
 });
+
+test("Ohne HTTPS: Hinweis, keine Knöpfe, Push-Spalte ausgegraut", async ({ seiteFuer }) => {
+  const seite = await seiteFuer("mitarbeit");
+  // Wie ein Aufruf über http://<IP-Adresse>; localhost gilt für den Browser als sicher
+  await seite.context().addInitScript(() => Object.defineProperty(window, "isSecureContext", { configurable: true, get: () => false }));
+  await seite.goto("/einstellungen/benachrichtigungen/");
+  const bereich = seite.getByRole("region", { name: "Push auf diesem Gerät" });
+  await expect(bereich.getByRole("status")).toHaveText("Push braucht eine Verbindung über HTTPS.");
+  await expect(bereich.getByRole("button")).toHaveCount(0);
+  const push = seite.locator('input[data-kanal="push"]');
+  expect(await push.count()).toBeGreaterThan(5);
+  for (const schalter of await push.all()) await expect(schalter).toBeDisabled();
+  await expect(seite.getByRole("switch", { name: "Einteilung im Teamplaner: alle per Push" })).toBeDisabled();
+});

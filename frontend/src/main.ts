@@ -25,7 +25,7 @@ import { initListeneditor } from "./lib/listeneditor";
 import { initNotizbaum } from "./lib/notizbaum";
 import { initBereichsauswahl, initPersonenauswahl } from "./lib/personenauswahl";
 import { initPersonenwahl } from "./lib/personenwahl";
-import { initPush } from "./lib/push";
+import { initPush, pushSpalteAbgleichen } from "./lib/push";
 import { initReihenfolge } from "./lib/reihenfolge";
 import { initSeitennav } from "./lib/seitennav";
 import { initSeitenleiste, seitenleisteAbgleichen } from "./lib/seitenleiste";
@@ -65,6 +65,7 @@ document.addEventListener("htmx:beforeSwap", (event) => {
 });
 
 function init(wurzel: ParentNode) {
+  pushSpalteAbgleichen(wurzel);
   initSortierbar(wurzel);
   initAufgabenBaum(wurzel);
   initErwaehnungen(wurzel);

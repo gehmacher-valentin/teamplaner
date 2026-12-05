@@ -100,6 +100,15 @@ export function abzeichenAbgleichen() {
 
 // ---------- Seite „Benachrichtigungen“ ----------
 
+/** Ohne HTTPS kann kein Gerät Push empfangen: die Push-Spalte ausgrauen, damit nichts so aussieht,
+ *  als ließe es sich einschalten. Auch nach einem htmx-Austausch (main.ts, init). */
+export function pushSpalteAbgleichen(wurzel: ParentNode = document, sicher = window.isSecureContext) {
+  if (sicher) return;
+  wurzel.querySelectorAll<HTMLInputElement>('input[data-kanal="push"]').forEach((schalter) => {
+    schalter.disabled = true;
+  });
+}
+
 function geraeteNeuLaden() {
   const htmx = window.htmx;
   if (document.getElementById("push-geraete") && htmx) {
