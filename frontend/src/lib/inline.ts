@@ -38,3 +38,25 @@ export function initInline() {
     }
   });
 }
+
+/**
+ * Vor dem Skript geändert: Wer auf einer langsamen Verbindung tippt und das Feld verlässt, bevor
+ * htmx die Seite verarbeitet hat, löst ``change`` ohne Zuhörer aus; gespeichert würde nichts (etwa
+ * der Titel, der eine neue Notiz anlegt). Einmal beim Start, direkt nachdem htmx die Seite
+ * verarbeitet hat, das Ereignis für solche Felder nachholen. Felder mit Fokus bleiben außen vor:
+ * Ihr ``change`` kommt beim Verlassen ohnehin. Nur bei einem gewöhnlichen Seitenaufruf: Beim
+ * Zurückgehen und Neuladen setzt der Browser alte Eingaben wieder ein, die nicht gespeichert werden sollen.
+ */
+export function verpassteAenderungenNachholen(wurzel: ParentNode = document, art = navigationsart()) {
+  if (art !== "navigate") return;
+  wurzel.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[data-inline], textarea[data-inline]").forEach((feld) => {
+    if (feld.value !== feld.defaultValue && document.activeElement !== feld) {
+      feld.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+}
+
+function navigationsart(): string {
+  const eintrag = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return eintrag?.type ?? "navigate";
+}

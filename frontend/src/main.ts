@@ -19,7 +19,7 @@ import { initBestaetigen } from "./lib/dialog";
 import { initErwaehnungen } from "./lib/erwaehnungen";
 import { initFeiern } from "./lib/feiern";
 import { initFreigaben } from "./lib/freigaben";
-import { initInline, mitwachsen } from "./lib/inline";
+import { initInline, mitwachsen, verpassteAenderungenNachholen } from "./lib/inline";
 import { initLightbox } from "./lib/lightbox";
 import { initListeneditor } from "./lib/listeneditor";
 import { initNotizbaum } from "./lib/notizbaum";
@@ -118,6 +118,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initSitzungsfrist();
   initSuchvorschlaege();
   initPush();
+  // htmx hat die Seite schon verarbeitet (sein DOMContentLoaded kommt vor diesem)
+  verpassteAenderungenNachholen();
 });
 htmx.onLoad((element) => init(element as ParentNode));
 
