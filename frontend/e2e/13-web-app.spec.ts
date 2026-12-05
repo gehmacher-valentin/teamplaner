@@ -37,6 +37,9 @@ test("Push auf diesem Gerät ein- und ausschalten", async ({ seiteFuer }) => {
   const schluessel = { p256dh: ecdh.getPublicKey().toString("base64url"), auth: randomBytes(16).toString("base64url") };
   // Stellvertreter für den Push-Dienst; das Abo überdauert das Neuladen (localStorage)
   await seite.context().addInitScript(({ p256dh, auth }) => {
+    // Die Headless-Shell von Chromium meldet Benachrichtigungen immer als blockiert
+    Object.defineProperty(Notification, "permission", { configurable: true, get: () => "granted" });
+    Notification.requestPermission = async () => "granted";
     const abo = () => {
       const gespeichert = localStorage.getItem("e2e-push");
       if (!gespeichert) return null;
