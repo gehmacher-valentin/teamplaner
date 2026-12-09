@@ -1427,7 +1427,11 @@ dialog.lightbox {
 }
 dialog.lightbox:not([open]) { display: none; }
 dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
-.lightbox__kopf { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; min-height: 52px; flex: none; }
+/* Kopf und Pfeile über dem Bild: das vergrößerte Bild (transform) wäre sonst ein eigener Stapelkontext darüber */
+.lightbox__kopf {
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; min-height: 52px; flex: none;
+  position: relative; z-index: 1;
+}
 .lightbox__titel { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
 .lightbox__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .lightbox__position { flex: none; font-size: 13px; color: #b9c0bb; font-variant-numeric: tabular-nums; }
@@ -1441,7 +1445,7 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 .lightbox__knopf:disabled { opacity: 0.3; cursor: default; background: transparent; }
 .lightbox__buehne {
   position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
-  padding: 0 56px 16px; touch-action: none; user-select: none; -webkit-user-select: none;
+  padding: 0 56px 16px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .lightbox__bild {
   max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; cursor: zoom-in;
@@ -1449,7 +1453,7 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 }
 .lightbox--gezoomt .lightbox__bild { cursor: grab; }
 .lightbox--zieht .lightbox__bild { cursor: grabbing; transition: none; }
-.lightbox__pfeil { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 64px; background: rgba(0, 0, 0, 0.35); }
+.lightbox__pfeil { position: absolute; z-index: 1; top: 50%; transform: translateY(-50%); width: 44px; height: 64px; background: rgba(0, 0, 0, 0.35); }
 .lightbox__pfeil--zurueck { left: 6px; }
 .lightbox__pfeil--weiter { right: 6px; }
 .lightbox__pfeil:hover { background: rgba(0, 0, 0, 0.6); }
