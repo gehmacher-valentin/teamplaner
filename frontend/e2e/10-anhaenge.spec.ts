@@ -1,6 +1,7 @@
 // Ablauf 10: Anhänge über die Kachel hochladen: auswählen, ziehen, verwerfen, hochladen, zu große Datei,
 // Auswahl bleibt in der Seitenleiste erhalten, Rückfrage vor dem Verlassen, PDF mit Vorschau der ersten Seite.
 import type { Locator, Page } from "@playwright/test";
+import { deflateSync } from "node:zlib";
 import { expect, ruhe, test } from "./hilfen";
 
 const datei = (name: string, inhalt = "Messreihe") => ({ name, mimeType: "text/plain", buffer: Buffer.from(inhalt) });
@@ -26,6 +27,40 @@ function pdf(name: string) {
   text += stellen.map((s) => `${String(s).padStart(10, "0")} 00000 n \n`).join("");
   text += `trailer\n<< /Size ${objekte.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return { name, mimeType: "application/pdf", buffer: Buffer.from(text, "latin1") };
+}
+
+/** Einfarbiges PNG (RGB), groß genug, dass es in der Lightbox eingepasst und nicht in Originalgröße erscheint. */
+function png(name: string, breite = 1600, hoehe = 1200) {
+  const crcTabelle = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (daten: Buffer) => {
+    let c = 0xffffffff;
+    for (const b of daten) c = crcTabelle[(c ^ b) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const block = (typ: string, daten: Buffer) => {
+    const laenge = Buffer.alloc(4);
+    laenge.writeUInt32BE(daten.length);
+    const inhalt = Buffer.concat([Buffer.from(typ, "latin1"), daten]);
+    const pruefsumme = Buffer.alloc(4);
+    pruefsumme.writeUInt32BE(crc(inhalt));
+    return Buffer.concat([laenge, inhalt, pruefsumme]);
+  };
+  const kopf = Buffer.alloc(13);
+  kopf.writeUInt32BE(breite, 0);
+  kopf.writeUInt32BE(hoehe, 4);
+  kopf.set([8, 2, 0, 0, 0], 8); // 8 Bit, RGB
+  const zeile = Buffer.alloc(1 + breite * 3);
+  for (let x = 0; x < breite; x++) zeile.set([200, 120, 60], 1 + x * 3);
+  const roh = Buffer.concat(Array.from({ length: hoehe }, () => zeile));
+  const buffer = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    block("IHDR", kopf), block("IDAT", deflateSync(roh)), block("IEND", Buffer.alloc(0)),
+  ]);
+  return { name, mimeType: "image/png", buffer };
 }
 
 /** Vorschau geladen (nicht nur das Element da). */
@@ -203,4 +238,27 @@ test("PDF-Anhang an einer Notiz mit Vorschau", async ({ seiteFuer }) => {
   await expect(kachel.locator("img")).toHaveAttribute("src", /\/notizen\/anhaenge\/\d+\/vorschau\/$/);
   await expect.poll(() => geladen(kachel.locator("img"))).toBe(true);
   await expect(kachel.locator(".anhang-kachel__marke")).toHaveText("PDF");
+});
+
+test("Bild-Anhang in der Lightbox: vergrößert bleiben Kopf und Knöpfe bedienbar", async ({ seiteFuer }) => {
+  const seite = await seiteFuer("planer");
+  await seite.goto("/aufgaben/2/");
+  const feld = seite.locator(".anhang-feld");
+  await feld.locator('input[type="file"]').setInputFiles(png("Messaufbau.png"));
+  await feld.getByRole("button", { name: "Hochladen" }).click();
+  const kachel = fertig(seite).filter({ hasText: "Messaufbau.png" });
+  await expect.poll(() => geladen(kachel.locator("img"))).toBe(true);
+
+  await kachel.locator(".anhang-kachel__vorschau").click();
+  const lightbox = seite.getByRole("dialog", { name: "Messaufbau.png" });
+  await expect.poll(() => geladen(lightbox.locator(".lightbox__bild"))).toBe(true);
+  // Das vergrößerte Bild darf sich nicht über den Kopf legen und die Klicks abfangen
+  const vergroessern = lightbox.getByRole("button", { name: "Vergrößern" });
+  for (let i = 0; i < 4; i++) await vergroessern.click({ timeout: 2000 });
+  await expect(lightbox).toHaveClass(/lightbox--gezoomt/);
+  await lightbox.getByRole("button", { name: "Einpassen" }).click({ timeout: 2000 });
+  await expect(lightbox).not.toHaveClass(/lightbox--gezoomt/);
+  await vergroessern.click({ timeout: 2000 });
+  await lightbox.getByRole("button", { name: "Schließen" }).click({ timeout: 2000 });
+  await expect(lightbox).toBeHidden();
 });
