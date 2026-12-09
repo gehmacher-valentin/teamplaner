@@ -31,6 +31,7 @@
   --auf-gefahr: #ffffff;
   --kopf: #1a1d1b;
   --kopf-2: #2c312e;
+  --kopf-trenner: #3a403c;
   --kopf-text: #f4f5f2;
   --kopf-gedaempft: #b9c0bb;
   --alarm: #e5484d;
@@ -157,6 +158,7 @@
     --auf-gefahr: #2a0603;
     --kopf: #0c0e0d;
     --kopf-2: #1f2321;
+    --kopf-trenner: #2c312e;
     --feiertag: #2a2620;
     --feiertag-text: #e6ad72;
     --frei-punkt: #d99a2b;
@@ -263,6 +265,7 @@
     --auf-gefahr: #2a0603;
     --kopf: #0c0e0d;
     --kopf-2: #1f2321;
+    --kopf-trenner: #2c312e;
     --feiertag: #2a2620;
     --feiertag-text: #e6ad72;
     --frei-punkt: #d99a2b;
@@ -392,7 +395,12 @@ h3 { margin: 0; font-size: 15px; font-weight: 700; }
   font-weight: 700; font-size: 18px; letter-spacing: 0.02em; color: inherit; text-decoration: none;
 }
 .kopf__symbol { display: block; flex: none; }
-.kopf__org { font-size: 13px; color: var(--kopf-gedaempft); }
+.kopf__kennung { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.kopf__org {
+  padding-left: 12px; border-left: 1px solid var(--kopf-trenner);
+  font-size: 14px; font-weight: 500; line-height: 20px; letter-spacing: 0.02em; color: var(--kopf-gedaempft);
+  max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .kopf__luecke { flex: 1 1 40px; }
 .kopf__menue {
   display: none; background: transparent; border: 1px solid var(--kopf-2); color: inherit;
