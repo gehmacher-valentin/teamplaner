@@ -17,8 +17,11 @@
   <a class="sr-only" href="#inhalt">{% translate "Zum Inhalt springen" %}</a>
   <header class="kopf">
     <button type="button" class="kopf__menue" data-menue="seitennav" aria-expanded="false" aria-controls="seitennav">{% translate "Menü" %}</button>
-    <a class="kopf__marke" href="{% url 'start' %}"><img class="kopf__symbol" src="{% static 'marke/symbol-ohne-kachel.svg' %}" width="22" height="22" alt="">Tagora</a>
-    {% if organisation %}<div class="kopf__org">{{ organisation }}</div>{% endif %}
+    {# Marke und Organisation als eine Gruppe, getrennt durch einen senkrechten Strich #}
+    <div class="kopf__kennung">
+      <a class="kopf__marke" href="{% url 'start' %}"><img class="kopf__symbol" src="{% static 'marke/symbol-ohne-kachel.svg' %}" width="22" height="22" alt="">Tagora</a>
+      {% if organisation %}<div class="kopf__org">{{ organisation }}</div>{% endif %}
+    </div>
     <div class="kopf__luecke"></div>
     <form class="suche" role="search" action="{% url 'suche' %}" method="get">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B9C0BB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
