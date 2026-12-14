@@ -1,22 +1,25 @@
-{% load i18n teamplaner %}<div id="aufgabe-kopf" class="zeile"{% if oob %} hx-swap-oob="true"{% endif %}>
+{% load i18n teamplaner %}<div id="aufgabe-kopf" class="zeile detail__kopf"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <span class="{{ aufgabe.status|status_klasse }}">{{ aufgabe.status }}</span>
+  <span class="luecke"></span>
   {% if darf_abschliessen %}
     {% url 'aufgabe_erledigt' aufgabe.pk as ziel %}<form method="post" action="{{ ziel }}" {% include "projekte/_seitenleiste_form.html" %}
       {% if offene_unteraufgaben and not aufgabe.status.ist_erledigt %}data-unteraufgaben-offen="{{ offene_unteraufgaben }}"{% endif %}>
       {% csrf_token %}
       <input type="hidden" name="erledigt" value="{% if aufgabe.status.ist_erledigt %}0{% else %}1{% endif %}">
       <input type="hidden" name="unteraufgaben" value="">
-      <button type="submit" class="knopf">
+      <button type="submit" class="knopf knopf--klein knopf--primaer">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
-        {% if aufgabe.status.ist_erledigt %}{% translate "Wieder öffnen" %}{% else %}{% translate "Als erledigt markieren" %}{% endif %}
+        {% if aufgabe.status.ist_erledigt %}{% translate "Wieder öffnen" %}{% else %}{% translate "Erledigt" %}{% endif %}
       </button>
     </form>
   {% endif %}
-  <span class="{{ aufgabe.status|status_klasse }}">{{ aufgabe.status }}</span>
-  <span class="luecke"></span>
-  <button type="button" class="knopf knopf--klein" data-kopieren="{{ request.scheme }}://{{ request.get_host }}{{ aufgabe.get_absolute_url }}" data-kopiert-text="{% translate 'Link kopiert' %}">{% translate "Link kopieren" %}</button>
+  <button type="button" class="knopf knopf--klein knopf--symbol" data-teilen="{{ request.scheme }}://{{ request.get_host }}{{ aufgabe.get_absolute_url }}"
+    title="{% translate 'Link teilen' %}" aria-label="{% translate 'Link teilen' %}" data-kopiert-text="{% translate 'Link kopiert' %}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 10H6a2 2 0 00-2 2v7a2 2 0 002 2h12a2 2 0 002-2v-7a2 2 0 00-2-2h-1"/></svg>
+  </button>
   {% if darf_bearbeiten %}
     {% url 'aufgabe_loeschen' aufgabe.pk as ziel %}<form method="post" action="{{ ziel }}" {% include "projekte/_seitenleiste_form.html" %} data-bestaetigen="{% translate 'Aufgabe mit allen Einteilungen, Kommentaren und Anhängen löschen?' %}">
-      {% csrf_token %}<button type="submit" class="knopf knopf--klein knopf--gefahr">{% translate "Löschen" %}</button>
+      {% csrf_token %}<button type="submit" class="knopf knopf--klein knopf--gefahr">{% include "teile/muell.html" %}<span class="detail__kopf-text">{% translate "Löschen" %}</span></button>
     </form>
   {% endif %}
 </div>

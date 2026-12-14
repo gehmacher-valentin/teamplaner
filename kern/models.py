@@ -199,7 +199,8 @@ class KontoManager(BaseUserManager):
             person = Person.objects.create(
                 anzeigename=anzeigename, bereich=bereich, erstellt_von=erstellt_von
             )
-        konto = self.model(person=person, email=self.normalize_email(email).lower(), rolle=rolle)
+        konto = self.model(person=person, email=self.normalize_email(email).lower(), rolle=rolle,
+                           feier_animation=Systemeinstellungen.laden().feier_animation_standard)
         if password:
             konto.set_password(password)
         else:
@@ -233,7 +234,8 @@ class Konto(AbstractBaseUser):
     # Push je Ereignis, wie mail_einstellungen; gilt für alle Geräte mit Push (zusammenarbeit.push)
     push_einstellungen = models.JSONField(_("Push-Benachrichtigungen"), default=dict, blank=True)
     sprache = models.CharField(_("Sprache"), max_length=5, choices=settings.LANGUAGES, default="de")
-    feier_animation = models.BooleanField(_("Feieranimation beim Abhaken"), default=False)
+    # Neue Konten übernehmen Systemeinstellungen.feier_animation_standard (KontoManager.anlegen)
+    feier_animation = models.BooleanField(_("Feieranimation beim Abhaken"), default=True)
     farbschema = models.CharField(_("Farbschema"), max_length=10, choices=Farbschema.choices, default=Farbschema.SYSTEM)
     # Gantt: Unteraufgaben immer aufgeklappt; Maßstab, Pfeile usw. bleiben im Browser
     gantt_unteraufgaben_offen = models.BooleanField(_("Unteraufgaben im Gantt aufgeklappt"), default=False)
@@ -392,6 +394,8 @@ class Systemeinstellungen(models.Model):
     freigabe_name = models.CharField(_("Name der Tagesfreigabe"), max_length=40, blank=True)
     organisation = models.CharField(_("Organisationsname"), max_length=100, blank=True)
     mail_versand = models.BooleanField(_("E-Mail-Versand"), default=True)
+    # Vorgabe für neue Konten; bestehende Konten behalten ihre eigene Einstellung
+    feier_animation_standard = models.BooleanField(_("Feieranimation für neue Konten"), default=True)
     # Reihenfolge der Personen in der Teamplaner-Ansicht „Alle Personen“ (eigene Ansichten speichern sie selbst)
     personen_sortierung = models.CharField(
         _("Reihenfolge der Personen"), max_length=10, choices=PersonenSortierung.choices,

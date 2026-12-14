@@ -3146,7 +3146,11 @@ msgstr "– no room –"
 msgid "Keine Beschreibung."
 msgstr "No description."
 
-#: templates/projekte/_detail_kopf.html:16
+#: templates/projekte/_detail_kopf.html:17
+msgid "Link teilen"
+msgstr "Share link"
+
+#: templates/projekte/_detail_kopf.html:17
 msgid "Link kopiert"
 msgstr "Link copied"
 
@@ -4561,3 +4565,7 @@ msgstr[1] "Test message sent to %(n)s devices."
 #, python-format
 msgid "Testnachricht an %(ok)s von %(n)s Geräten zugestellt."
 msgstr "Test message delivered to %(ok)s of %(n)s devices."
+
+#: kern/models.py templates/kern/einst_allgemein.html verwaltung/templatetags/verwaltung.py
+msgid "Feieranimation für neue Konten"
+msgstr "Celebration for new accounts"

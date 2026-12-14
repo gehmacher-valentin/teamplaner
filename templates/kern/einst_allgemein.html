@@ -11,6 +11,7 @@
   </div>
   {% translate "E-Mail-Versand" as titel %}{% include "kern/_schalter.html" with id="mail-versand" feld="mail_versand" an=mail_aktiv deaktiviert=kein_smtp url="einst_allgemein" %}
   {% if kein_smtp %}<div class="einstellungszeile"><div class="meldung meldung--warning luecke" role="status">{% translate "Auf diesem Server ist kein SMTP-Server eingerichtet." %}</div></div>{% endif %}
+  {% translate "Feieranimation für neue Konten" as titel %}{% include "kern/_schalter.html" with id="feier-standard" feld="feier_animation_standard" an=einstellungen.feier_animation_standard url="einst_allgemein" %}
 </section>
 <section class="karte einst-karte" aria-label="{% translate 'Tagesfreigabe' %}">
   {% translate "Tagesfreigabe" as titel %}{% include "kern/_schalter.html" with id="freigabe" feld="freigabe_zeile" an=einstellungen.freigabe_zeile url="einst_allgemein" %}

@@ -1,10 +1,11 @@
 {% load i18n teamplaner %}{# Inhalt des Aufgabendetails: eigene Seite (aufgabe.html) und Seitenleiste der Projektliste (seitenleiste=True) #}
-<div class="detail">
-  <article class="karte detail__haupt" id="aufgabe-felder">
+<div class="detail" id="aufgabe-felder">
+  <div class="detail__kopfbereich">
     <input type="hidden" id="aufgabe-version" name="version" value="{{ aufgabe.version }}">
-    {% include "projekte/_detail_kopf.html" %}
-
     {% include "projekte/_detail_feld.html" with feld="titel" %}
+    {% include "projekte/_detail_kopf.html" %}
+  </div>
+  <section class="karte detail__eigenschaften">
     <dl class="eigenschaften">
       <dt>{% translate "Verantwortlich" %}</dt>
       {% include "projekte/_detail_feld.html" with feld="verantwortlich" %}
@@ -15,7 +16,7 @@
       <dt>{% translate "Status" %}</dt>
       {% include "projekte/_detail_feld.html" with feld="status" %}
       {% if not aufgabe.wiederholung and not sammelaufgabe or aufgabe.beginn_am %}
-        <dt>{% if darf_bearbeiten and not sammelaufgabe %}<label for="eingabe-beginn_am">{% translate "Geplanter Beginn" %}</label>{% else %}{% translate "Geplanter Beginn" %}{% endif %}</dt>
+        <dt>{% if darf_bearbeiten and not sammelaufgabe %}<label for="eingabe-beginn_am">{% translate "Beginn" %}</label>{% else %}{% translate "Beginn" %}{% endif %}</dt>
         {% include "projekte/_detail_feld.html" with feld="beginn_am" %}
       {% endif %}
       {% if aufgabe.wiederholung %}{% translate "Stichtag" as faellig_text %}{% else %}{% translate "Fällig" as faellig_text %}{% endif %}
@@ -24,7 +25,7 @@
       <dt>{% if darf_bearbeiten %}<label for="eingabe-wiederholung">{% translate "Wiederholung" %}</label>{% else %}{% translate "Wiederholung" %}{% endif %}</dt>
       {% include "projekte/_detail_feld.html" with feld="wiederholung" %}
       <dt>{% if darf_bearbeiten %}<label for="eingabe-schaetzung_personentage">{% translate "Geschätzt" %}</label>{% else %}{% translate "Geschätzt" %}{% endif %}</dt>
-      <dd class="zeile zeile--eng">{% include "projekte/_detail_feld.html" with feld="schaetzung_personentage" %}<span class="gedaempft">· {% blocktranslate count n=eingeteilt_pt %}{{ n }} Tag eingeteilt{% plural %}{{ n }} Tage eingeteilt{% endblocktranslate %}</span></dd>
+      <dd class="zeile zeile--eng detail__schaetzung">{% include "projekte/_detail_feld.html" with feld="schaetzung_personentage" %}<span class="gedaempft klein detail__eingeteilt">{% blocktranslate count n=eingeteilt_pt %}{{ n }} Tag eingeteilt{% plural %}{{ n }} Tage eingeteilt{% endblocktranslate %}</span></dd>
       <dt>{% translate "Gruppe" %}</dt>
       {% include "projekte/_detail_feld.html" with feld="gewerk" %}
       {% if raeume or aufgabe.raum_id %}
@@ -32,6 +33,9 @@
         {% include "projekte/_detail_feld.html" with feld="raum" %}
       {% endif %}
     </dl>
+  </section>
+
+  <article class="karte detail__haupt">
     {% include "projekte/_detail_feld.html" with feld="beschreibung" %}
 
     {% if vorgaenger or nachfolger %}

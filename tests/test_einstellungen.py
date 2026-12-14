@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from gantt.models import GanttAnsicht, GanttFreigabe
-from kern.models import Bereich, Gewerk, Protokolleintrag, Rolle
+from kern.models import Bereich, Gewerk, Konto, Protokolleintrag, Rolle
 from planung.kalender import neue_freie_tage, zeitraeume
 from planung.models import AnsichtFreigabe, FreierTag, Recht, TeamplanerAnsicht
 from projekte.models import Aufgabe, Status
@@ -25,6 +25,7 @@ def htmx(client, url, daten=None):
 
 def test_darstellung_speichert_sofort_nur_eigenes_konto(client_fuer, konten):
     c = client_fuer(konten[M])
+    Konto.objects.update(feier_animation=False)  # neue Konten haben die Animation an (#130)
     for feld in ("feier_animation", "gantt_unteraufgaben_offen"):
         antwort = htmx(c, "/einstellungen/darstellung/speichern/", {"feld": feld, "an": "1"})
         assert antwort.status_code == 204 and json.loads(antwort["HX-Trigger"])["toasts"][0]["art"] == "erfolg"
