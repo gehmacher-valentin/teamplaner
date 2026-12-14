@@ -3146,7 +3146,11 @@ msgstr "– no room –"
 msgid "Keine Beschreibung."
 msgstr "No description."
 
-#: templates/projekte/_detail_kopf.html:16
+#: templates/projekte/_detail_kopf.html:17
+msgid "Link teilen"
+msgstr "Share link"
+
+#: templates/projekte/_detail_kopf.html:17
 msgid "Link kopiert"
 msgstr "Link copied"
 

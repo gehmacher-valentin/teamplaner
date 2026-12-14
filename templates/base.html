@@ -97,15 +97,16 @@
       </div>
       </div>
       {% if nav.verwaltung or nav.protokoll %}
-      <div class="seitennav__unten">
+      {# Am Handy führt „Konto › Einstellungen“ in alle Einstellungen; hier bleibt dort nur das Protokoll #}
+      <div class="seitennav__unten{% if not nav.protokoll %} nur-desktop{% endif %}">
         <div class="seitennav__titel">{% translate "Verwaltung" %}</div>
-        {% if nav.verwaltung %}<a href="{{ nav.verwaltung }}" {% if aktiv == "einstellungen" %}aria-current="page"{% endif %}><span>{% translate "Einstellungen" %}</span></a>{% endif %}
+        {% if nav.verwaltung %}<a class="nur-desktop" href="{{ nav.verwaltung }}" {% if aktiv == "einstellungen" %}aria-current="page"{% endif %}><span>{% translate "Einstellungen" %}</span></a>{% endif %}
         {% if nav.protokoll %}<a href="{% url 'protokoll' %}" {% if aktiv == "protokoll" %}aria-current="page"{% endif %}><span>{% translate "Protokoll" %}</span></a>{% endif %}
       </div>
       {% endif %}
       <div class="nur-mobil">
         <div class="seitennav__titel">{% translate "Konto" %}</div>
-        <a href="{% url 'einst_profil' %}" {% if aktiv == "konto" %}aria-current="page"{% endif %}><span>{% translate "Einstellungen" %}</span></a>
+        <a href="{% url 'einst_profil' %}" {% if aktiv == "konto" or aktiv == "einstellungen" %}aria-current="page"{% endif %}><span>{% translate "Einstellungen" %}</span></a>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="seitennav__knopf"><span>{% translate "Abmelden" %}</span></button></form>
       </div>
     </nav>

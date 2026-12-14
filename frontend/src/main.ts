@@ -65,6 +65,13 @@ document.addEventListener("htmx:beforeSwap", (event) => {
   }
 });
 
+// htmx setzt den Fokus nach dem Austausch zurück aufs Feld; am Handy öffnet das die Auswahl erneut
+document.addEventListener("htmx:beforeSwap", () => {
+  const feld = document.activeElement;
+  const auswahl = feld instanceof HTMLSelectElement || (feld instanceof HTMLInputElement && feld.type === "date");
+  if (auswahl && matchMedia("(pointer: coarse)").matches) feld.blur();
+});
+
 function init(wurzel: ParentNode) {
   pushSpalteAbgleichen(wurzel);
   initSortierbar(wurzel);
@@ -211,6 +218,16 @@ document.addEventListener("click", (event) => {
       kopieren.textContent = kopieren.dataset.kopiertText ?? t("kopiert");
       setTimeout(() => (kopieren.textContent = vorher), 1500);
     });
+  }
+  // Link teilen: am Handy das Teilen-Menü des Systems, sonst in die Zwischenablage (Aufgabendetail)
+  const teilen = ziel.closest<HTMLElement>("[data-teilen]");
+  if (teilen) {
+    const url = teilen.dataset.teilen!;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      navigator.share({ url }).catch(() => {});
+    } else {
+      navigator.clipboard?.writeText(url).then(() => toast(teilen.dataset.kopiertText ?? t("kopiert")));
+    }
   }
   // Kommentare: Verlaufseinträge ein- und ausblenden (Aufgabendetail, nicht gespeichert)
   const verlauf = ziel.closest<HTMLElement>("[data-verlauf-umschalten]");
