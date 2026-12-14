@@ -1,9 +1,14 @@
 """Feieranimation: nur wenn eingeschaltet und nur beim Erledigen; sichere Weiterleitung."""
 
+import importlib
+
 import pytest
+from django.apps import apps
 from django.test import Client
 
-from kern.models import Rolle
+from kern.models import Konto, Protokolleintrag, Rolle, Systemeinstellungen
+
+from .conftest import angemeldet as eingeloggt
 
 pytestmark = pytest.mark.django_db
 
@@ -16,8 +21,40 @@ def angemeldet(konto, feiern):
     return c
 
 
-def test_standard_ist_aus(konten):
-    assert konten[Rolle.MITARBEITER].feier_animation is False
+def test_standard_ist_an(konten):
+    assert Systemeinstellungen.laden().feier_animation_standard is True
+    assert konten[Rolle.MITARBEITER].feier_animation is True
+
+
+@pytest.mark.parametrize("vorgabe", [True, False])
+def test_neues_konto_uebernimmt_vorgabe(bereich_a, vorgabe):
+    Systemeinstellungen.objects.update_or_create(pk=1, defaults={"feier_animation_standard": vorgabe})
+    konto = Konto.objects.anlegen("neu@example.test", anzeigename="Person 50", bereich=bereich_a)
+    konto.refresh_from_db()
+    assert konto.feier_animation is vorgabe
+
+
+def test_vorgabe_aendert_bestehende_konten_nicht(konten):
+    konto = konten[Rolle.MITARBEITER]
+    eingeloggt(konten[Rolle.ADMIN]).post("/einstellungen/allgemein/", {"feld": "feier_animation_standard"})
+    assert Systemeinstellungen.laden().feier_animation_standard is False
+    konto.refresh_from_db()
+    assert konto.feier_animation is True
+    eintrag = Protokolleintrag.objects.get(objekt_typ="einstellungen", aktion="geaendert")
+    assert eintrag.daten == {"feier_animation_standard": [True, False]}
+
+
+def test_vorgabe_nur_fuer_admin(konten):
+    antwort = eingeloggt(konten[Rolle.BEREICHSLEITUNG]).post("/einstellungen/allgemein/", {"feld": "feier_animation_standard"})
+    assert antwort.status_code == 403
+    assert Systemeinstellungen.laden().feier_animation_standard is True
+
+
+def test_datenmigration_schaltet_alle_konten_ein(konten):
+    Konto.objects.update(feier_animation=False)
+    migration = importlib.import_module("kern.migrations.0014_feier_animation_standard")
+    migration.alle_konten_feiern(apps, None)
+    assert set(Konto.objects.values_list("feier_animation", flat=True)) == {True}
 
 
 def test_htmx_ausloeser_nur_wenn_eingeschaltet(konten, aufgabe):

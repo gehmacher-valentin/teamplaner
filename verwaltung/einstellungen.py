@@ -227,7 +227,8 @@ def darstellung_speichern(request):
 
 @erfordert(rechte.darf_systemeinstellungen)
 def allgemein(request):
-    """Globale Einstellungen, alle speichern sofort: Organisationsname, Tagesfreigabe, E-Mail-Versand."""
+    """Globale Einstellungen, alle speichern sofort: Organisationsname, Tagesfreigabe, E-Mail-Versand,
+    Feieranimation für neue Konten."""
     objekt = Systemeinstellungen.laden()
     if request.method == "POST":
         feld = request.POST.get("feld")
@@ -235,7 +236,7 @@ def allgemein(request):
             wert = " ".join(request.POST.get("wert", "").split())
             if len(wert) > Systemeinstellungen._meta.get_field(feld).max_length:
                 return HttpResponse(status=400)
-        elif feld == "freigabe_zeile" or (feld == "mail_versand" and mail_eingerichtet()):
+        elif feld in {"freigabe_zeile", "feier_animation_standard"} or (feld == "mail_versand" and mail_eingerichtet()):
             wert = request.POST.get("an") == "1"
         else:
             return HttpResponse(status=400)
