@@ -125,7 +125,8 @@ datenspalten() {
        where table_schema = 'public' and table_type = 'BASE TABLE'
          and table_name not in ('django_migrations', 'django_content_type', 'django_session', 'auth_permission', 'kern_protokolleintrag')
          and table_name not like 'axes\\_%'
-         and (table_name, column_name) not in (('kern_konto', 'rolle'), ('kern_konto', 'last_login'))
+         and (table_name, column_name) not in (('kern_konto', 'rolle'), ('kern_konto', 'last_login'),
+                                               ('kern_konto', 'feier_animation'))
        group by table_name order by table_name"
 }
 datenstand() {
