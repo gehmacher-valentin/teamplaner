@@ -1423,7 +1423,8 @@ dialog::backdrop { background: var(--backdrop); }
 /* Bild-Anhänge im Overlay (lib/lightbox.ts): ganzer Bildschirm, dunkel, in beiden Farbschemata gleich */
 dialog.lightbox {
   width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border-radius: 0; box-shadow: none;
-  background: rgba(12, 14, 13, 0.94); color: #f4f5f2; display: flex; flex-direction: column; overflow: hidden;
+  /* deckend, sonst zeichnet iOS 26 oben weich */
+  background: #0c0e0d; color: #f4f5f2; display: flex; flex-direction: column; overflow: hidden;
 }
 dialog.lightbox:not([open]) { display: none; }
 dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
@@ -1433,7 +1434,7 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
   position: relative; z-index: 1;
 }
 .lightbox__titel { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
-.lightbox__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.lightbox__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .lightbox__position { flex: none; font-size: 13px; color: #b9c0bb; font-variant-numeric: tabular-nums; }
 .lightbox__aktionen { display: flex; align-items: center; gap: 2px; flex: none; }
 .lightbox__knopf {
@@ -1460,7 +1461,8 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 .lightbox__pfeil[hidden] { display: none; }
 @media (max-width: 640px) {
   .lightbox__kopf { padding-left: 12px; gap: 6px; }
-  .lightbox__titel { flex-direction: column; gap: 0; }
+  /* stretch: sonst läuft der Name unter die Knöpfe */
+  .lightbox__titel { flex-direction: column; align-items: stretch; gap: 0; }
   .lightbox__knopf { width: 36px; height: 36px; }
   .lightbox__pfeil { width: 36px; height: 52px; }
   .lightbox__buehne { padding: 0 0 8px; }
@@ -1973,7 +1975,7 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 .symbol-gedaempft { color: var(--text-3); flex: none; }
 .symbol-griff { color: var(--symbol); flex: none; }
 
-/* Als App auf dem Home-Bildschirm (viewport-fit=cover, Statusleiste durchscheinend): Kopfzeile unter
+/* Als App auf dem Home-Bildschirm (viewport-fit=cover): Kopfzeile unter
    Statusleiste und Kamera-Aussparung, Inhalt frei von Rändern und Home-Leiste. Im Browser sind alle
    env()-Abstände 0, dort ändert sich nichts. Am Ende der Datei, damit es die Regeln für das Handy schlägt. */
 @supports (padding: max(0px)) {
