@@ -28,11 +28,8 @@ test("Feieranimation: alle Figuren ansehen, Einhorn galoppiert per Lottie", asyn
 test("Feieranimation: Abhaken feiert, auch bei „Bewegung reduzieren“ voll animiert", async ({ seiteFuer }) => {
   const seite = await seiteFuer("mitarbeit");
   await seite.goto("/einstellungen/darstellung/");
-  const schalter = seite.getByRole("switch", { name: "Feieranimation beim Abhaken" });
-  await expect(schalter).not.toBeChecked();
-  const gespeichert = seite.waitForResponse((a) => a.url().endsWith("/einstellungen/darstellung/speichern/"));
-  await schalter.check();
-  await gespeichert;
+  // Standard an (#130)
+  await expect(seite.getByRole("switch", { name: "Feieranimation beim Abhaken" })).toBeChecked();
 
   await seite.goto("/meine-aufgaben/");
   const zeile = seite.locator("#karte-mir .zugewiesen__zeile", { hasText: "Regal Lager" });
@@ -43,11 +40,7 @@ test("Feieranimation: Abhaken feiert, auch bei „Bewegung reduzieren“ voll an
   await expect(feier).not.toHaveClass(/feier--ruhig/);
   await expect(feier, "Feier verschwindet wieder").toHaveCount(0, { timeout: 8000 });
 
-  // Aufräumen: Aufgabe wieder offen, Animation wieder aus
+  // Aufräumen: Aufgabe wieder offen
   await zeile.getByRole("button", { name: /Als offen markieren/ }).click();
   await expect(zeile).not.toHaveClass(/zugewiesen__zeile--erledigt/);
-  await seite.goto("/einstellungen/darstellung/");
-  const aus = seite.waitForResponse((a) => a.url().endsWith("/einstellungen/darstellung/speichern/"));
-  await seite.getByRole("switch", { name: "Feieranimation beim Abhaken" }).uncheck();
-  await aus;
 });
