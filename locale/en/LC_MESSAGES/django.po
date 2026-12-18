@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Teamplaner\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 23:34+0100\n"
+"POT-Creation-Date: 2026-12-19 00:25+0100\n"
 "PO-Revision-Date: 2026-10-21 21:10+0200\n"
 "Last-Translator: Teamplaner\n"
 "Language-Team: English\n"
@@ -1110,19 +1110,17 @@ msgstr "Dependency"
 msgid "Abhängigkeiten"
 msgstr "Dependencies"
 
-#: projekte/models.py:307 projekte/models.py:322 projekte/wochenbericht.py:367
+#: projekte/models.py:307 projekte/models.py:322 projekte/wochenbericht.py:370
 #: templates/base.html:80 templates/kern/einst_wochenbericht.html:3
 #: templates/kern/einst_wochenbericht.html:5
 #: templates/kern/einst_wochenbericht.html:6
 #: templates/projekte/wochenbericht.html:3
 #: templates/projekte/wochenbericht.html:12 verwaltung/einstellungen.py:68
 #: zusammenarbeit/models.py:162
-#| msgid "Nicht eingerichtet"
 msgid "Wochenbericht"
 msgstr "Weekly report"
 
 #: projekte/models.py:309 verwaltung/einstellungen.py:239
-#| msgid "keine E-Mail"
 msgid "Webansicht und E-Mail"
 msgstr "Web view and email"
 
@@ -1131,7 +1129,6 @@ msgid "Wochentage"
 msgstr "Weekdays"
 
 #: projekte/models.py:314 templates/kern/einst_wochenbericht.html:34
-#| msgid "Neue Projekte automatisch aufnehmen"
 msgid "Neue Projekte automatisch einschließen"
 msgstr "Include new projects automatically"
 
@@ -1144,7 +1141,6 @@ msgid "Verschobene Fälligkeiten"
 msgstr "Postponed due dates"
 
 #: projekte/models.py:323
-#| msgid "Nicht eingerichtet"
 msgid "Wochenberichte"
 msgstr "Weekly reports"
 
@@ -1365,42 +1361,34 @@ msgid "Erledigt"
 msgstr "Done"
 
 #: projekte/wochenbericht.py:112
-#| msgid "Erledigt"
 msgid "erledigt"
 msgstr "completed"
 
 #: projekte/wochenbericht.py:113
-#| msgid "angelegt"
 msgid "Neu angelegt"
 msgstr "Newly created"
 
 #: projekte/wochenbericht.py:113
-#| msgid "angelegt"
 msgid "neu angelegt"
 msgstr "newly created"
 
 #: projekte/wochenbericht.py:114
-#| msgid "Überfällig"
 msgid "überfällig"
 msgstr "overdue"
 
 #: projekte/wochenbericht.py:115
-#| msgid "Erneut versuchen"
 msgid "verschoben"
 msgstr "postponed"
 
 #: projekte/wochenbericht.py:116
-#| msgid "Wieder öffnen"
 msgid "Wieder geöffnet"
 msgstr "Reopened"
 
 #: projekte/wochenbericht.py:116
-#| msgid "Wieder öffnen"
 msgid "wieder geöffnet"
 msgstr "reopened"
 
 #: projekte/wochenbericht.py:117
-#| msgid "gelöscht"
 msgid "Gelöscht"
 msgstr "Deleted"
 
@@ -1409,42 +1397,39 @@ msgstr "Deleted"
 msgid "gelöscht"
 msgstr "deleted"
 
-#: projekte/wochenbericht.py:314
-#| msgid "hat „%(t)s“ erledigt."
+#: projekte/wochenbericht.py:322
+#, python-format
 msgid "%(n)s erledigt"
 msgstr "%(n)s completed"
 
-#: projekte/wochenbericht.py:316
-#| msgid "Alle Änderungen"
+#: projekte/wochenbericht.py:324
 msgid "keine Änderungen"
 msgstr "no changes"
 
-#: projekte/wochenbericht.py:318
-#| msgid "Überfällig"
+#: projekte/wochenbericht.py:326
+#, python-format
 msgid "%(n)s überfällig"
 msgstr "%(n)s overdue"
 
-#: projekte/wochenbericht.py:319
+#: projekte/wochenbericht.py:327
 #, python-format
 msgid "Wochenbericht: %(kurz)s (%(zeitraum)s)"
 msgstr "Weekly report: %(kurz)s (%(zeitraum)s)"
 
-#: projekte/wochenbericht.py:340 projekte/wochenbericht.py:344
-#| msgid "Nicht zugewiesen"
+#: projekte/wochenbericht.py:343 projekte/wochenbericht.py:347
 msgid "nicht zugewiesen"
 msgstr "not assigned"
 
-#: projekte/wochenbericht.py:341 projekte/wochenbericht.py:345
-#| msgid "bis %(datum)s"
+#: projekte/wochenbericht.py:344 projekte/wochenbericht.py:348
+#, python-format
 msgid "fällig %(datum)s"
 msgstr "due %(datum)s"
 
-#: projekte/wochenbericht.py:342 templates/projekte/wochenbericht.html:61
-#| msgid "Abhängigkeit"
+#: projekte/wochenbericht.py:345 templates/projekte/wochenbericht.html:61
 msgid "ohne Fälligkeit"
 msgstr "no due date"
 
-#: projekte/wochenbericht.py:348 projekte/wochenbericht.py:351
+#: projekte/wochenbericht.py:351 projekte/wochenbericht.py:354
 #: templates/kern/protokoll.html:36 templates/kern/protokoll.html:51
 #: templates/projekte/_aufgabe_detail.html:111
 #: templates/projekte/wochenbericht.html:58
@@ -1454,37 +1439,36 @@ msgstr "no due date"
 msgid "System"
 msgstr "System"
 
-#: projekte/wochenbericht.py:349
+#: projekte/wochenbericht.py:352
 #, python-format
 msgid "%(n)s× verschoben, zuletzt %(wer)s"
 msgstr "postponed %(n)s×, last by %(wer)s"
 
-#: projekte/wochenbericht.py:371 templates/mail/wochenbericht.html:24
+#: projekte/wochenbericht.py:374 templates/mail/wochenbericht.html:24
 msgid "Keine Änderungen in den letzten 7 Tagen."
 msgstr "No changes in the last 7 days."
 
-#: projekte/wochenbericht.py:372
+#: projekte/wochenbericht.py:375
 #, python-format
 msgid "Projekte & Filter anpassen: %(link)s"
 msgstr "Adjust projects & filters: %(link)s"
 
-#: projekte/wochenbericht.py:380
-#| msgid "gelöscht"
+#: projekte/wochenbericht.py:383
 msgid "(gelöscht)"
 msgstr "(deleted)"
 
-#: projekte/wochenbericht.py:384
+#: projekte/wochenbericht.py:387
 #, python-format
 msgid "Wochenbericht in Tagora öffnen: %(link)s"
 msgstr "Open the weekly report in Tagora: %(link)s"
 
-#: projekte/wochenbericht.py:385
-#| msgid "E-Mail-Einstellungen ändern: %(link)s"
+#: projekte/wochenbericht.py:388
+#, python-format
 msgid "Projekte & Filter ändern: %(link)s"
 msgstr "Change projects & filters: %(link)s"
 
-#: projekte/wochenbericht.py:386
-#| msgid "E-Mail-Einstellungen ändern: %(link)s"
+#: projekte/wochenbericht.py:389
+#, python-format
 msgid "Zustellung ändern: %(link)s"
 msgstr "Change delivery: %(link)s"
 
@@ -1825,7 +1809,7 @@ msgid "Keine"
 msgstr "None"
 
 #: templates/kern/_wochenbericht_projekte.html:14
-#| msgid "Projektleitung"
+#, python-format
 msgid "Projektleitung %(name)s"
 msgstr "Project lead %(name)s"
 
@@ -2396,23 +2380,19 @@ msgid "Grafiken der Feieranimation: Fluent Emoji von Microsoft (MIT-Lizenz), Ein
 msgstr "Celebration graphics: Fluent Emoji by Microsoft (MIT license), unicorn “Unicorn Rainbow” by Praveen Singh (LottieFiles, Lottie Simple License)."
 
 #: templates/kern/einst_wochenbericht.html:7
-#| msgid "Noch keine Ansichten."
 msgid "Wochenbericht einschalten"
 msgstr "Turn on weekly report"
 
 #: templates/kern/einst_wochenbericht.html:10
 #: templates/kern/einst_wochenbericht.html:15
-#| msgid "Bestellung"
 msgid "Zustellung"
 msgstr "Delivery"
 
 #: templates/kern/einst_wochenbericht.html:22
-#| msgid "E-Mail ändern"
 msgid "E-Mail an diesen Tagen"
 msgstr "Email on these days"
 
 #: templates/kern/einst_wochenbericht.html:40
-#| msgid "Unteraufgaben ein- oder ausblenden"
 msgid "Unteraufgaben einbeziehen"
 msgstr "Include subtasks"
 
@@ -2898,12 +2878,10 @@ msgid "Wochenbericht in Tagora öffnen"
 msgstr "Open the weekly report in Tagora"
 
 #: templates/mail/wochenbericht.html:54
-#| msgid "Projekt entfernt"
 msgid "Projekte & Filter ändern"
 msgstr "Change projects & filters"
 
 #: templates/mail/wochenbericht.html:54
-#| msgid "E-Mail-Einstellungen ändern"
 msgid "Zustellung ändern"
 msgstr "Change delivery"
 
@@ -3222,8 +3200,8 @@ msgid "Link teilen"
 msgstr "Share link"
 
 #: templates/projekte/_detail_kopf.html:17
-msgid "Link kopiert"
-msgstr "Link copied"
+msgid "Link in die Zwischenablage kopiert"
+msgstr "Link copied to clipboard"
 
 #: templates/projekte/_detail_kopf.html:21
 msgid "Aufgabe mit allen Einteilungen, Kommentaren und Anhängen löschen?"
@@ -3438,7 +3416,6 @@ msgid "Keine Kommentare gefunden."
 msgstr "No comments found."
 
 #: templates/projekte/wochenbericht.html:13
-#| msgid "Freie Tage"
 msgid "Letzte 7 Tage"
 msgstr "Last 7 days"
 
@@ -3448,20 +3425,17 @@ msgid "<time class=\"mono wb-zeit\" datetime=\"%(beginn_iso)s\">%(beginn)s</time
 msgstr "<time class=\"mono wb-zeit\" datetime=\"%(beginn_iso)s\">%(beginn)s</time> until now"
 
 #: templates/projekte/wochenbericht.html:13
-#| msgid "%(n)s Person"
-#| msgid_plural "%(n)s Personen"
+#, python-format
 msgid "%(n)s Projekt"
 msgid_plural "%(n)s Projekte"
 msgstr[0] "%(n)s project"
 msgstr[1] "%(n)s projects"
 
 #: templates/projekte/wochenbericht.html:21
-#| msgid "Keine Projekte."
 msgid "Keine Projekte ausgewählt."
 msgstr "No projects selected."
 
 #: templates/projekte/wochenbericht.html:21
-#| msgid "Datei auswählen"
 msgid "Projekte auswählen"
 msgstr "Select projects"
 
@@ -3474,7 +3448,6 @@ msgid "Stand jetzt"
 msgstr "As of now"
 
 #: templates/projekte/wochenbericht.html:43
-#| msgid "Erledigt"
 msgid "Erledigt von"
 msgstr "Completed by"
 
@@ -3483,17 +3456,14 @@ msgid "Wann"
 msgstr "When"
 
 #: templates/projekte/wochenbericht.html:44
-#| msgid "angelegt"
 msgid "Angelegt"
 msgstr "Created"
 
 #: templates/projekte/wochenbericht.html:46
-#| msgid "Fällig"
 msgid "Fälligkeit"
 msgstr "Due date"
 
 #: templates/projekte/wochenbericht.html:46
-#| msgid "Zuletzt erledigt"
 msgid "Zuletzt verschoben"
 msgstr "Last postponed"
 
@@ -3502,30 +3472,27 @@ msgid "Von wem, wann"
 msgstr "By whom, when"
 
 #: templates/projekte/wochenbericht.html:55
-#| msgid "Installiert: Tagora <span class=\"mono\">%(version)s</span>"
+#, python-format
 msgid "war erledigt am <span class=\"mono\">%(datum)s</span>"
 msgstr "was completed on <span class=\"mono\">%(datum)s</span>"
 
 #: templates/projekte/wochenbericht.html:61
-#| msgid "Fällig"
 msgid "fällig"
 msgstr "due"
 
 #: templates/projekte/wochenbericht.html:65
-#| msgid "%(n)s Tag"
-#| msgid_plural "%(n)s Tage"
+#, python-format
 msgid "seit %(n)s Tag"
 msgid_plural "seit %(n)s Tagen"
 msgstr[0] "for %(n)s day"
 msgstr[1] "for %(n)s days"
 
 #: templates/projekte/wochenbericht.html:69
-#| msgid "aus"
 msgid "auf"
 msgstr "to"
 
 #: templates/projekte/wochenbericht.html:69
-#| msgid "%(name)s verschieben"
+#, python-format
 msgid "%(n)s× verschoben"
 msgstr "postponed %(n)s×"
 
@@ -3689,7 +3656,6 @@ msgid "Gespeichert"
 msgstr "Saved"
 
 #: verwaltung/einstellungen.py:239
-#| msgid "Neue Ansicht"
 msgid "Nur Webansicht"
 msgstr "Web view only"
 

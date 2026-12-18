@@ -3,6 +3,7 @@ import { uebersetzer } from "./i18n";
 
 const de = {
   kopiert: "Kopiert",
+  kopieren_fehlgeschlagen: "Kopieren nicht möglich. Link zum Kopieren: {link}",
   platzhalter: "Platzhalter",
   formatierung: "Formatierung",
   beschreibung: "Beschreibung",
@@ -88,6 +89,7 @@ const de = {
 
 const en = {
   kopiert: "Copied",
+  kopieren_fehlgeschlagen: "Could not copy. Link to copy: {link}",
   platzhalter: "placeholder",
   formatierung: "Formatting",
   beschreibung: "Description",
