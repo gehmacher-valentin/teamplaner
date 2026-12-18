@@ -388,6 +388,7 @@ def _feld_wert(aufgabe, feld, roh):
     """Prüft einen einzelnen Feldwert der Detailseite: Pflicht, Länge, Zahl ab 0, Fälligkeit nicht vor dem Beginn."""
     roh = roh.strip() if feld != "beschreibung" else roh
     if feld == "titel":
+        roh = re.sub(r"\s*[\r\n]+\s*", " ", roh)  # einzeilig, auch wenn das Feld umbricht (#136)
         if not roh:
             raise _Ungueltig(_("Bitte einen Titel eingeben."))
         if len(roh) > 300:

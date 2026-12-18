@@ -959,11 +959,13 @@ legend { font-size: 13px; font-weight: 600; color: var(--text-2); padding: 0 4px
 .eigenschaften dt { color: var(--text-3); }
 .eigenschaften dd { margin: 0; min-width: 0; }
 /* Aufgabendetail: Felder direkt bearbeitbar, sehen aus wie Text, bis man darüberfährt */
-.detail__titel { font-size: 28px; }
-/* Doppelte Klasse schlägt die allgemeine Regel für input[type="text"] (Schriftgröße, Höhe, Rand) */
+.detail__titel { font-size: 28px; overflow-wrap: anywhere; }
+/* Doppelte Klasse schlägt die allgemeine Regel für Textfelder (Schriftgröße, Höhe, Rand). Mehrzeilig,
+   damit lange Titel umbrechen statt abgeschnitten zu werden; so hoch wie der Inhalt (#136) */
 .titel-eingabe.titel-eingabe {
-  width: calc(100% + 14px); font: inherit; font-weight: 700; color: inherit; height: auto; padding: 2px 6px; margin: -3px -7px;
-  border: 1px solid transparent; border-radius: var(--radius); background: transparent;
+  display: block; width: calc(100% + 14px); font: inherit; font-weight: 700; line-height: inherit; color: inherit;
+  height: auto; min-height: 0; padding: 2px 6px; margin: -3px -7px; resize: none; overflow: hidden; overflow-wrap: anywhere;
+  field-sizing: content; border: 1px solid transparent; border-radius: var(--radius); background: transparent;
 }
 .detailfeld__form { display: contents; }
 .eigenschaften .detailfeld select, .eigenschaften .detailfeld input[type="date"], .eigenschaften .detailfeld .personenwahl {

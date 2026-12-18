@@ -25,6 +25,7 @@ def feld(client, aufgabe, name, wert, version=None, **extra):
 
 @pytest.mark.parametrize("name, wert, erwartet", [
     ("titel", "  Verkleidung montieren  ", "Verkleidung montieren"),
+    ("titel", "Verkleidung\r\n  montieren\nund prüfen", "Verkleidung montieren und prüfen"),  # einzeilig (#136)
     ("beginn_am", MO.isoformat(), MO),
     ("faellig_am", MI.isoformat(), MI),
     ("schaetzung_personentage", "2,5", 2.5),
@@ -70,7 +71,7 @@ def test_gleichzeitige_aenderung_wird_gemeldet(client_fuer, konten, aufgabe):
     feld(client_fuer(konten[BL]), aufgabe, "titel", "Von der Bereichsleitung")
     antwort = feld(client_fuer(konten[P]), aufgabe, "titel", "Veraltet", version=aufgabe.version)
     inhalt = antwort.content.decode()
-    assert "Inzwischen von jemand anderem geändert" in inhalt and 'value="Von der Bereichsleitung"' in inhalt
+    assert "Inzwischen von jemand anderem geändert" in inhalt and '>Von der Bereichsleitung</textarea>' in inhalt
     assert Aufgabe.objects.get(pk=aufgabe.pk).titel == "Von der Bereichsleitung"
 
 
@@ -105,6 +106,13 @@ def test_detailseite_ohne_bearbeiten_ansicht(client_fuer, konten, aufgabe):
         assert f'id="eingabe-{feldname}"' in seite
     assert 'data-editor="eingabe-beschreibung"' in seite
     assert ">Bearbeiten<" not in seite and ">Abbrechen<" not in seite
+
+
+def test_langer_titel_bricht_um(client_fuer, konten, aufgabe):
+    """Mehrzeiliges Feld statt einzeiliger Eingabe, damit lange Titel umbrechen (#136)."""
+    seite = client_fuer(konten[P]).get(f"/aufgaben/{aufgabe.pk}/").content.decode()
+    assert '<textarea id="eingabe-titel" name="wert" class="titel-eingabe" rows="1" maxlength="300" required' in seite
+    assert "data-einzeilig" in seite and f">{aufgabe.titel}</textarea>" in seite
 
 
 def test_unteraufgabe_ohne_abschnitt_feld(client_fuer, konten, aufgabe):
