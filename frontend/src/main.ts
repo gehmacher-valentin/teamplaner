@@ -19,6 +19,7 @@ import { initBestaetigen } from "./lib/dialog";
 import { initErwaehnungen } from "./lib/erwaehnungen";
 import { initFeiern } from "./lib/feiern";
 import { initFreigaben } from "./lib/freigaben";
+import { initHtmxFehler } from "./lib/htmxfehler";
 import { initInline, mitwachsen, verpassteAenderungenNachholen } from "./lib/inline";
 import { initInstallieren } from "./lib/installieren";
 import { initLightbox } from "./lib/lightbox";
@@ -259,9 +260,8 @@ document.addEventListener("click", (event) => {
   }
 });
 
-// Fehlgeschlagene HTMX-Anfragen (Server- oder Netzfehler) als Toast, statt still nichts zu tun
-document.addEventListener("htmx:responseError", () => toast(t("speichern_fehlgeschlagen"), { art: "fehler" }));
-document.addEventListener("htmx:sendError", () => toast(t("speichern_fehlgeschlagen"), { art: "fehler" }));
+// Fehlgeschlagene HTMX-Anfragen (Server- oder Netzfehler) als Toast, Hintergrundabfragen still (#149)
+initHtmxFehler();
 
 // Formulare mit data-nach-erfolg-leeren nach erfolgreichem HTMX-Absenden leeren (neue Bestellzeile)
 document.addEventListener("htmx:afterRequest", (event) => {
