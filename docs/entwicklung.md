@@ -111,7 +111,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_push.py` | Web Push: Verschlüsselung gegen das Beispiel aus RFC 8291, VAPID-Signatur, nur bekannte Push-Dienste, Geräte je Sitzung, Versand und Fehler, Abmelden, Service Worker, Seite ohne Netz |
 | `tests/test_feiern.py`, `tests/test_foto.py` | Feieranimation, Profilfoto |
 | `tests/test_tagesfreigabe.py` | Zeile „Tagesfreigabe“: eigenes Recht (Haken am Konto, nur Admin vergibt ihn, nur mit Teamplaner-Zugang), Protokoll, Stufen, Name, Ein- und Ausschalten |
-| `tests/test_notizen.py`, `tests/test_bestellungen.py` | Notizen (Sichtbarkeit, Ordnerrechte als Funktion und über HTTP, Schreibzugriffe auf Fremdes, Markdown, Längengrenze und Frist der Umwandlung) und Bestellungen (Prio, Liefertermin und Warnung, „bestellt“ ausfüllen, Lieferanten-Vorschläge) |
+| `tests/test_notizen.py`, `tests/test_bestellungen.py` | Notizen (Sichtbarkeit, Ordnerrechte als Funktion und über HTTP, Schreibzugriffe auf Fremdes, Freigabe nicht ohne Person mit Verwaltungsrecht und Rückfrage beim Austragen, Markdown, Längengrenze und Frist der Umwandlung) und Bestellungen (Prio, Liefertermin und Warnung, „bestellt“ ausfüllen, Lieferanten-Vorschläge) |
 | `tests/test_heic.py` | HEIC-Fotos werden zu JPEG (Anhänge, Notiz-Anhänge, Profilfoto), Testbild in `tests/daten/` |
 | `tests/test_kein_cache.py` | Notiz-Seiten, Notiz- und Aufgaben-Anhänge mit `Cache-Control: no-store`, Abmelden leert den Browser-Cache (`Clear-Site-Data`) |
 | `tests/test_lightbox.py` | Nur Bild-Anhänge tragen `data-lightbox` für das Overlay (Aufgaben und Notizen), PDFs und andere Dateien nicht |

@@ -12,8 +12,13 @@
       {% include "teile/feld.html" with feld=form.name %}
       {% include "teile/bereichsauswahl.html" with feld=form.bereiche %}
       {% include "teile/personenauswahl.html" with feld=form.mitglieder %}
+      {% if form.non_field_errors %}<ul class="fehlerliste" role="alert">{% for f in form.non_field_errors %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+      {% if ohne_mich %}
+      <div class="meldung meldung--warning" role="alert">{% translate "Sie sehen den Ordner danach nicht mehr." %}</div>
+      <input type="hidden" name="ohne_mich" value="1">
+      {% endif %}
       <div class="formular__aktionen">
-        <button type="submit" class="knopf knopf--primaer">{% translate "Speichern" %}</button>
+        <button type="submit" class="knopf knopf--primaer">{% if ohne_mich %}{% translate "Trotzdem speichern" %}{% else %}{% translate "Speichern" %}{% endif %}</button>
         <a class="knopf" href="{% if bearbeitet %}{% url 'notizordner' bearbeitet.pk %}{% else %}{% url 'notizen' %}{% endif %}">{% translate "Abbrechen" %}</a>
       </div>
     </form>
