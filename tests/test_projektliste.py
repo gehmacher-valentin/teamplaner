@@ -59,6 +59,17 @@ def test_navigation_projekte_ueberschrift_und_neu_knopf(konten):
     assert 'href="/projekte/neu/"' not in angemeldet(konten[M]).get("/meine-aufgaben/").content.decode()
 
 
+def test_navigation_zeigt_alle_projekte(konten):
+    """Keine Obergrenze: die Projektliste der Seitennavigation scrollt (#96, #148)."""
+    for i in range(30):
+        Projekt.objects.create(name=f"Projekt {i:02d}")
+    seite = angemeldet(konten[P]).get("/meine-aufgaben/").content.decode()
+    liste = seite[seite.index("data-projektliste"):]
+    liste = liste[:liste.index("</div>")]
+    assert all(f">Projekt {i:02d}<" in liste for i in range(30))
+    assert liste.index(">Projekt 00<") < liste.index(">Projekt 29<")
+
+
 def test_mitglieder_als_kaestchen_mit_suche(konten, person_a):
     seite = angemeldet(konten[P]).get("/projekte/neu/").content.decode()
     assert "data-personenauswahl" in seite and 'type="checkbox" name="mitglieder"' in seite
