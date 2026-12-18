@@ -38,6 +38,7 @@ import { initSuchvorschlaege } from "./lib/suchvorschlaege";
 import { initToasts, toast } from "./lib/toast";
 import { initUnteraufgaben } from "./lib/unteraufgaben";
 import { initVorschlaege } from "./lib/vorschlaege";
+import { kopieren as inZwischenablage } from "./lib/zwischenablage";
 import { csrfToken, zurAnmeldung } from "./lib/csrf";
 import { t } from "./lib/texte";
 
@@ -213,7 +214,8 @@ document.addEventListener("click", (event) => {
   const kopieren = ziel.closest<HTMLElement>("[data-kopieren]");
   if (kopieren) {
     const text = kopieren.dataset.kopieren!;
-    navigator.clipboard?.writeText(text).then(() => {
+    void inZwischenablage(text).then((ok) => {
+      if (!ok) return;
       const vorher = kopieren.textContent;
       kopieren.textContent = kopieren.dataset.kopiertText ?? t("kopiert");
       setTimeout(() => (kopieren.textContent = vorher), 1500);
@@ -226,7 +228,10 @@ document.addEventListener("click", (event) => {
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       navigator.share({ url }).catch(() => {});
     } else {
-      navigator.clipboard?.writeText(url).then(() => toast(teilen.dataset.kopiertText ?? t("kopiert")));
+      // Auch ohne Clipboard-API (HTTP, LAN-Adresse); geht gar nichts, steht der Link im Toast (#135)
+      void inZwischenablage(url).then((ok) =>
+        ok ? toast(teilen.dataset.kopiertText ?? t("kopiert"))
+          : toast(t("kopieren_fehlgeschlagen", { link: url }), { art: "fehler" }));
     }
   }
   // Kommentare: Verlaufseinträge ein- und ausblenden (Aufgabendetail, nicht gespeichert)

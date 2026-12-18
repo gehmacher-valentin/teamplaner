@@ -76,3 +76,11 @@ test("Aufgabe: anlegen, in der Seitenleiste bearbeiten, erwähnen, Anhang, Poste
   const meldung = erwaehnt.locator("main").getByText(`${TITEL} Nord`).first();
   await expect(meldung).toBeVisible();
 });
+
+test("Link teilen am PC: kopiert den Link und meldet es als Toast (#135)", async ({ seiteFuer }) => {
+  const seite = await seiteFuer("planer");
+  await seite.goto("/aufgaben/1/");
+  await seite.getByRole("button", { name: "Link teilen" }).first().click();
+  await expect(seite.locator("#toasts .toast--erfolg", { hasText: "Link in die Zwischenablage kopiert" })).toBeVisible();
+  await expect(seite.locator("#toasts .toast--fehler")).toHaveCount(0);
+});
