@@ -140,6 +140,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_notizen_gemeinsam.py` | Notizen gemeinsam bearbeiten: Yjs-Änderungen speichern, nachholen und zusammenfassen, Anwesenheit, Stream (nur diese Notiz, endet ohne Freigabe), Rechte wie beim Bearbeiten |
 | `tests/test_editor_formatierung.py` | Formatierung aus dem Editor: Überschriften, Schriftfarbe und Marker, Bereinigung der Beschreibungen (HTML) und Anzeige der Notizen (Markdown) |
 | `tests/test_faelligkeit.py` | Fälligkeiten als „Gestern“, „Heute“, „Morgen“, überschrittene Termine rot, in Anzeige und Datumsfeldern |
+| `tests/test_datum_leeren.py` | ×-Knopf an nicht verpflichtenden Datumsfeldern (Beginn, Fällig, Enddatum der Wiederholung, Bestellungen, Kalender), nicht bei Pflichtfeldern und der Fälligkeit wiederkehrender Aufgaben |
 | `tests/test_mail_sammeln.py` | Benachrichtigungen innerhalb einer Minute als eine E-Mail, HTML-Teil der E-Mails |
 | `tests/test_wochenbericht.py` | Wochenbericht: Abschnitte aus dem Protokoll (erledigt, neu, überfällig, verschoben, wieder geöffnet, gelöscht), Zeitraum, Unteraufgaben mit Pfad, Filter, Projektauswahl mit neuen und archivierten Projekten, Rechte und Menüpunkt, Einstellungen, Versand um 6:00 an den gewählten Tagen, E-Mail mit und ohne Änderungen |
 | `frontend/src/teamplaner/*.test.ts` | Rasterlogik und Übersetzung im Browser |

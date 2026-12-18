@@ -8,7 +8,7 @@
   <form method="post" action="{% url 'einst_kalender' %}" class="karte--innen formular__zeile" novalidate>
     {% csrf_token %}
     <label class="feld feld--datum">{% translate "Von" %}<input type="date" name="von" value="{{ eingabe.von }}" required></label>
-    <label class="feld feld--datum">{% translate "Bis" %}<input type="date" name="bis" value="{{ eingabe.bis }}"></label>
+    <label class="feld feld--datum">{% translate "Bis" %}<span class="datumsfeld"{% if not eingabe.bis %} data-leer{% endif %}><input type="date" name="bis" value="{{ eingabe.bis }}">{% include "teile/datum_leeren.html" %}</span></label>
     <label class="feld feld--breit">{% translate "Bezeichnung" %}<input type="text" name="bezeichnung" value="{{ eingabe.bezeichnung }}" maxlength="100" required placeholder="{% translate 'z. B. Betriebsurlaub' %}"></label>
     <button type="submit" class="knopf knopf--primaer">{% translate "Eintragen" %}</button>
     {% if fehler %}<ul class="fehlerliste" role="alert"><li>{{ fehler }}</li></ul>{% endif %}

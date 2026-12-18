@@ -1887,6 +1887,21 @@ a.wb-titel:hover { color: var(--akzent); text-decoration: underline; }
   .wb-nur-mobil { display: inline; }
 }
 
+/* Datumsfeld mit ×-Knopf zum Leeren (teile/datum_leeren.html, lib/datumleeren.ts, #144). Nur auf
+   Touch-Geräten: dort (iOS) lässt sich ein Datumsfeld sonst nicht leeren, am Desktop geht es per Tastatur */
+.datumsfeld { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.datumsfeld > input, .datumsfeld > .datumswahl { flex: 1 1 auto; min-width: 0; }
+.datum-leeren { display: none; }
+@media (pointer: coarse) {
+  .datum-leeren {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--text-3);
+  }
+  .datum-leeren::after { content: ""; position: absolute; inset: -6px; } /* Tippziel 44 px */
+  .datumsfeld[data-leer] .datum-leeren { display: none; }
+  .eigenschaften .detailfeld .datumsfeld input[type="date"] { flex-shrink: 1; width: auto; }
+}
+
 /* ---------- Werkzeugleiste über Teamplaner, Kalender und Gantt ---------- */
 .tp-werkzeuge { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 8px; }
 .tp-werkzeuge select { min-width: 140px; }

@@ -78,7 +78,7 @@ Ein Feld der Aufgaben-Detailseite: direkt bearbeitbar, speichert beim Verlassen 
             </fieldset>
           {% endif %}
           <label class="wiederholung__bis">{% translate "bis" %}
-            <input type="date" name="bis" value="{{ regel.bis|default:'' }}" aria-label="{% translate 'Enddatum der Wiederholung' %}"></label>
+            <span class="datumsfeld"{% if not regel.bis %} data-leer{% endif %}><input type="date" name="bis" value="{{ regel.bis|default:'' }}" aria-label="{% translate 'Enddatum der Wiederholung' %}">{% include "teile/datum_leeren.html" %}</span></label>
         {% endif %}
       </div>
     </form>
