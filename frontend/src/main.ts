@@ -15,6 +15,7 @@ import htmx from "htmx.org";
 import { initAbhaken } from "./lib/abhaken";
 import { anhangfelderAbgleichen, initAnhangfelder } from "./lib/anhangfeld";
 import { initAufgabenBaum } from "./lib/aufgabenbaum";
+import { initDatumLeeren } from "./lib/datumleeren";
 import { initBestaetigen } from "./lib/dialog";
 import { initErwaehnungen } from "./lib/erwaehnungen";
 import { initFeiern } from "./lib/feiern";
@@ -289,3 +290,4 @@ document.addEventListener("change", (event) => {
 
 // Formulare mit data-bestaetigen fragen vor dem Absenden im eigenen Dialog nach (z. B. Löschen)
 initBestaetigen();
+initDatumLeeren();
