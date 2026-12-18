@@ -7,8 +7,8 @@ Ein Feld der Aufgaben-Detailseite: direkt bearbeitbar, speichert beim Verlassen 
   {% if darf_bearbeiten %}
     <form {% include "projekte/_detail_form.html" %}>
       <label class="sr-only" for="{{ eid }}">{% translate "Titel" %}</label>
-      <h1 class="detail__titel" aria-label="{{ aufgabe.titel }}"><input id="{{ eid }}" type="text" name="wert" class="titel-eingabe" maxlength="300" required data-inline
-        value="{% if eingabe is not None %}{{ eingabe }}{% else %}{{ aufgabe.titel }}{% endif %}"></h1>
+      {# Mehrzeilig angezeigt, damit lange Titel umbrechen; Enter speichert, Zeilenumbrüche werden zu Leerzeichen (#136) #}
+      <h1 class="detail__titel" aria-label="{{ aufgabe.titel }}"><textarea id="{{ eid }}" name="wert" class="titel-eingabe" rows="1" maxlength="300" required data-inline data-einzeilig data-mitwachsen>{% if eingabe is not None %}{{ eingabe }}{% else %}{{ aufgabe.titel }}{% endif %}</textarea></h1>
     </form>
   {% else %}<h1 class="detail__titel">{{ aufgabe.titel }}</h1>{% endif %}
   {% include "projekte/_detail_fehler.html" %}

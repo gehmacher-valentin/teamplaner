@@ -1,7 +1,8 @@
 /**
  * Felder, die beim Verlassen speichern (data-inline): Enter speichert, Esc stellt den gespeicherten
  * Wert wieder her – wie die Info-Zeile im Teamplaner. In mehrzeiligen Feldern macht Umschalt+Enter
- * einen Zeilenumbruch. Gespeichert wird über das change-Ereignis (hx-trigger="change"); mit
+ * einen Zeilenumbruch, außer mit data-einzeilig (Aufgabentitel: bricht nur in der Anzeige um).
+ * Gespeichert wird über das change-Ereignis (hx-trigger="change"); mit
  * data-enter-absenden schickt Enter stattdessen das Formular ab (neue Zeile in den Bestellungen).
  * Textfelder mit data-mitwachsen werden so hoch wie ihr Inhalt (wo CSS field-sizing fehlt).
  */
@@ -17,16 +18,26 @@ export function mitwachsen(wurzel: ParentNode) {
   wurzel.querySelectorAll<HTMLTextAreaElement>("textarea[data-mitwachsen]").forEach(anpassen);
 }
 
+/** Einzeilige Werte in einem mehrzeiligen Feld (data-einzeilig, z. B. der Aufgabentitel): eingefügte
+ * Zeilenumbrüche werden zu Leerzeichen, die Schreibmarke bleibt an ihrer Stelle. */
+export function einzeiligMachen(feld: HTMLTextAreaElement) {
+  if (!/[\r\n]/.test(feld.value)) return;
+  const vorMarke = feld.value.slice(0, feld.selectionStart ?? feld.value.length).replace(/\s*[\r\n]+\s*/g, " ");
+  feld.value = feld.value.replace(/\s*[\r\n]+\s*/g, " ");
+  feld.setSelectionRange(vorMarke.length, vorMarke.length);
+}
+
 export function initInline() {
-  if (!MITWACHSEN_PER_CSS) {
-    document.addEventListener("input", (event) => {
-      if (event.target instanceof HTMLTextAreaElement && event.target.matches("[data-mitwachsen]")) anpassen(event.target);
-    });
-  }
+  document.addEventListener("input", (event) => {
+    if (!(event.target instanceof HTMLTextAreaElement)) return;
+    if (event.target.matches("[data-einzeilig]")) einzeiligMachen(event.target);
+    if (!MITWACHSEN_PER_CSS && event.target.matches("[data-mitwachsen]")) anpassen(event.target);
+  });
   document.addEventListener("keydown", (event) => {
     const feld = event.target;
     if (!(feld instanceof HTMLInputElement || feld instanceof HTMLTextAreaElement) || !feld.matches("[data-inline]")) return;
-    if (event.key === "Enter" && !(feld instanceof HTMLTextAreaElement && event.shiftKey)) {
+    const einzeilig = feld.matches("[data-einzeilig]");
+    if (event.key === "Enter" && (einzeilig || !(feld instanceof HTMLTextAreaElement && event.shiftKey))) {
       event.preventDefault(); // kein Absenden des Formulars, gespeichert wird beim Verlassen
       if (feld.matches("[data-enter-absenden]")) feld.form?.requestSubmit();
       else feld.blur();
