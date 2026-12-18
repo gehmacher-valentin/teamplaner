@@ -237,9 +237,80 @@ def test_wer_anlegt_ist_immer_mitglied(konten, rolle):
     neu = Ordner.objects.get(name="Ohne mich")
     assert antwort.status_code == 302 and antwort["Location"] == f"/notizen/ordner/{neu.pk}/"
     assert set(neu.mitglieder.all()) == {konten[rolle], konten[BL]}
-    # Beim Bearbeiten darf man sich dagegen selbst austragen
+    # Beim Bearbeiten darf man sich dagegen selbst austragen, nach einer Rückfrage (#140)
     antwort = c.post(f"/notizen/ordner/{neu.pk}/bearbeiten/", {"name": "Ohne mich", "mitglieder": [konten[BL].pk]})
+    assert antwort.status_code == 200 and "Sie sehen den Ordner danach nicht mehr." in antwort.content.decode()
+    assert set(neu.mitglieder.all()) == {konten[rolle], konten[BL]}  # noch nichts gespeichert
+    antwort = c.post(f"/notizen/ordner/{neu.pk}/bearbeiten/",
+                     {"name": "Ohne mich", "mitglieder": [konten[BL].pk], "ohne_mich": "1"})
     assert antwort["Location"] == "/notizen/" and set(neu.mitglieder.all()) == {konten[BL]}
+
+
+# --- Freigabe nicht auf niemanden reduzieren (#140) ---
+
+MELDUNG = "Mindestens eine Person, die den Ordner verwalten darf, muss Zugriff behalten."
+
+
+def ordner_speichern(konto, ordner, **daten):
+    return angemeldet(konto).post(f"/notizen/ordner/{ordner.pk}/bearbeiten/", {"name": ordner.name, **daten})
+
+
+@pytest.mark.parametrize("daten", [
+    {},  # niemand mehr
+    {"mitglieder_nur_lesend": True},  # nur Lesende
+    {"leerer_bereich": True},  # nur ein Bereich ohne Personen
+])
+def test_freigabe_ohne_verwaltende_abgewiesen(konten, ordner, bereich_b, daten):
+    from .conftest import nichts_geaendert
+
+    post = {}
+    if daten.get("mitglieder_nur_lesend"):
+        post["mitglieder"] = [konten[L].pk]
+    if daten.get("leerer_bereich"):
+        post["bereiche"] = [bereich_b.pk]
+    vorher = set(ordner.mitglieder.all())
+    with nichts_geaendert(ordner):
+        antwort = ordner_speichern(konten[M], ordner, **post)
+    assert antwort.status_code == 200 and MELDUNG in antwort.content.decode()
+    assert set(ordner.mitglieder.all()) == vorher and not ordner.bereiche.exists()
+
+
+def test_admin_zaehlt_nicht_als_verwaltend(konten, ordner):
+    antwort = ordner_speichern(konten[M], ordner, mitglieder=[konten[A].pk])
+    assert antwort.status_code == 200 and MELDUNG in antwort.content.decode()
+
+
+def test_archivierte_person_zaehlt_nicht(konten, ordner):
+    ordner.mitglieder.add(konten[BL])
+    konten[BL].person.archivieren()
+    antwort = ordner_speichern(konten[M], ordner, mitglieder=[konten[BL].pk, konten[L].pk])
+    assert antwort.status_code == 200 and MELDUNG in antwort.content.decode()
+
+
+def test_bereich_mit_mitarbeiterin_reicht(konten, ordner, bereich_a):
+    """Alle Konten der Fixture sind im Bereich A; die Mitarbeiter:in bleibt über den Bereich, auch ohne Häkchen."""
+    antwort = ordner_speichern(konten[M], ordner, bereiche=[bereich_a.pk])
+    assert antwort.status_code == 302 and set(ordner.bereiche.all()) == {bereich_a}
+    assert not ordner.mitglieder.exists()
+
+
+def test_bereich_nur_mit_lesenden_reicht_nicht(konten, ordner, bereich_b):
+    from .conftest import konto_anlegen
+
+    konto_anlegen("Person 12", bereich_b, "lesend")
+    antwort = ordner_speichern(konten[M], ordner, bereiche=[bereich_b.pk])
+    assert antwort.status_code == 200 and MELDUNG in antwort.content.decode()
+
+
+def test_sich_selbst_austragen_andere_bleiben(konten, ordner):
+    antwort = ordner_speichern(konten[M], ordner, mitglieder=[konten[P].pk], ohne_mich="1")
+    assert antwort.status_code == 302 and antwort["Location"] == "/notizen/"
+    assert set(ordner.mitglieder.all()) == {konten[P]}
+
+
+def test_ohne_rueckfrage_wenn_der_bereich_bleibt(konten, ordner, bereich_a):
+    antwort = ordner_speichern(konten[M], ordner, mitglieder=[konten[P].pk], bereiche=[bereich_a.pk])
+    assert antwort.status_code == 302 and antwort["Location"] == f"/notizen/ordner/{ordner.pk}/"
 
 
 def test_gleichzeitig_bearbeitet(konten, ordner):

@@ -11,6 +11,7 @@
 from django.db.models import Q
 
 from kern import rechte as kern_rechte
+from kern.models import Konto
 
 from .models import Ordner
 
@@ -59,3 +60,20 @@ def darf_notiz_schreiben(konto, notiz):
     if notiz.ordner_id is None:
         return kern_rechte.darf_lesen(konto) and notiz.besitzer_id == konto.person_id
     return darf_ordner_schreiben(konto, notiz.ordner)
+
+
+def verwaltende_konten(mitglieder, bereiche):
+    """Konten, die einen Ordner mit diesen Mitgliedern (Konten) und Bereichen verwalten können: aktiv, ab
+    Mitarbeiter:in, selbst oder über den Bereich freigegeben. Admins zählen nicht: Sie sehen alle Ordner,
+    stehen aber oft in keiner Auswahl, und für alle anderen wäre der Ordner trotzdem verwaist (#140).
+    Systemkonten zählen ebenfalls nicht, sie stehen für keine Person."""
+    kandidaten = (Konto.objects.filter(Q(pk__in=[k.pk for k in mitglieder]) | Q(person__bereich__in=list(bereiche)))
+                  .filter(person__archiviert_am__isnull=True, systemkonto=False).select_related("person").distinct())
+    return [k for k in kandidaten
+            if kern_rechte.darf_abschliessen_und_kommentieren(k) and not kern_rechte.ist_admin(k)]
+
+
+def behaelt_zugriff(konto, mitglieder, bereiche):
+    """Sieht ``konto`` den Ordner mit diesen Mitgliedern und Bereichen noch (selbst, über den Bereich, als Admin)?"""
+    return (kern_rechte.ist_admin(konto) or any(k.pk == konto.pk for k in mitglieder)
+            or any(b.pk == konto.person.bereich_id for b in bereiche))

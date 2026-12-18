@@ -219,7 +219,10 @@ def ordner_bearbeiten(request, pk=None):
         raise PermissionDenied
     form = OrdnerForm(request.POST or None, instance=ordner,
                       initial=None if ordner else {"mitglieder": [konto.pk]})
-    if request.method == "POST" and form.is_valid():
+    # Wer sich selbst austrägt (und auch über den Bereich keinen Zugriff mehr hat), bestätigt das vorher
+    ohne_mich = (request.method == "POST" and ordner is not None and form.is_valid()
+                 and not rechte.behaelt_zugriff(konto, form.cleaned_data["mitglieder"], form.cleaned_data["bereiche"]))
+    if request.method == "POST" and form.is_valid() and (not ohne_mich or request.POST.get("ohne_mich") == "1"):
         with transaction.atomic():
             gespeichert = form.save(commit=False)
             if ordner is None:
@@ -237,7 +240,8 @@ def ordner_bearbeiten(request, pk=None):
         if not rechte.darf_ordner_lesen(konto, gespeichert):
             return redirect("notizen")
         return redirect("notizordner", pk=gespeichert.pk)
-    return render(request, "notizen/ordner.html", {**_kontext(request, ordner), "form": form, "bearbeitet": ordner})
+    return render(request, "notizen/ordner.html", {**_kontext(request, ordner), "form": form, "bearbeitet": ordner,
+                                                  "ohne_mich": ohne_mich})
 
 
 @never_cache
