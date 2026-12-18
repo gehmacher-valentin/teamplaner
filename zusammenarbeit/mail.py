@@ -95,11 +95,17 @@ def _html(betreff, bloecke, titel=""):
     ``bloecke``: Liste aus ``{"absatz": text}``, ``{"knopf": beschriftung, "url": url}``,
     ``{"link": url}`` (Adresse zum Kopieren) und ``{"ereignisse": [{"text", "zeit", "url", "beschriftung"}]}``.
     Alle Texte werden im Template escaped."""
-    return render_to_string("mail/basis.html", {
-        "betreff": betreff, "titel": titel, "marke": _marke(), "bloecke": bloecke,
+    return html_mail(betreff, "mail/basis.html", titel=titel, bloecke=bloecke)
+
+
+def html_mail(betreff, vorlage, **kontext):
+    """HTML-Teil aus ``vorlage`` (``mail/basis.html`` oder eine Vorlage, die sie erweitert) mit Kopf, Marke
+    und Fußzeile wie bei allen E-Mails."""
+    return render_to_string(vorlage, {
+        "betreff": betreff, "marke": _marke(),
         "organisation": Systemeinstellungen.laden().organisation,
         "einstellungen_url": absolute_url(reverse("einst_benachrichtigungen")),
-        "sprache": translation.get_language(),
+        "sprache": translation.get_language(), **kontext,
     })
 
 
@@ -275,6 +281,12 @@ def _mail_versenden(liste):
 def _einreihen(art, konto, betreff, text, html="", an=None):
     Postausgang.objects.create(art=art, konto=konto, empfaenger=an or konto.email, betreff=betreff[:200],
                                text=text, html=html)
+
+
+def wochenbericht_einreihen(konto, betreff, text, html):
+    """Wochenbericht (projekte.wochenbericht) in den Postausgang; geht wie die System-Mails mit dem nächsten
+    Durchlauf des Versanddienstes hinaus."""
+    _einreihen(Postausgang.Art.WOCHENBERICHT, konto, betreff, text, html)
 
 
 def einladung_senden(konto, link):

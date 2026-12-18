@@ -26,12 +26,14 @@ from gantt import rechte as gantt_rechte
 from kern import rechte, zwei_faktor
 from kern.freigaben import BEARBEITEN, SEHEN, effektive_zusammenfassung
 from kern.freigaben import konten as alle_konten
-from kern.hilfen import einstellungsseite, erfordert
+from kern.hilfen import als_zahl, einstellungsseite, erfordert
 from kern.models import Bereich, Farbschema, Gewerk, Raum, Rolle, Systemeinstellungen
 from kern.protokoll import aenderungen, protokollieren
 from planung.kalender import gesetzliche_feiertage, neue_freie_tage, zeitraeume
 from planung.models import FreierTag, FreigabeStufe
-from projekte.models import Aufgabe, Status, Statusfarbe
+from projekte import wochenbericht as wb
+from projekte.models import Aufgabe, Status, Statusfarbe, Wochenbericht
+from projekte.wochenbericht import darf_wochenbericht
 from zusammenarbeit import mailverlauf, push
 from zusammenarbeit.mail import (
     KATEGORIEN,
@@ -63,6 +65,7 @@ SEITEN = [
     ("persoenlich", "profil", gettext_lazy("Profil"), "einst_profil", _alle),
     ("persoenlich", "sicherheit", gettext_lazy("Anmeldung & Sicherheit"), "einst_sicherheit", _alle),
     ("persoenlich", "benachrichtigungen", gettext_lazy("Benachrichtigungen"), "einst_benachrichtigungen", _alle),
+    ("persoenlich", "wochenbericht", gettext_lazy("Wochenbericht"), "einst_wochenbericht", darf_wochenbericht),
     ("persoenlich", "darstellung", gettext_lazy("Darstellung"), "einst_darstellung", _alle),
     ("team", "personen", gettext_lazy("Personen"), "einst_personen", _darf_personen),
     ("team", "ansichten", gettext_lazy("Ansichten & Freigaben"), "einst_ansichten", _darf_ansichten),
@@ -221,6 +224,72 @@ def darstellung_speichern(request):
     setattr(konto, feld, request.POST.get("an") == "1")
     konto.save(update_fields=[feld])
     return gespeichert(request)
+
+
+# ---------- Wochenbericht (projekte.wochenbericht) ----------
+
+def _wochenbericht_kontext(konto):
+    einst = wb.einstellung(konto)
+    sichtbar = list(wb.sichtbare_projekte(konto).select_related("projektleitung"))
+    gewaehlt = wb.gewaehlte_ids(einst, {p.pk for p in sichtbar})
+    return {"wb": einst, "wb_projekte": [{"projekt": p, "an": p.pk in gewaehlt} for p in sichtbar],
+            "wb_anzahl": len(gewaehlt), "wb_sichtbar": len(sichtbar),
+            "wb_wochentage": [{"nr": i, "kurz": kurz, "an": i in (einst.wochentage or [])}
+                              for i, kurz in enumerate(wb.WOCHENTAGE)],
+            "zustellungen": [("web", _("Nur Webansicht")), ("mail", _("Webansicht und E-Mail"))],
+            "mail_aktiv": mail_aktiv(), "kein_smtp": not mail_eingerichtet()}
+
+
+@erfordert(darf_wochenbericht)
+def wochenbericht(request):
+    """Alle Einstellungen zum Wochenbericht; speichern sofort (``wochenbericht_speichern``)."""
+    return seite(request, "kern/einst_wochenbericht.html", "wochenbericht", **_wochenbericht_kontext(request.user))
+
+
+WOCHENBERICHT_SCHALTER = {"aktiv", "neue_projekte", "unteraufgaben", "verschobene"}
+
+
+@require_POST
+@erfordert(darf_wochenbericht)
+def wochenbericht_speichern(request):
+    """Eine Einstellung des eigenen Wochenberichts: Schalter (``feld`` + ``an``), Zustellung (``wert`` web/mail),
+    Wochentag (``tag`` 0-6 + ``an``), ein Projekt (``projekt`` + ``an``) oder alle/keine Projekte (``wert``).
+    Projekte nur aus den sichtbaren. Wird die E-Mail eingeschaltet, kommt der erste Bericht zum nächsten Termin."""
+    konto = request.user
+    feld = request.POST.get("feld")
+    an = request.POST.get("an") == "1"
+    with transaction.atomic():
+        einst, neu = Wochenbericht.objects.select_for_update().get_or_create(konto=konto)
+        sichtbar_ids = set(wb.sichtbare_projekte(konto).values_list("pk", flat=True))
+        if neu:  # Vorgabe wie auf der Seite angezeigt: alle sichtbaren Projekte
+            wb.auswahl_speichern(einst, sichtbar_ids, sichtbar_ids)
+        mail_vorher = einst.aktiv and einst.mail
+        if feld in WOCHENBERICHT_SCHALTER:
+            setattr(einst, feld, an)
+        elif feld == "zustellung" and request.POST.get("wert") in ("web", "mail"):
+            einst.mail = request.POST["wert"] == "mail"
+        elif feld == "wochentag" and als_zahl(request.POST.get("tag")) in range(7):
+            tage = set(einst.wochentage or [])
+            tage = tage | {int(request.POST["tag"])} if an else tage - {int(request.POST["tag"])}
+            einst.wochentage = sorted(tage)
+        elif feld == "projekt" and als_zahl(request.POST.get("projekt")) in sichtbar_ids:
+            ids = wb.gewaehlte_ids(einst, sichtbar_ids)
+            pk = int(request.POST["projekt"])
+            wb.auswahl_speichern(einst, ids | {pk} if an else ids - {pk}, sichtbar_ids)
+        elif feld == "projekte" and request.POST.get("wert") in ("alle", "keine"):
+            wb.auswahl_speichern(einst, sichtbar_ids if request.POST["wert"] == "alle" else set(), sichtbar_ids)
+        else:
+            return HttpResponse(status=400)
+        if einst.aktiv and einst.mail and not mail_vorher:
+            einst.letzter_versand = timezone.now()
+        einst.save()
+    if feld in ("projekt", "projekte"):
+        vorlage = "kern/_wochenbericht_anzahl.html" if feld == "projekt" else "kern/_wochenbericht_projekte.html"
+        return gespeichert(request, render(request, vorlage, _wochenbericht_kontext(konto)))
+    antwort = gespeichert(request)
+    if feld == "aktiv":
+        antwort["HX-Refresh"] = "true"  # Menüpunkt „Wochenbericht“ erscheint bzw. verschwindet
+    return antwort
 
 
 # ---------- System ----------

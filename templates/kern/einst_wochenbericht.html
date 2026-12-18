@@ -1,0 +1,44 @@
+{% extends "kern/einstellungen_basis.html" %}
+{% load i18n %}
+{% block titel %}{% translate "Wochenbericht" %}{% endblock %}
+{% block einstellungen %}
+<h1>{% translate "Wochenbericht" %}</h1>
+<section class="karte einst-karte" aria-label="{% translate 'Wochenbericht' %}">
+  {% translate "Wochenbericht einschalten" as titel %}{% include "kern/_schalter.html" with id="wb-aktiv" feld="aktiv" an=wb.aktiv url="einst_wochenbericht_speichern" %}
+</section>
+
+<h2 class="einst__untertitel" id="zustellung">{% translate "Zustellung" %}</h2>
+{% if wb.mail %}{% if kein_smtp %}<div class="meldung meldung--warning" role="status">{% translate "E-Mail-Versand ist auf diesem Server noch nicht eingerichtet." %}</div>
+{% elif not mail_aktiv %}<div class="meldung meldung--warning" role="status">{% translate "E-Mail-Versand ist deaktiviert." %}</div>{% endif %}{% endif %}
+<section class="karte einst-karte" aria-labelledby="zustellung">
+  <fieldset class="einstellungszeile wb-zustellung">
+    <legend class="sr-only">{% translate "Zustellung" %}</legend>
+    {% for wert, beschriftung in zustellungen %}
+    <label class="zeile zeile--eng8"><input type="radio" name="wert" value="{{ wert }}" autocomplete="off"{% if wert == "mail" and wb.mail or wert == "web" and not wb.mail %} checked{% endif %}
+      hx-post="{% url 'einst_wochenbericht_speichern' %}" hx-trigger="change" hx-swap="none" hx-vals='{"feld": "zustellung"}'>{{ beschriftung }}</label>
+    {% endfor %}
+  </fieldset>
+  <div class="einstellungszeile">
+    <span class="luecke" id="wb-tage">{% translate "E-Mail an diesen Tagen" %}</span>
+    <div class="chips__liste" role="group" aria-labelledby="wb-tage">
+      {% for t in wb_wochentage %}
+      <label class="chip"><input type="checkbox" name="an" value="1" autocomplete="off"{% if t.an %} checked{% endif %}
+        hx-post="{% url 'einst_wochenbericht_speichern' %}" hx-trigger="change" hx-swap="none" hx-vals='{"feld": "wochentag", "tag": "{{ t.nr }}"}'>{{ t.kurz }}</label>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<h2 class="einst__untertitel" id="projekte">{% translate "Projekte" %}</h2>
+<section class="karte einst-karte" aria-labelledby="projekte">
+  {% translate "Neue Projekte automatisch einschließen" as titel %}{% include "kern/_schalter.html" with id="wb-neue" feld="neue_projekte" an=wb.neue_projekte url="einst_wochenbericht_speichern" %}
+  {% include "kern/_wochenbericht_projekte.html" %}
+</section>
+
+<h2 class="einst__untertitel" id="filter">{% translate "Filter" %}</h2>
+<section class="karte einst-karte" aria-labelledby="filter">
+  {% translate "Unteraufgaben einbeziehen" as titel %}{% include "kern/_schalter.html" with id="wb-unter" feld="unteraufgaben" an=wb.unteraufgaben url="einst_wochenbericht_speichern" %}
+  {% translate "Verschobene Fälligkeiten anzeigen" as titel %}{% include "kern/_schalter.html" with id="wb-verschoben" feld="verschobene" an=wb.verschobene url="einst_wochenbericht_speichern" %}
+</section>
+{% if wb.aktiv %}<p><a href="{% url 'wochenbericht' %}">{% translate "Zum Wochenbericht" %}</a></p>{% endif %}
+{% endblock %}

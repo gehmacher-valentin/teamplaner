@@ -149,7 +149,7 @@ class Benachrichtigung(models.Model):
 
 
 class Postausgang(models.Model):
-    """System-Mails (Einladung, Passwort-Link, Sicherheitshinweis), verschickt vom Dienst
+    """System-Mails (Einladung, Passwort-Link, Sicherheitshinweis, Wochenbericht), verschickt vom Dienst
     ``mails_versenden`` – nicht während der Anfrage, damit Antwortzeit und SMTP-Fehler nichts über
     Konten verraten. Nach dem Versand werden Text und HTML geleert (sie enthalten Passwort-Links), nach
     dem Aufgeben auch – außer beim Sicherheitshinweis, der sich erneut verschicken lässt."""
@@ -159,6 +159,7 @@ class Postausgang(models.Model):
         RESET = "reset", _("Passwort zurücksetzen")
         SICHERHEIT = "sicherheit", _("Sicherheitshinweis")
         EMAIL_WECHSEL = "email_wechsel", _("E-Mail-Adresse bestätigen")
+        WOCHENBERICHT = "wochenbericht", _("Wochenbericht")
 
     art = models.CharField(max_length=20, choices=Art.choices)
     empfaenger = models.EmailField()

@@ -1,6 +1,7 @@
 """Template-Helfer: Avatare, Status, Datumsangaben, Kommentartext mit Erwähnungen."""
 
 import re
+from datetime import date
 
 from django import template
 from django.conf import settings
@@ -83,6 +84,19 @@ def datum_kurz(wert):
     if not wert:
         return ""
     return date_format(wert, "d.m.")
+
+
+@register.filter
+def datum_jahr(wert):
+    """„21.12.“, in einem anderen Jahr „08.01.2027“; nimmt auch ISO-Daten aus dem Protokoll."""
+    if isinstance(wert, str):
+        try:
+            wert = date.fromisoformat(wert[:10])
+        except ValueError:
+            return wert
+    if not wert:
+        return ""
+    return date_format(wert, "d.m." if wert.year == timezone.localdate().year else "d.m.Y")
 
 
 @register.filter

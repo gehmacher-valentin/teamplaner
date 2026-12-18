@@ -20,6 +20,7 @@ GET_SEITEN = [
     ("/einstellungen/profil/", {A, BL, P, M, L}),
     ("/einstellungen/sicherheit/", {A, BL, P, M, L}),
     ("/einstellungen/benachrichtigungen/", {A, BL, P, M, L}),
+    ("/einstellungen/wochenbericht/", {A, BL, P}),
     ("/einstellungen/darstellung/", {A, BL, P, M, L}),
     ("/einstellungen/ueber/", {A, BL, P, M, L}),
     ("/einstellungen/personen/", {A, BL, P}),
@@ -69,12 +70,13 @@ def test_einstellungen_starten_beim_profil(konten):
 PERSOENLICH = {"Profil", "Anmeldung &amp; Sicherheit", "Benachrichtigungen", "Darstellung", "Über"}
 TEAM = {"Personen", "Ansichten &amp; Freigaben", "Rollen &amp; Rechte"}
 SYSTEM = {"Allgemein", "E-Mail-Versand", "Listen", "Kalender", "Speicherplatz"}
+AB_PLANER = {"Wochenbericht"}  # persönlich, aber erst ab Planer:in
 
 
 @pytest.mark.parametrize("rolle, sichtbar", [
-    (A, PERSOENLICH | TEAM | SYSTEM),
-    (BL, PERSOENLICH | TEAM),
-    (P, PERSOENLICH | {"Personen"}),
+    (A, PERSOENLICH | AB_PLANER | TEAM | SYSTEM),
+    (BL, PERSOENLICH | AB_PLANER | TEAM),
+    (P, PERSOENLICH | AB_PLANER | {"Personen"}),
     (M, PERSOENLICH),
     (L, PERSOENLICH),
 ])

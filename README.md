@@ -35,6 +35,8 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
   entsteht die nächste
 - Arbeitstage-Widget: an welchen Tagen an einer Aufgabe gearbeitet wird
 - Kommentare mit @-Erwähnungen, Verlauf jeder Aufgabe, Posteingang als Glocke in der Kopfzeile
+- Wochenbericht ab Planer:in: erledigte, neue, überfällige, verschobene, wieder geöffnete und gelöschte Aufgaben
+  der letzten 7 Tage in ausgewählten Projekten, als Webansicht und auf Wunsch per E-Mail an gewählten Wochentagen
 
 **Gantt-Diagramm**
 - Projektübergreifend, mit eigenen Ansichten und Freigaben

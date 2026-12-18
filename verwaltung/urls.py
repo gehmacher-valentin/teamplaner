@@ -19,6 +19,8 @@ urlpatterns = [
     path("einstellungen/sicherheit/", views.PasswortAendernView.as_view(), name="einst_sicherheit"),
     path("einstellungen/benachrichtigungen/", einst.benachrichtigungen, name="einst_benachrichtigungen"),
     path("einstellungen/benachrichtigungen/speichern/", einst.benachrichtigung_speichern, name="einst_benachrichtigung"),
+    path("einstellungen/wochenbericht/", einst.wochenbericht, name="einst_wochenbericht"),
+    path("einstellungen/wochenbericht/speichern/", einst.wochenbericht_speichern, name="einst_wochenbericht_speichern"),
     path("einstellungen/darstellung/", einst.darstellung, name="einst_darstellung"),
     path("einstellungen/darstellung/speichern/", einst.darstellung_speichern, name="einst_darstellung_speichern"),
     # Team

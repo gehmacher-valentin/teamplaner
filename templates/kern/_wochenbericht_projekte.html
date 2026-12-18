@@ -1,0 +1,19 @@
+{% load i18n %}{# Projektauswahl des Wochenberichts; „Alle“ und „Keine“ tauschen den ganzen Block aus #}<div id="wb-projekte">
+  <div class="einstellungszeile">
+    {% include "kern/_wochenbericht_anzahl.html" %}
+    <span class="luecke"></span>
+    <button type="button" class="knopf knopf--klein" hx-post="{% url 'einst_wochenbericht_speichern' %}" hx-vals='{"feld": "projekte", "wert": "alle"}' hx-target="#wb-projekte" hx-swap="outerHTML">{% translate "Alle" %}</button>
+    <button type="button" class="knopf knopf--klein" hx-post="{% url 'einst_wochenbericht_speichern' %}" hx-vals='{"feld": "projekte", "wert": "keine"}' hx-target="#wb-projekte" hx-swap="outerHTML">{% translate "Keine" %}</button>
+  </div>
+  {% for e in wb_projekte %}
+  <label class="einstellungszeile wb-projekt pf-{{ e.projekt.farbe }}">
+    <input type="checkbox" name="an" value="1" autocomplete="off"{% if e.an %} checked{% endif %}
+      hx-post="{% url 'einst_wochenbericht_speichern' %}" hx-trigger="change" hx-target="#wb-anzahl" hx-swap="outerHTML" hx-vals='{"feld": "projekt", "projekt": "{{ e.projekt.pk }}"}'>
+    <span class="farbpunkt" aria-hidden="true"></span>
+    <span class="luecke zelle-text">{{ e.projekt.name }}</span>
+    {% if e.projekt.projektleitung %}<span class="gedaempft klein zelle-text">{% blocktranslate with name=e.projekt.projektleitung %}Projektleitung {{ name }}{% endblocktranslate %}</span>{% endif %}
+  </label>
+  {% empty %}
+  <div class="leer">{% translate "Keine Projekte." %}</div>
+  {% endfor %}
+</div>
