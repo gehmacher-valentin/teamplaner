@@ -377,7 +377,12 @@ def aufgabe_loeschen(konto, aufgabe, _nachziehen=True):
                            aufgabe_id=aufgabe.pk)
         for unter in aufgabe.unteraufgaben.all():
             aufgabe_loeschen(konto, unter, _nachziehen=False)
-        protokollieren(konto, "aufgabe", aufgabe.pk, "geloescht", {"titel": aufgabe.titel}, aufgabe_id=aufgabe.pk)
+        # Titel und Projekt (Kontext) und die Hauptaufgaben darüber, damit der Wochenbericht die gelöschte
+        # Aufgabe samt Pfad zeigen kann (projekte.wochenbericht)
+        daten = {"titel": aufgabe.titel}
+        if aufgabe.eltern_id:
+            daten["pfad"] = [a.titel for a in aufgabe.vorfahren()]
+        protokollieren(konto, "aufgabe", aufgabe.pk, "geloescht", daten, aufgabe_id=aufgabe.pk)
         if aufgabe.eltern_id:
             protokollieren(konto, "unteraufgabe", aufgabe.pk, "geloescht", {"titel": aufgabe.titel},
                            aufgabe_id=aufgabe.eltern_id)

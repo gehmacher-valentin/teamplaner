@@ -29,6 +29,7 @@ from planung.models import Abwesenheit, Einteilung, Freitext
 from zusammenarbeit.models import Kommentar
 
 from . import dienste, termine, wiederholung
+from . import wochenbericht as bericht_modul
 from .ansicht import (
     aufgabe_laden,
     baum,
@@ -638,6 +639,20 @@ def unteraufgabe_anlegen(request, pk):
     if offen := offene_seitenleiste(request):
         return seitenleiste_antwort(request, offen, block=aufgabe.pk)
     return redirect(reverse("aufgabe", args=[aufgabe.pk]) + "#unteraufgaben")
+
+
+# ---------- Wochenbericht ----------
+
+@erfordert(bericht_modul.darf_wochenbericht)
+def wochenbericht(request):
+    """Wochenbericht: bei jedem Aufruf neu berechnet, immer die letzten 7 Tage bis jetzt. Ohne eingeschalteten
+    Bericht geht es zur Einstellungsseite."""
+    einst = bericht_modul.einstellung(request.user)
+    if not einst.aktiv:
+        return redirect("einst_wochenbericht")
+    return render(request, "projekte/wochenbericht.html", {
+        "bericht": bericht_modul.bericht(einst), "aktiv": "wochenbericht",
+    })
 
 
 # ---------- Meine Aufgaben ----------

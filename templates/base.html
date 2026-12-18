@@ -77,6 +77,7 @@
       {# Drei Teile: oben und unten fest, nur die Projektliste dazwischen scrollt (am Desktop) #}
       <div class="seitennav__oben">
       <a href="{% url 'meine_aufgaben' %}" {% if aktiv == "meine" %}aria-current="page"{% endif %}><span>{% translate "Meine Aufgaben" %}</span></a>
+      {% if nav.wochenbericht %}<a href="{% url 'wochenbericht' %}" {% if aktiv == "wochenbericht" %}aria-current="page"{% endif %}><span>{% translate "Wochenbericht" %}</span></a>{% endif %}
       <a href="{% url 'kalender' %}" {% if aktiv == "kalender" %}aria-current="page"{% endif %}><span>{% translate "Kalender" %}</span></a>
       <a href="{% url 'notizen' %}" {% if aktiv == "notizen" %}aria-current="page"{% endif %}><span>{% translate "Notizen" %}</span></a>
       <a href="{% url 'bestellungen' %}" {% if aktiv == "bestellungen" %}aria-current="page"{% endif %}><span>{% translate "Bestellungen" %}</span></a>

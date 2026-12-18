@@ -1815,6 +1815,73 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 
 .avatar--foto { object-fit: cover; background: var(--grau-bg); border: 0; padding: 0; }
 
+/* ---------- Wochenbericht (templates/projekte/wochenbericht.html) ---------- */
+.wb { display: flex; flex-direction: column; gap: 20px; max-width: 1680px; }
+.wb-zeit { white-space: nowrap; }
+.wb-gefahr { color: var(--gefahr); }
+.wb-zaehler--gefahr { background: var(--gefahr-bg); color: var(--gefahr); }
+.wb-kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+.wb-kachel { display: flex; flex-direction: column; padding: 14px 16px; text-decoration: none; color: var(--text-2); }
+.wb-kachel:hover { border-color: var(--rand-stark); }
+.wb-kachel__zahl { font-size: 28px; line-height: 1.2; font-weight: 700; color: var(--text); }
+.wb-kachel__text { font-size: 13px; font-weight: 500; }
+/* Grün bzw. rot nur, wenn es etwas gibt; bei 0 weiß wie die übrigen */
+.wb-kachel--erledigt.wb-kachel--mit { background: var(--ok-bg); border-color: var(--ok-rand); }
+.wb-kachel--erledigt.wb-kachel--mit, .wb-kachel--erledigt.wb-kachel--mit .wb-kachel__zahl { color: var(--ok-text); }
+.wb-kachel--ueberfaellig.wb-kachel--mit { background: var(--gefahr-bg); }
+.wb-kachel--ueberfaellig.wb-kachel--mit, .wb-kachel--ueberfaellig.wb-kachel--mit .wb-kachel__zahl { color: var(--gefahr); }
+.wb-kachel--verschoben.wb-kachel--mit .wb-kachel__zahl { color: var(--warn-text); }
+/* Breite Bildschirme: Abschnitte fließen in zwei Spalten, ohne umzubrechen */
+.wb-spalten { column-width: 500px; column-gap: 20px; }
+.wb-abschnitt { break-inside: avoid; margin-bottom: 20px; overflow: clip; }
+.wb-abschnitt .karte__kopf h2 { flex: 0 1 auto; font-size: 16px; }
+.wb-abschnitt .karte__kopf .gedaempft { margin-left: auto; }
+.wb-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
+.wb-tabelle th {
+  text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3);
+  padding: 10px 14px; background: var(--flaeche-2); border-bottom: 1px solid var(--linie);
+}
+.wb-tabelle td { padding: 10px 14px; border-bottom: 1px solid var(--linie); vertical-align: middle; }
+.wb-tabelle tbody tr:last-child td { border-bottom: 0; }
+.wb-tabelle th:first-child { width: 50%; }
+.wb-aufgabe { min-width: 0; max-width: 0; }
+.wb-pfad { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); margin-bottom: 2px; min-width: 0; }
+.wb-pfad .farbpunkt { width: 8px; height: 8px; border-radius: 2px; }
+.wb-titel { color: var(--text); text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
+a.wb-titel:hover { color: var(--akzent); text-decoration: underline; }
+.wb-titel--weg { color: var(--text-3); }
+.wb-wer, .wb-faellig { line-height: 1.35; }
+.wb-wer .wb-zeit, .wb-faellig .wb-zeit { display: block; }
+.wb-verschiebung { white-space: nowrap; }
+.wb-alt { text-decoration: line-through; }
+.wb-neu { font-weight: 500; }
+.wb-nur-mobil { display: none; }
+.wb-einstellungen { flex: none; }
+/* Handy: Listenzeilen statt Tabellen (Pfad, Titel, darunter Person, Datum, Status), Zahlen als 3×2-Kacheln,
+   Einstellungen als Symbolknopf */
+@media (max-width: 700px) {
+  .wb { gap: 16px; }
+  .wb-nur-breit { display: none; }
+  .wb-einstellungen { width: 44px; height: 44px; padding: 0; }
+  .wb-einstellungen__text { display: none; }
+  .wb-kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .wb-kachel { padding: 10px 12px; }
+  .wb-kachel__zahl { font-size: 22px; }
+  .wb-kachel__text { font-size: 12px; }
+  .wb-tabelle, .wb-tabelle tbody { display: block; }
+  .wb-tabelle thead { display: none; }
+  .wb-tabelle tr {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 11px 14px; border-bottom: 1px solid var(--linie);
+  }
+  .wb-tabelle tbody tr:last-child { border-bottom: 0; }
+  .wb-tabelle td { display: inline-flex; align-items: center; gap: 4px 8px; padding: 0; border: 0; font-size: 13px; }
+  .wb-tabelle td.wb-aufgabe { display: block; flex: 1 0 100%; max-width: none; font-size: 15px; }
+  .wb-titel { display: block; margin: 2px 0 2px; }
+  .wb-wer .wb-zeit, .wb-faellig .wb-zeit { display: inline; }
+  .wb-status { margin-left: auto; }
+  .wb-nur-mobil { display: inline; }
+}
+
 /* ---------- Werkzeugleiste über Teamplaner, Kalender und Gantt ---------- */
 .tp-werkzeuge { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 8px; }
 .tp-werkzeuge select { min-width: 140px; }
@@ -2038,3 +2105,10 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
     .kopf { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   }
 }
+
+/* Einstellungen › Wochenbericht */
+.wb-zustellung { border: 0; margin: 0; flex-wrap: wrap; gap: 10px 24px; }
+.wb-zustellung label { font-weight: 400; }
+.wb-projekt { cursor: pointer; }
+.wb-projekt .farbpunkt { width: 8px; height: 8px; border-radius: 2px; }
+.wb-projekt label, .wb-projekt { font-weight: 400; }

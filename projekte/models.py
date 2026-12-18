@@ -7,7 +7,7 @@ from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from kern.models import Bereich, Gewerk, Person, Raum
+from kern.models import Bereich, Gewerk, Konto, Person, Raum
 
 
 class Projektfarbe(models.TextChoices):
@@ -290,3 +290,37 @@ class Abhaengigkeit(models.Model):
 
     def __str__(self):
         return f"{self.vorher} → {self.nachher}"
+
+
+class Wochenbericht(models.Model):
+    """Einstellungen des Wochenberichts einer Person (ab Planer:in, projekte.wochenbericht).
+
+    Gespeichert werden nur die Einstellungen; der Bericht selbst entsteht bei jedem Aufruf und jedem
+    Versand neu aus dem Änderungsprotokoll. Sinkt die Rolle unter Planer:in, bleibt die Zeile stehen
+    und gilt wieder, sobald die Rolle zurückkommt.
+
+    Projektauswahl: ``projekte`` sind die gewählten, ``bekannte_projekte`` die beim letzten Speichern
+    der Auswahl sichtbaren. Mit ``neue_projekte`` kommen alle später sichtbar gewordenen dazu.
+    """
+
+    konto = models.OneToOneField(Konto, on_delete=models.CASCADE, primary_key=True, related_name="wochenbericht")
+    aktiv = models.BooleanField(_("Wochenbericht"), default=False)
+    # Zustellung: nur Webansicht (False) oder Webansicht und E-Mail (True)
+    mail = models.BooleanField(_("Webansicht und E-Mail"), default=False)
+    # Wochentage der E-Mail, 0 = Montag bis 6 = Sonntag
+    wochentage = models.JSONField(_("Wochentage"), default=list, blank=True)
+    projekte = models.ManyToManyField(Projekt, blank=True, related_name="+", verbose_name=_("Projekte"))
+    bekannte_projekte = models.ManyToManyField(Projekt, blank=True, related_name="+")
+    neue_projekte = models.BooleanField(_("Neue Projekte automatisch einschließen"), default=True)
+    unteraufgaben = models.BooleanField(_("Unteraufgaben"), default=True)
+    verschobene = models.BooleanField(_("Verschobene Fälligkeiten"), default=True)
+    # Zuletzt verschickt; beim Einschalten der E-Mail auf den Zeitpunkt gesetzt, damit der erste Bericht
+    # zum nächsten Termin kommt und nicht sofort
+    letzter_versand = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("Wochenbericht")
+        verbose_name_plural = _("Wochenberichte")
+
+    def __str__(self):
+        return str(self.konto_id)

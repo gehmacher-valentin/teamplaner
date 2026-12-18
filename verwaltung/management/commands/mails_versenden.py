@@ -8,7 +8,8 @@ SMTP-Server.
 
 Als Dienst räumt er außerdem einmal am Tag nach den Lösch- und Aufbewahrungsfristen auf
 (verwaltung.aufraeumen) und warnt bei überschrittenen Lieferterminen (bestellungen.warnungen, einmal je
-Kalendertag) – so braucht es dafür keinen eigenen Zeitplan auf dem Server.
+Kalendertag) – so braucht es dafür keinen eigenen Zeitplan auf dem Server. Ebenso reiht er die Wochenberichte
+an den gewählten Wochentagen ab 6:00 Uhr ein (projekte.wochenbericht).
 
 Der Dienst meldet über ``logging`` (ungepuffert nach stderr, also ins Journal), nicht über stdout:
 ohne Terminal puffert Python stdout blockweise, und die wenigen Zeilen am Tag kämen nie an. Je
@@ -23,6 +24,7 @@ from django.db import close_old_connections
 from django.utils import timezone
 
 from bestellungen.warnungen import liefertermine_pruefen
+from projekte.wochenbericht import wochenberichte_versenden
 from verwaltung.aufraeumen import aufraeumen
 from zusammenarbeit.mail import mail_aktiv, offene_versenden
 from zusammenarbeit.mailverlauf import zahlen
@@ -70,6 +72,12 @@ class Command(BaseCommand):
                     log.info("Aufgeräumt: %s", aufraeumen())
                 except Exception:  # noqa: BLE001 – Versand soll trotzdem weiterlaufen
                     log.exception("Aufräumen fehlgeschlagen")
+            try:
+                anzahl = wochenberichte_versenden()
+                if anzahl:
+                    log.info("Wochenberichte eingereiht: %s", anzahl)
+            except Exception:  # noqa: BLE001 – Versand soll trotzdem weiterlaufen
+                log.exception("Wochenberichte fehlgeschlagen")
             offene_versenden()  # je E-Mail eine Protokollzeile (zusammenarbeit.mail)
             try:
                 offene_pushen()  # je Benachrichtigung eine Protokollzeile (zusammenarbeit.push)
@@ -86,6 +94,7 @@ class Command(BaseCommand):
         if not mail_aktiv():
             self.stdout.write("Versand abgeschaltet oder kein SMTP-Server konfiguriert (EMAIL_HOST) – es wird nichts verschickt.")
             return
+        wochenberichte_versenden()
         anzahl = offene_versenden()
         offen = zahlen()["offen"]
         if anzahl:

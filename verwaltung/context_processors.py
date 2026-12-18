@@ -5,6 +5,7 @@ from kern import rechte
 from kern.models import Systemeinstellungen
 from planung.rechte import hat_planungsansicht
 from projekte.models import Projekt
+from projekte.wochenbericht import eingeschaltet as wochenbericht_eingeschaltet
 from zusammenarbeit.models import Benachrichtigung, PushAbo
 
 from .einstellungen import verwaltungsseite
@@ -33,6 +34,8 @@ def navigation(request):
         "feiern": request.session.pop("feiern", False) if hasattr(request, "session") else False,
         "nav": {
             "teamplaner": hat_planungsansicht(konto),
+            # eigener Menüpunkt, wenn ein Wochenbericht eingestellt ist (ab Planer:in)
+            "wochenbericht": SimpleLazyObject(lambda: wochenbericht_eingeschaltet(konto)),
             "gantt": gantt_rechte.hat_gantt(konto),
             # „Einstellungen“ unter „Verwaltung“: erste erlaubte Team- oder System-Seite
             "verwaltung": verwaltungsseite(konto),

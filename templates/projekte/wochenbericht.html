@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load i18n teamplaner %}
+{% block titel %}{% translate "Wochenbericht" %}{% endblock %}
+{% block inhalt %}
+{% comment %}
+Wochenbericht (projekte.wochenbericht): bei jedem Aufruf neu berechnet. Eine Tabelle je Abschnitt; am Handy
+werden die Zeilen zu Listenzeilen (Pfad, Titel, darunter Person, Datum, Status), siehe .wb-* in app.css.
+{% endcomment %}
+<div class="wb">
+  <div class="seitenkopf">
+    <div class="seitenkopf__titel">
+      <h1>{% translate "Wochenbericht" %}</h1>
+      <div class="seitenkopf__text">{% translate "Letzte 7 Tage" %}<span class="wb-nur-breit"> · {% blocktranslate with beginn=bericht.beginn|date:"D d.m. H:i" beginn_iso=bericht.beginn|date:"c" %}<time class="mono wb-zeit" datetime="{{ beginn_iso }}">{{ beginn }}</time> bis jetzt{% endblocktranslate %}</span> · {% blocktranslate count n=bericht.projekte|length %}{{ n }} Projekt{% plural %}{{ n }} Projekte{% endblocktranslate %}</div>
+    </div>
+    <a class="knopf wb-einstellungen" href="{% url 'einst_wochenbericht' %}" aria-label="{% translate 'Einstellungen' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="wb-einstellungen__text">{% translate "Einstellungen" %}</span>
+    </a>
+  </div>
+
+  {% if not bericht.projekte %}
+  <div class="karte leer">{% translate "Keine Projekte ausgewählt." %} <a href="{% url 'einst_wochenbericht' %}#projekte">{% translate "Projekte auswählen" %}</a></div>
+  {% else %}
+  <nav class="wb-kacheln" aria-label="{% translate 'Zahlen' %}">
+    {% for a in bericht.abschnitte %}{% with n=a.zeilen|length %}
+    <a href="#{{ a.schluessel }}" class="karte wb-kachel wb-kachel--{{ a.schluessel }}{% if n %} wb-kachel--mit{% endif %}">
+      <span class="wb-kachel__zahl">{{ n }}</span><span class="wb-kachel__text">{{ a.kachel }}</span>
+    </a>
+    {% endwith %}{% endfor %}
+  </nav>
+
+  <div class="wb-spalten">
+    {% for a in bericht.abschnitte %}
+    <section id="{{ a.schluessel }}" class="karte wb-abschnitt" aria-labelledby="wb-titel-{{ a.schluessel }}">
+      <div class="karte__kopf">
+        <h2 id="wb-titel-{{ a.schluessel }}">{{ a.titel }}</h2>
+        <span class="zaehler{% if a.schluessel == 'ueberfaellig' and a.zeilen %} wb-zaehler--gefahr{% endif %}">{{ a.zeilen|length }}</span>
+        {% if a.schluessel == "ueberfaellig" %}<span class="gedaempft klein">{% translate "Stand jetzt" %}</span>{% endif %}
+      </div>
+      {% if a.zeilen %}
+      <table class="wb-tabelle wb-tabelle--{{ a.schluessel }}">
+        <thead><tr>
+          <th scope="col">{% translate "Aufgabe" %}</th>
+          {% if a.schluessel == "erledigt" %}<th scope="col">{% translate "Erledigt von" %}</th><th scope="col">{% translate "Wann" %}</th>
+          {% elif a.schluessel == "neu" %}<th scope="col">{% translate "Fällig" %}</th><th scope="col">{% translate "Verantwortlich" %}</th><th scope="col">{% translate "Angelegt" %}</th>
+          {% elif a.schluessel == "ueberfaellig" %}<th scope="col">{% translate "Fällig" %}</th><th scope="col">{% translate "Verantwortlich" %}</th><th scope="col">{% translate "Status" %}</th>
+          {% elif a.schluessel == "verschoben" %}<th scope="col">{% translate "Fälligkeit" %}</th><th scope="col">{% translate "Zuletzt verschoben" %}</th>
+          {% else %}<th scope="col">{% translate "Von wem, wann" %}</th>{% endif %}
+        </tr></thead>
+        <tbody>
+        {% for z in a.zeilen %}
+          <tr>
+            <td class="wb-aufgabe">
+              <div class="wb-pfad pf-{{ z.projekt.farbe }}"><span class="farbpunkt" aria-hidden="true"></span><span class="zelle-text">{{ z.breadcrumb }}</span></div>
+              {% if z.aufgabe %}<a class="wb-titel" href="{{ z.url }}">{{ z.titel }}</a>{% else %}<del class="wb-titel wb-titel--weg">{{ z.titel }}</del>{% endif %}
+              {% if a.schluessel == "wieder" and z.erledigt_am %}<div class="gedaempft klein">{% blocktranslate with datum=z.erledigt_am|date:"d.m." %}war erledigt am <span class="mono">{{ datum }}</span>{% endblocktranslate %}</div>{% endif %}
+            </td>
+            {% if a.schluessel == "erledigt" %}
+              <td><span class="person">{% avatar z.akteur "klein" %}<span class="person__name">{% if z.akteur %}{{ z.akteur }}{% else %}{% translate "System" %}{% endif %}</span></span></td>
+              <td class="mono wb-zeit">{{ z.zeitpunkt|date:"D d.m. H:i" }}</td>
+            {% elif a.schluessel == "neu" %}
+              <td class="wb-zeit"><span class="wb-nur-mobil gedaempft">{% translate "fällig" %} </span>{% if z.aufgabe.faellig_am %}<span class="mono">{{ z.aufgabe.faellig_am|datum_jahr }}</span>{% else %}<span class="gedaempft">{% translate "ohne Fälligkeit" %}</span>{% endif %}</td>
+              <td>{% if z.aufgabe.verantwortlich %}<span class="person">{% avatar z.aufgabe.verantwortlich "klein" %}<span class="person__name">{{ z.aufgabe.verantwortlich }}</span></span>{% else %}<span class="gedaempft">{% translate "Nicht zugewiesen" %}</span>{% endif %}</td>
+              <td class="wb-wer"><span class="mono wb-zeit">{{ z.zeitpunkt|date:"D d.m." }}</span> <span class="gedaempft klein wb-zeit">{% if z.akteur %}{{ z.akteur }}{% else %}{% translate "System" %}{% endif %}</span></td>
+            {% elif a.schluessel == "ueberfaellig" %}
+              <td class="wb-faellig"><span class="mono wb-zeit wb-gefahr">{{ z.aufgabe.faellig_am|datum_jahr }}</span> <span class="klein wb-zeit wb-gefahr">{% blocktranslate count n=z.seit_tagen %}seit {{ n }} Tag{% plural %}seit {{ n }} Tagen{% endblocktranslate %}</span></td>
+              <td>{% if z.aufgabe.verantwortlich %}<span class="person">{% avatar z.aufgabe.verantwortlich "klein" %}<span class="person__name">{{ z.aufgabe.verantwortlich }}</span></span>{% else %}<span class="gedaempft">{% translate "Nicht zugewiesen" %}</span>{% endif %}</td>
+              <td class="wb-status"><span class="{{ z.aufgabe.status|status_klasse }}">{{ z.aufgabe.status }}</span></td>
+            {% elif a.schluessel == "verschoben" %}
+              <td class="wb-verschiebung"><span class="mono gedaempft wb-alt">{{ z.vorher|datum_jahr }}</span> <span class="gedaempft" aria-hidden="true">→</span><span class="sr-only">{% translate "auf" %}</span> <span class="mono wb-neu{% if z.nachher|ueberfaellig %} wb-gefahr{% endif %}">{% if z.nachher %}{{ z.nachher|datum_jahr }}{% else %}–{% endif %}</span>{% if z.anzahl > 1 %} <span class="badge badge--warn">{% blocktranslate with n=z.anzahl %}{{ n }}× verschoben{% endblocktranslate %}</span>{% endif %}</td>
+              <td class="wb-wer"><span class="wb-zeit">{% if z.akteur %}{{ z.akteur }}{% else %}{% translate "System" %}{% endif %}</span> <span class="mono gedaempft klein wb-zeit">{{ z.zeitpunkt|date:"D d.m. H:i" }}</span></td>
+            {% else %}
+              <td class="wb-wer"><span class="wb-zeit">{% if z.akteur %}{{ z.akteur }}{% else %}{% translate "System" %}{% endif %}</span> <span class="mono gedaempft klein wb-zeit">{{ z.zeitpunkt|date:"D d.m. H:i" }}</span></td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="leer">{% translate "Keine Einträge." %}</div>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
