@@ -1,7 +1,9 @@
 /**
  * Rückmeldungen als Toast: schweben unten rechts über dem Inhalt (am Handy unten über die
  * ganze Breite), damit nichts springt. Verschwinden nach einigen Sekunden, halten bei Maus oder
- * Fokus an, lassen sich mit × schließen. Fehler bleiben stehen, bis man sie schließt.
+ * Fokus an, lassen sich mit × schließen. Fehler bleiben stehen, bis man sie schließt. Steht derselbe
+ * Toast (gleicher Text, gleiche Art) schon da, kommt kein zweiter dazu, der vorhandene wird kurz
+ * hervorgehoben: sonst stapeln sich bei einem Ausfall gleiche Fehler (#149).
  *
  * Quellen: toast() aus TypeScript (Teamplaner, Gantt), Django-Meldungen (base.html rendert sie in
  * #toasts, hier bekommen sie Zeitgeber und ×) und HTMX-Antworten (Ereignis „toasts“ aus dem
@@ -36,6 +38,23 @@ function behaelter(): HTMLElement {
   return el;
 }
 
+/** Schließen-Funktion je sichtbarem Toast, damit ein gleicher Toast sie zurückgeben kann. */
+const schliessen = new WeakMap<HTMLElement, () => void>();
+
+/** Sichtbarer Toast mit gleichem Text und gleicher Art (ohne Aktionsknopf), sonst null. */
+function gleicherToast(text: string, art: ToastArt): HTMLElement | null {
+  for (const el of document.querySelectorAll<HTMLElement>(`#toasts .toast--${art}:not(.toast--weg)`)) {
+    if (!el.querySelector(".toast__aktion") && el.querySelector(".toast__text")?.textContent === text) return el;
+  }
+  return null;
+}
+
+function hervorheben(el: HTMLElement) {
+  el.classList.remove("toast--erneut");
+  void el.offsetWidth; // Animation neu starten
+  el.classList.add("toast--erneut");
+}
+
 /** Zeitgeber, Pause bei Maus/Fokus und Schließen für ein vorhandenes Toast-Element. */
 function einrichten(el: HTMLElement, dauer: number) {
   let rest = dauer;
@@ -66,6 +85,7 @@ function einrichten(el: HTMLElement, dauer: number) {
   el.querySelector<HTMLButtonElement>(".toast__zu")?.addEventListener("click", weg);
   el.querySelector<HTMLButtonElement>(".toast__aktion")?.addEventListener("click", weg);
   laufen();
+  schliessen.set(el, weg);
   return weg;
 }
 
@@ -75,6 +95,11 @@ function standardDauer(art: ToastArt, aktion: boolean) {
 
 /** Zeigt einen Toast; gibt eine Funktion zum Schließen zurück. */
 export function toast(text: string, { art = "erfolg", dauer, aktion }: ToastOptionen = {}): () => void {
+  const vorhanden = aktion ? null : gleicherToast(text, art);
+  if (vorhanden) {
+    hervorheben(vorhanden);
+    return schliessen.get(vorhanden) ?? (() => vorhanden.remove());
+  }
   const el = document.createElement("div");
   el.className = `toast toast--${art}`;
   el.setAttribute("role", art === "fehler" ? "alert" : "status");

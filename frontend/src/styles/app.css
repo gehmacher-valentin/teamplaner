@@ -778,7 +778,10 @@ legend { font-size: 13px; font-weight: 600; color: var(--text-2); padding: 0 4px
 .toast--weg { animation: toast-raus 0.18s ease-in forwards; }
 @keyframes toast-rein { from { opacity: 0; transform: translateY(8px); } }
 @keyframes toast-raus { to { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .toast, .toast--weg { animation: none; } }
+/* Derselbe Toast noch einmal: kein zweiter, der vorhandene zuckt kurz (lib/toast.ts) */
+.toast--erneut { animation: toast-erneut 0.35s ease-out; }
+@keyframes toast-erneut { 30% { transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .toast, .toast--weg, .toast--erneut { animation: none; } }
 @media (max-width: 700px) {
   .toasts { left: 12px; right: 12px; bottom: 12px; max-width: none; align-items: stretch; }
 }
