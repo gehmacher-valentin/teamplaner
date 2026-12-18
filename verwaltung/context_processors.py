@@ -41,7 +41,8 @@ def navigation(request):
             "verwaltung": verwaltungsseite(konto),
             "protokoll": rechte.darf_erledigte_sehen(konto),
             "projekte_verwalten": verwalten,
-            "projekte": list(projekte.only("id", "name", "farbe")[:25]),
+            # alle, ohne Obergrenze: die Liste scrollt (#96, #148)
+            "projekte": list(projekte.only("id", "name", "farbe")),
             "ungelesen": Benachrichtigung.objects.filter(empfaenger=konto.person, gelesen_am__isnull=True).count(),
             # Hat dieses Gerät in dieser Sitzung Push? Sonst meldet lib/push.ts ein vorhandenes Abo neu an
             "push_sitzung": SimpleLazyObject(lambda: _push_sitzung(request)),
