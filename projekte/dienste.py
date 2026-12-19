@@ -1,13 +1,16 @@
 """Aufgaben ändern mit Konfliktschutz, Verlauf und Benachrichtigung."""
 
+from datetime import timedelta
+
 import nh3
+from django.conf import settings
 from django.db import transaction
 from django.db.models import F, Max, Q
 from django.utils import timezone
 
 from kern import textfarben
 from kern.hilfen import als_zahl
-from kern.models import Person, Protokolleintrag
+from kern.models import Konto, Person, Protokolleintrag
 from kern.protokoll import aenderungen, protokollieren
 from planung.dienste import einteilungen_entfernt_melden
 from zusammenarbeit.dienste import (
@@ -17,7 +20,7 @@ from zusammenarbeit.dienste import (
 )
 
 from . import termine, wiederholung
-from .models import UNTERAUFGABEN_EBENEN, Aufgabe, Status
+from .models import UNTERAUFGABEN_EBENEN, Aufgabe, Status, TextBearbeitung
 
 ERLAUBTE_TAGS = {"p", "br", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "h1", "h2", "h3", "a", "blockquote", "code", "pre",
                  "hr", *textfarben.TAGS}
@@ -138,10 +141,24 @@ def aufgabe_speichern(konto, aufgabe, daten, version, nachziehen=True):
         diff = _verlauf_diff(alt, _schnappschuss(aktuell))
         if not diff:
             return aktuell
+        # Beschreibung: Protokoll und Benachrichtigung erst am Ende der Bearbeitung (#143); andere Felder sofort
+        mit_sitzung = "beschreibung" in diff and isinstance(konto, Konto)
+        sofort = {f: w for f, w in diff.items() if not (mit_sitzung and f == "beschreibung")}
+        if isinstance(konto, Konto):
+            # Reihenfolge im Protokoll: offene Bearbeitungen anderer vor dieser Änderung der Beschreibung,
+            # die eigene vor einer anderen eigenen Änderung, jeweils mit dem Text vor dieser Speicherung
+            offen = (TextBearbeitung.objects.select_for_update(of=("self",)).select_related("konto__person")
+                    .filter(aufgabe_id=aktuell.pk))
+            for sitzung in offen:
+                if (sitzung.konto_id != konto.pk and mit_sitzung) or (sitzung.konto_id == konto.pk and sofort):
+                    _bearbeitung_abschliessen(sitzung, alt["beschreibung"], aktuell)
         aktuell.version = F("version") + 1
         aktuell.save()
         aktuell.refresh_from_db()
-        protokollieren(konto, "aufgabe", aktuell.pk, "geaendert", diff, aufgabe_id=aktuell.pk)
+        if sofort:
+            protokollieren(konto, "aufgabe", aktuell.pk, "geaendert", sofort, aufgabe_id=aktuell.pk)
+        if mit_sitzung:
+            _bearbeitung_merken(konto, aktuell.pk, alt["beschreibung"])
         if "abschnitt" in diff and not aktuell.eltern_id:
             Aufgabe.objects.filter(pk__in=nachkommen(aktuell.pk)).update(abschnitt=aktuell.abschnitt)
         if aktuell.eltern_id and aktuell.status.ist_erledigt != war_erledigt:
@@ -151,7 +168,8 @@ def aufgabe_speichern(konto, aufgabe, daten, version, nachziehen=True):
         if aktuell.verantwortlich_id and aktuell.verantwortlich_id != alter_verantwortlicher:
             als_mitglied_aufnehmen(konto, aktuell.projekt, aktuell.verantwortlich_id)
             zuweisung_benachrichtigen(konto, aktuell)
-        aufgabe_geaendert_benachrichtigen(konto, aktuell, list(diff))
+        if sofort:
+            aufgabe_geaendert_benachrichtigen(konto, aktuell, list(sofort))
         if nachziehen and ("beginn_am" in diff or "faellig_am" in diff):
             termine.nach_aenderung(konto, [aktuell.pk])
             aktuell.refresh_from_db()
@@ -160,6 +178,53 @@ def aufgabe_speichern(konto, aufgabe, daten, version, nachziehen=True):
             folge = folgeaufgabe_anlegen(konto, aktuell)
     aktuell.neue_folgeaufgabe = folge
     return aktuell
+
+
+def _bearbeitung_merken(konto, aufgabe_id, alt):
+    """Offene Bearbeitung der Beschreibung anlegen (mit dem Text davor) oder als zuletzt aktiv markieren."""
+    jetzt = timezone.now()
+    sitzung, neu = TextBearbeitung.objects.get_or_create(
+        aufgabe_id=aufgabe_id, konto=konto, defaults={"alt": alt, "begonnen_am": jetzt, "zuletzt_am": jetzt})
+    if not neu:
+        sitzung.zuletzt_am = jetzt
+        sitzung.save(update_fields=["zuletzt_am"])
+
+
+def _bearbeitung_abschliessen(sitzung, text, aufgabe):
+    """Ein Protokolleintrag und eine Benachrichtigung für die ganze Bearbeitung, dann ist sie zu. Steht am Ende
+    wieder der Text von vorher da, nur schließen. Die Aufgabe muss gesperrt sein (select_for_update)."""
+    diff = _verlauf_diff({"beschreibung": sitzung.alt}, {"beschreibung": text})
+    if diff:
+        protokollieren(sitzung.konto, "aufgabe", aufgabe.pk, "geaendert", diff, aufgabe_id=aufgabe.pk)
+        aufgabe_geaendert_benachrichtigen(sitzung.konto, aufgabe, list(diff))
+    sitzung.delete()
+
+
+def bearbeitung_abschliessen(konto, aufgabe_id):
+    """Editor verlassen: die eigene offene Bearbeitung der Beschreibung abschließen. Gibt zurück, ob es eine gab."""
+    with transaction.atomic():
+        aufgabe = Aufgabe.objects.select_for_update().filter(pk=aufgabe_id).first()
+        sitzung = TextBearbeitung.objects.filter(aufgabe_id=aufgabe_id, konto=konto).select_related("konto__person").first()
+        if aufgabe is None or sitzung is None:
+            return False
+        _bearbeitung_abschliessen(sitzung, aufgabe.beschreibung, aufgabe)
+    return True
+
+
+def bearbeitungen_abschliessen(jetzt=None):
+    """Bearbeitungen ohne Speichern seit ``TEAMPLANER_TEXT_SITZUNG_SEKUNDEN`` abschließen (Browser geschlossen,
+    Akku leer, Netz weg); läuft im Dienst ``mails_versenden``. Gibt die Zahl der abgeschlossenen zurück."""
+    grenze = (jetzt or timezone.now()) - timedelta(seconds=settings.TEAMPLANER_TEXT_SITZUNG_SEKUNDEN)
+    anzahl = 0
+    for pk, aufgabe_id in TextBearbeitung.objects.filter(zuletzt_am__lt=grenze).values_list("pk", "aufgabe_id"):
+        with transaction.atomic():
+            aufgabe = Aufgabe.objects.select_for_update().filter(pk=aufgabe_id).first()
+            sitzung = (TextBearbeitung.objects.select_for_update(of=("self",)).select_related("konto__person")
+                       .filter(pk=pk, zuletzt_am__lt=grenze).first())
+            if aufgabe is not None and sitzung is not None:
+                _bearbeitung_abschliessen(sitzung, aufgabe.beschreibung, aufgabe)
+                anzahl += 1
+    return anzahl
 
 
 def _kopie(konto, vorlage, *, eltern, abschnitt, versatz, **felder):

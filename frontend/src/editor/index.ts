@@ -11,6 +11,7 @@
 import { Editor } from "@tiptap/core";
 import { t } from "../lib/texte";
 import Collaboration from "@tiptap/extension-collaboration";
+import { abschlussVorbereiten } from "./abschluss";
 import { erweiterungen } from "./erweiterungen";
 import { MARKERFARBEN, SCHRIFTFARBEN } from "./farben";
 import { gemeinsamVorbereiten } from "./gemeinsam";
@@ -144,6 +145,11 @@ function einrichten(halter: HTMLElement) {
     feld.dispatchEvent(new Event("change", { bubbles: true }));
   };
 
+  // Beschreibung einer Aufgabe (data-abschluss): nach dem Verlassen des Editors ist die Bearbeitung zu Ende,
+  // der Server schreibt dann einen Protokolleintrag für alle Zwischenspeicherungen zusammen (#143). Erst nach
+  // einer laufenden Speicherung abschicken; kurz zurück in den Editor (Werkzeugleiste) zählt nicht als Ende.
+  const abschluss = abschlussVorbereiten(halter.dataset.abschluss, feld.form);
+
   // Notizen: gemeinsam bearbeiten (gemeinsam.ts), der Inhalt kommt dann aus dem Yjs-Dokument
   const gemeinsam = halter.dataset.gemeinsam ? gemeinsamVorbereiten(halter.dataset.gemeinsam, feld) : null;
   const editor: Editor = new Editor({
@@ -172,11 +178,19 @@ function einrichten(halter: HTMLElement) {
       window.clearTimeout(pause);
       pause = window.setTimeout(speichern, PAUSE_MS);
     },
-    onBlur: () => { if (!gemeinsam) speichern(); },
+    onBlur: () => {
+      if (gemeinsam) return;
+      speichern();
+      abschluss?.planen();
+    },
+    onFocus: () => abschluss?.abbrechen(),
   });
   // Fenster wird geschlossen oder gewechselt: noch schnell speichern
   document.addEventListener("visibilitychange", () => {
-    if (!gemeinsam && document.visibilityState === "hidden" && halter.isConnected) speichern();
+    if (!gemeinsam && document.visibilityState === "hidden" && halter.isConnected) {
+      speichern();
+      abschluss?.jetzt();
+    }
   });
   if (!editor.isEditable) leiste.hidden = true;
   const blase = linkBlase(editor, halter);
