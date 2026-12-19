@@ -534,6 +534,17 @@ def _detail_feld_antwort(request, aufgabe, feld, fehler=None, konflikt=None, ein
     return antwort
 
 
+@require_POST
+@login_required
+def beschreibung_abschliessen(request, pk):
+    """Editor der Beschreibung verlassen (frontend/src/editor/index.ts): die eigene offene Bearbeitung ergibt
+    jetzt einen Protokolleintrag und eine Benachrichtigung (#143). Ohne offene Bearbeitung passiert nichts."""
+    aufgabe = get_object_or_404(Aufgabe.objects.select_related("projekt"), pk=pk)
+    _darf_bearbeiten_oder_403(request.user, aufgabe.projekt)
+    dienste.bearbeitung_abschliessen(request.user, aufgabe.pk)
+    return HttpResponse(status=204)
+
+
 @login_required
 def aufgabe(request, pk):
     aufgabe = aufgabe_laden(pk)

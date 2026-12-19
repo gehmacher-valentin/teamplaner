@@ -9,7 +9,8 @@ SMTP-Server.
 Als Dienst räumt er außerdem einmal am Tag nach den Lösch- und Aufbewahrungsfristen auf
 (verwaltung.aufraeumen) und warnt bei überschrittenen Lieferterminen (bestellungen.warnungen, einmal je
 Kalendertag) – so braucht es dafür keinen eigenen Zeitplan auf dem Server. Ebenso reiht er die Wochenberichte
-an den gewählten Wochentagen ab 6:00 Uhr ein (projekte.wochenbericht).
+an den gewählten Wochentagen ab 6:00 Uhr ein (projekte.wochenbericht) und schließt liegen gebliebene
+Bearbeitungen von Aufgabenbeschreibungen ab (ein Protokolleintrag je Bearbeitung, projekte.dienste).
 
 Der Dienst meldet über ``logging`` (ungepuffert nach stderr, also ins Journal), nicht über stdout:
 ohne Terminal puffert Python stdout blockweise, und die wenigen Zeilen am Tag kämen nie an. Je
@@ -24,6 +25,7 @@ from django.db import close_old_connections
 from django.utils import timezone
 
 from bestellungen.warnungen import liefertermine_pruefen
+from projekte.dienste import bearbeitungen_abschliessen
 from projekte.wochenbericht import wochenberichte_versenden
 from verwaltung.aufraeumen import aufraeumen
 from zusammenarbeit.mail import mail_aktiv, offene_versenden
@@ -73,6 +75,10 @@ class Command(BaseCommand):
                 except Exception:  # noqa: BLE001 – Versand soll trotzdem weiterlaufen
                     log.exception("Aufräumen fehlgeschlagen")
             try:
+                bearbeitungen_abschliessen()  # vor dem Versand: ihre Benachrichtigungen gehen gleich mit
+            except Exception:  # noqa: BLE001 – Versand soll trotzdem weiterlaufen
+                log.exception("Abschließen der Textbearbeitungen fehlgeschlagen")
+            try:
                 anzahl = wochenberichte_versenden()
                 if anzahl:
                     log.info("Wochenberichte eingereiht: %s", anzahl)
@@ -88,6 +94,7 @@ class Command(BaseCommand):
     def einmal(self):
         """Ein Versandlauf, kein Protokoll: verschickt, was noch offen ist. Läuft der Dienst, ist meist
         nichts mehr offen."""
+        bearbeitungen_abschliessen()  # ihre Benachrichtigungen gehen gleich mit hinaus
         gepusht = offene_pushen()
         if gepusht:
             self.stdout.write(f"{gepusht} Push-Benachrichtigung(en) verschickt.")

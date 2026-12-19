@@ -20,6 +20,7 @@ urlpatterns = [
     path("projekte/<int:pk>/aufgaben/verschieben/", views.aufgabe_verschieben, name="aufgabe_verschieben"),
     path("aufgaben/<int:pk>/", views.aufgabe, name="aufgabe"),
     path("aufgaben/<int:pk>/feld/", views.aufgabe_feld, name="aufgabe_feld"),
+    path("aufgaben/<int:pk>/beschreibung/fertig/", views.beschreibung_abschliessen, name="beschreibung_abschliessen"),
     path("aufgaben/<int:pk>/erledigt/", views.aufgabe_erledigt, name="aufgabe_erledigt"),
     path("aufgaben/<int:pk>/loeschen/", views.aufgabe_loeschen, name="aufgabe_loeschen"),
     path("aufgaben/<int:pk>/unteraufgaben/", views.unteraufgabe_anlegen, name="unteraufgabe_anlegen"),

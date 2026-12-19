@@ -40,6 +40,8 @@ def test_felder_speichern_mit_verlauf(client_fuer, konten, aufgabe, name, wert, 
     assert gespeichert.version == aufgabe.version + 1
     # Die Antwort bringt die neue Version für das nächste Feld mit (out of band)
     assert f'id="aufgabe-version" name="version" value="{gespeichert.version}" hx-swap-oob="true"' in antwort.content.decode()
+    if name == "beschreibung":  # ins Protokoll erst am Ende der Bearbeitung (#143)
+        assert client_fuer(konten[P]).post(f"/aufgaben/{aufgabe.pk}/beschreibung/fertig/").status_code == 204
     eintrag = Protokolleintrag.objects.filter(objekt_typ="aufgabe", aktion="geaendert", aufgabe_id=aufgabe.pk).latest("id")
     assert name in eintrag.daten
 
@@ -52,8 +54,11 @@ def test_beschreibung_aendern_und_ohne_inhalt_im_protokoll(client_fuer, konten, 
     assert antwort["HX-Reswap"] == "none"  # Editor bleibt stehen, nur Version und Kopf
     aufgabe.refresh_from_db()
     assert aufgabe.beschreibung == "<p>zwei</p>"
+    # Ein Eintrag für die ganze Bearbeitung, von leer bis „zwei“, erst am Ende (#143)
+    assert c.post(f"/aufgaben/{aufgabe.pk}/beschreibung/fertig/").status_code == 204
     eintrag = Protokolleintrag.objects.filter(objekt_typ="aufgabe", aufgabe_id=aufgabe.pk).latest("id")
-    assert eintrag.daten["beschreibung"] == ["…", "…"]
+    assert eintrag.daten["beschreibung"] == ["", "…"]
+    assert Protokolleintrag.objects.filter(objekt_typ="aufgabe", aufgabe_id=aufgabe.pk, daten__has_key="beschreibung").count() == 1
 
 
 def test_mehrere_felder_nacheinander_ohne_konflikt(client_fuer, konten, aufgabe):

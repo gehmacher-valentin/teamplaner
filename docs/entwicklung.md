@@ -124,6 +124,7 @@ Rollenkürzel `A, BL, P, M, L`, `angemeldet(konto)` (Django-Client) und die Fixt
 | `tests/test_version.py` | Versionsanzeige auf der Seite „Über“ |
 | `tests/test_schichten.py` | Abhängigkeitsrichtung der Apps, keine Importe aus fremden `views.py` |
 | `tests/test_direkt_bearbeiten.py` | Aufgabendetail direkt bearbeiten, Konflikte, Toasts, Gantt-Einstellung am Konto |
+| `tests/test_beschreibung_protokoll.py` | Beschreibung bearbeiten: ein Protokolleintrag und eine Benachrichtigung je Bearbeitung (Editor verlassen, Zeitüberschreitung im Versanddienst, andere Person dazwischen, andere Änderung derselben Person), nicht je Zwischenspeicherung |
 | `tests/test_sicherheit.py` | Zwei-Faktor-Anmeldung und Notfallbefehl `zwei_faktor_zuruecksetzen`, Sitzungen, Konten übernehmen, Passwort-Links und Postausgang, Live-Verbindung (Ende des Streams bei ungültiger Sitzung, Filtern fremder Personen), ungültige Eingaben (400 statt 500, NUL-Zeichen) |
 | `tests/test_admin_konten.py` | Admins herabstufen und deaktivieren, letzter Admin, Schutzfrist, Link per E-Mail, Adresse korrigieren, bereinigte Admins, Deaktivieren beendet Sitzungen, `konto_aendern` |
 | `tests/test_email_wechsel.py` | Eigene E-Mail-Adresse: Passwort und Sperre, Bestätigungslink, Abbrechen, ohne E-Mail-Versand doppelte Eingabe |

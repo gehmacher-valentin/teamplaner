@@ -220,6 +220,9 @@ TEAMPLANER_PROTOKOLL_EMPFAENGER = env_bool("TEAMPLANER_PROTOKOLL_EMPFAENGER", Tr
 # Benachrichtigungen an dieselbe Person innerhalb dieses Fensters gehen als eine Mail raus
 # (gezählt ab der ältesten offenen); 0 verschickt jede sofort einzeln.
 TEAMPLANER_MAIL_SAMMELN_SEKUNDEN = int(env("TEAMPLANER_MAIL_SAMMELN_SEKUNDEN", "60"))
+# Bearbeitung einer Aufgabenbeschreibung gilt nach so vielen Sekunden ohne Speichern als abgeschlossen
+# (ein Protokolleintrag und eine Benachrichtigung je Bearbeitung, projekte.dienste)
+TEAMPLANER_TEXT_SITZUNG_SEKUNDEN = int(env("TEAMPLANER_TEXT_SITZUNG_SEKUNDEN", "300"))
 # Öffentliche Adresse für Links in E-Mails
 TEAMPLANER_ADRESSE = env("TEAMPLANER_ADRESSE", "http://localhost:8000")
 

@@ -127,7 +127,7 @@ Ein Feld der Aufgaben-Detailseite: direkt bearbeitbar, speichert beim Verlassen 
   {% if darf_bearbeiten %}
     <form {% include "projekte/_detail_form.html" with trigger="change, submit" %}>
       <textarea id="{{ eid }}" name="wert" hidden aria-labelledby="{{ eid }}-titel" placeholder="{% translate 'Beschreibung' %}">{% if eingabe is not None %}{{ eingabe }}{% else %}{{ aufgabe.beschreibung }}{% endif %}</textarea>
-      <div data-editor="{{ eid }}" data-format="html"></div>
+      <div data-editor="{{ eid }}" data-format="html" data-abschluss="{% url 'beschreibung_abschliessen' aufgabe.pk %}"></div>
       {% if konflikt %}
         <div class="konflikt" role="alert">
           <div class="fehlerliste">{{ konflikt }}</div>

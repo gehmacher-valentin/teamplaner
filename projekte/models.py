@@ -5,6 +5,7 @@ from django.db import models
 from django.db.models import Count, F, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from kern.models import Bereich, Gewerk, Konto, Person, Raum
@@ -290,6 +291,28 @@ class Abhaengigkeit(models.Model):
 
     def __str__(self):
         return f"{self.vorher} → {self.nachher}"
+
+
+class TextBearbeitung(models.Model):
+    """Offene Bearbeitung der Beschreibung einer Aufgabe durch ein Konto (#143).
+
+    Der Text wird sofort gespeichert; Protokolleintrag und Benachrichtigung entstehen aber erst, wenn die
+    Bearbeitung abgeschlossen ist (Editor verlassen, ``TEAMPLANER_TEXT_SITZUNG_SEKUNDEN`` ohne Speichern,
+    eine andere Änderung derselben Person oder jemand anderes ändert die Beschreibung), einmal je
+    Bearbeitung statt je Zwischenspeicherung. ``alt`` ist der Text vor der ersten Speicherung
+    (``projekte.dienste``)."""
+
+    aufgabe = models.ForeignKey(Aufgabe, on_delete=models.CASCADE, related_name="+")
+    konto = models.ForeignKey(Konto, on_delete=models.CASCADE, related_name="+")
+    alt = models.TextField(blank=True)
+    begonnen_am = models.DateTimeField(default=timezone.now)
+    zuletzt_am = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["aufgabe", "konto"], name="textbearbeitung_eindeutig")]
+
+    def __str__(self):
+        return f"{self.aufgabe_id}/{self.konto_id}"
 
 
 class Wochenbericht(models.Model):
