@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Teamplaner\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 00:52+0100\n"
+"POT-Creation-Date: 2026-12-20 11:05+0100\n"
 "PO-Revision-Date: 2026-10-21 21:10+0200\n"
 "Last-Translator: Teamplaner\n"
 "Language-Team: English\n"
@@ -40,71 +40,71 @@ msgstr "Attention"
 
 #: bestellungen/models.py:27 templates/bestellungen/_liste.html:10
 #: templates/bestellungen/liste.html:12 templates/bestellungen/liste.html:16
-#: templates/projekte/projekte.html:14 verwaltung/templatetags/verwaltung.py:68
+#: templates/projekte/projekte.html:14 verwaltung/templatetags/verwaltung.py:69
 msgid "Prio"
 msgstr "Prio"
 
 #: bestellungen/models.py:28 templates/bestellungen/_liste.html:11
 #: templates/bestellungen/liste.html:12 templates/bestellungen/liste.html:17
-#: verwaltung/templatetags/verwaltung.py:68
+#: verwaltung/templatetags/verwaltung.py:69
 msgid "Bedarf"
 msgstr "Requirement"
 
 #: bestellungen/models.py:29 templates/bestellungen/_liste.html:12
 #: templates/bestellungen/liste.html:12 templates/bestellungen/liste.html:18
-#: verwaltung/templatetags/verwaltung.py:69
+#: verwaltung/templatetags/verwaltung.py:70
 msgid "Aufnahmedatum"
 msgstr "Date added"
 
-#: bestellungen/models.py:30 planung/views.py:39 projekte/models.py:105
+#: bestellungen/models.py:30 planung/views.py:39 projekte/models.py:106
 #: templates/bestellungen/_liste.html:14 templates/bestellungen/liste.html:12
 #: templates/bestellungen/liste.html:20 templates/kern/protokoll.html:32
 #: templates/projekte/projekte.html:14 verwaltung/templatetags/verwaltung.py:23
-#: verwaltung/templatetags/verwaltung.py:61
+#: verwaltung/templatetags/verwaltung.py:62
 msgid "Projekt"
 msgstr "Project"
 
 #: bestellungen/models.py:31 templates/bestellungen/_liste.html:15
 #: templates/bestellungen/liste.html:12 templates/bestellungen/liste.html:21
-#: verwaltung/templatetags/verwaltung.py:70
+#: verwaltung/templatetags/verwaltung.py:71
 msgid "Bestellt am"
 msgstr "Ordered on"
 
 #: bestellungen/models.py:32 templates/bestellungen/_liste.html:17
 #: templates/bestellungen/liste.html:12 templates/bestellungen/liste.html:23
-#: verwaltung/templatetags/verwaltung.py:71
+#: verwaltung/templatetags/verwaltung.py:72
 msgid "Lieferant"
 msgstr "Supplier"
 
 #: bestellungen/models.py:34 templates/bestellungen/_liste.html:18
 #: templates/bestellungen/liste.html:12 templates/bestellungen/liste.html:24
-#: verwaltung/templatetags/verwaltung.py:71
+#: verwaltung/templatetags/verwaltung.py:72
 msgid "Liefertermin"
 msgstr "Delivery date"
 
-#: bestellungen/models.py:37 projekte/models.py:164 projekte/models.py:165
-#: projekte/models.py:215 templates/bestellungen/_liste.html:19
+#: bestellungen/models.py:37 projekte/models.py:165 projekte/models.py:166
+#: projekte/models.py:216 templates/bestellungen/_liste.html:19
 #: templates/bestellungen/liste.html:12 templates/bestellungen/liste.html:25
 #: templates/kern/einst_mailversand.html:24
 #: templates/kern/einst_mailversand.html:35
 #: templates/projekte/_aufgabe_detail.html:16
 #: templates/projekte/_aufgabe_zeile.html:63
-#: templates/projekte/_detail_feld.html:46 templates/projekte/projekt.html:41
-#: templates/projekte/projekt.html:83 templates/projekte/wochenbericht.html:45
-#: verwaltung/einstellungen.py:448 verwaltung/templatetags/verwaltung.py:23
+#: templates/projekte/_detail_feld.html:46 templates/projekte/projekt.html:43
+#: templates/projekte/projekt.html:90 templates/projekte/wochenbericht.html:45
+#: verwaltung/einstellungen.py:486 verwaltung/templatetags/verwaltung.py:23
 #: zusammenarbeit/verlauf.py:18
 msgid "Status"
 msgstr "Status"
 
 #: bestellungen/models.py:40 templates/bestellungen/_liste.html:13
 #: templates/bestellungen/liste.html:19
-#: verwaltung/templatetags/verwaltung.py:69
+#: verwaltung/templatetags/verwaltung.py:70
 msgid "Eingetragen von"
 msgstr "Entered by"
 
 #: bestellungen/models.py:42 templates/bestellungen/_liste.html:16
 #: templates/bestellungen/liste.html:12 templates/bestellungen/liste.html:22
-#: verwaltung/templatetags/verwaltung.py:70
+#: verwaltung/templatetags/verwaltung.py:71
 msgid "Bestellt von"
 msgstr "Ordered by"
 
@@ -179,19 +179,19 @@ msgstr "That would create a cycle: “%(b)s” already comes before “%(a)s”.
 
 #: gantt/models.py:14 kern/models.py:27 kern/models.py:42 kern/models.py:55
 #: notizen/models.py:23 planung/models.py:138 planung/models.py:173
-#: projekte/models.py:30 projekte/models.py:68 projekte/models.py:132
-#: projekte/models.py:155 templates/kern/_listen_bearbeiten.html:6
+#: projekte/models.py:31 projekte/models.py:69 projekte/models.py:133
+#: projekte/models.py:156 templates/kern/_listen_bearbeiten.html:6
 #: templates/kern/personen.html:18 verwaltung/forms.py:30
-#: verwaltung/forms.py:62 verwaltung/templatetags/verwaltung.py:56
+#: verwaltung/forms.py:62 verwaltung/templatetags/verwaltung.py:57
 msgid "Name"
 msgstr "Name"
 
 #: gantt/models.py:15 kern/models.py:28 kern/models.py:43 kern/models.py:57
-#: planung/models.py:139 planung/models.py:174 projekte/models.py:156
+#: planung/models.py:139 planung/models.py:174 projekte/models.py:157
 msgid "Sortierung"
 msgstr "Sort order"
 
-#: gantt/models.py:16 projekte/models.py:106 projekte/models.py:312
+#: gantt/models.py:16 projekte/models.py:107 projekte/models.py:335
 #: templates/base.html:88 templates/kern/einst_wochenbericht.html:32
 #: templates/projekte/_suchvorschlaege.html:12
 #: templates/projekte/projekt_formular.html:5
@@ -243,7 +243,7 @@ msgid "Gantt-Ansicht gelöscht."
 msgstr "Gantt view deleted."
 
 #: kern/forms.py:62 templates/teile/freigaben.html:12
-#: verwaltung/einstellungen.py:451 verwaltung/einstellungen.py:454
+#: verwaltung/einstellungen.py:489 verwaltung/einstellungen.py:492
 #, python-format
 msgid "%(n)s Person"
 msgid_plural "%(n)s Personen"
@@ -285,42 +285,42 @@ msgstr "Please set up two-factor authentication first."
 #: templates/kern/personen.html:42 templates/notizen/uebersicht.html:21
 #: templates/teile/freigaben.html:22 verwaltung/forms.py:32
 #: verwaltung/forms.py:65 verwaltung/templatetags/verwaltung.py:24
-#: verwaltung/templatetags/verwaltung.py:57
+#: verwaltung/templatetags/verwaltung.py:58
 msgid "Bereich"
 msgstr "Unit"
 
 #: kern/models.py:33 planung/models.py:176 templates/teile/freigaben.html:8
-#: verwaltung/einstellungen.py:452 verwaltung/templatetags/verwaltung.py:58
+#: verwaltung/einstellungen.py:490 verwaltung/templatetags/verwaltung.py:59
 msgid "Bereiche"
 msgstr "Units"
 
-#: kern/models.py:47 projekte/models.py:210
+#: kern/models.py:47 projekte/models.py:211
 #: templates/projekte/_aufgabe_detail.html:32
-#: templates/projekte/projekt.html:60 verwaltung/templatetags/verwaltung.py:24
+#: templates/projekte/projekt.html:63 verwaltung/templatetags/verwaltung.py:24
 #: zusammenarbeit/verlauf.py:17
 msgid "Raum"
 msgstr "Room"
 
-#: kern/models.py:48 verwaltung/einstellungen.py:456
+#: kern/models.py:48 verwaltung/einstellungen.py:494
 msgid "Räume"
 msgstr "Rooms"
 
 #: kern/models.py:61 kern/models.py:62 kern/models.py:105 planung/views.py:38
-#: projekte/models.py:206 templates/kern/einst_profil.html:33
+#: projekte/models.py:207 templates/kern/einst_profil.html:33
 #: templates/kern/personen.html:42 templates/projekte/_aufgabe_detail.html:29
 #: templates/projekte/_aufgabe_zeile.html:39
-#: templates/projekte/_detail_feld.html:104 templates/projekte/projekt.html:53
-#: templates/projekte/projekt.html:83 verwaltung/einstellungen.py:449
+#: templates/projekte/_detail_feld.html:104 templates/projekte/projekt.html:56
+#: templates/projekte/projekt.html:90 verwaltung/einstellungen.py:487
 #: verwaltung/templatetags/verwaltung.py:24 zusammenarbeit/verlauf.py:17
 msgid "Gruppe"
 msgstr "Group"
 
-#: kern/models.py:100 verwaltung/templatetags/verwaltung.py:63
+#: kern/models.py:100 verwaltung/templatetags/verwaltung.py:64
 msgid "Anzeigename"
 msgstr "Display name"
 
 #: kern/models.py:107 notizen/models.py:62 templates/notizen/uebersicht.html:43
-#: verwaltung/templatetags/verwaltung.py:63
+#: verwaltung/templatetags/verwaltung.py:64
 msgid "Notiz"
 msgstr "Note"
 
@@ -328,7 +328,7 @@ msgstr "Note"
 msgid "Foto"
 msgstr "Photo"
 
-#: kern/models.py:110 projekte/models.py:92
+#: kern/models.py:110 projekte/models.py:93
 msgid "archiviert am"
 msgstr "archived on"
 
@@ -348,7 +348,7 @@ msgstr "Person"
 #: templates/kern/personen.html:7 templates/kern/personen.html:13
 #: templates/kern/platzhalter_bearbeiten.html:5
 #: templates/kern/platzhalter_neu.html:5 templates/teile/freigaben.html:17
-#: verwaltung/einstellungen.py:70 verwaltung/templatetags/verwaltung.py:58
+#: verwaltung/einstellungen.py:72 verwaltung/templatetags/verwaltung.py:59
 msgid "Personen"
 msgstr "People"
 
@@ -389,14 +389,14 @@ msgstr "Dark"
 #: templates/kern/einst_profil.html:30 templates/kern/person_bearbeiten.html:51
 #: verwaltung/forms.py:14 verwaltung/forms.py:31 verwaltung/forms.py:63
 #: verwaltung/forms.py:122 verwaltung/forms.py:179
-#: verwaltung/templatetags/verwaltung.py:57
+#: verwaltung/templatetags/verwaltung.py:58
 msgid "E-Mail"
 msgstr "Email"
 
 #: kern/models.py:231 templates/kern/einst_profil.html:31
 #: templates/kern/personen.html:42 verwaltung/forms.py:33
 #: verwaltung/forms.py:64 verwaltung/forms.py:123
-#: verwaltung/templatetags/verwaltung.py:57
+#: verwaltung/templatetags/verwaltung.py:58
 msgid "Rolle"
 msgstr "Role"
 
@@ -429,7 +429,7 @@ msgstr "Subtasks expanded in the Gantt chart"
 msgid "Systemkonto – nicht als Person auswählbar"
 msgstr "System account – not selectable as a person"
 
-#: kern/models.py:245 verwaltung/templatetags/verwaltung.py:65
+#: kern/models.py:245 verwaltung/templatetags/verwaltung.py:66
 msgid "Darf die Tagesfreigabe setzen"
 msgstr "May set the daily clearance"
 
@@ -475,34 +475,34 @@ msgstr "By group"
 #: templates/kern/einst_allgemein.html:17
 #: templates/kern/einst_allgemein.html:20
 #: verwaltung/templatetags/verwaltung.py:25
-#: verwaltung/templatetags/verwaltung.py:66
+#: verwaltung/templatetags/verwaltung.py:67
 msgid "Tagesfreigabe"
 msgstr "Daily clearance"
 
 #: kern/models.py:394 templates/kern/einst_allgemein.html:19
-#: verwaltung/templatetags/verwaltung.py:66
+#: verwaltung/templatetags/verwaltung.py:67
 msgid "Name der Tagesfreigabe"
 msgstr "Name of the daily clearance"
 
 #: kern/models.py:395 templates/kern/einst_allgemein.html:8
-#: verwaltung/templatetags/verwaltung.py:65
+#: verwaltung/templatetags/verwaltung.py:66
 msgid "Organisationsname"
 msgstr "Organization name"
 
 #: kern/models.py:396 templates/kern/einst_allgemein.html:12
 #: templates/kern/einst_mailversand.html:3
-#: templates/kern/einst_mailversand.html:6 verwaltung/einstellungen.py:74
-#: verwaltung/templatetags/verwaltung.py:67
+#: templates/kern/einst_mailversand.html:6 verwaltung/einstellungen.py:76
+#: verwaltung/templatetags/verwaltung.py:68
 msgid "E-Mail-Versand"
 msgstr "Email sending"
 
 #: kern/models.py:398 templates/kern/einst_allgemein.html:14
-#: verwaltung/templatetags/verwaltung.py:68
+#: verwaltung/templatetags/verwaltung.py:69
 msgid "Feieranimation für neue Konten"
 msgstr "Celebration for new accounts"
 
 #: kern/models.py:401 planung/models.py:184
-#: verwaltung/templatetags/verwaltung.py:72
+#: verwaltung/templatetags/verwaltung.py:73
 msgid "Reihenfolge der Personen"
 msgstr "Order of people"
 
@@ -530,7 +530,8 @@ msgid "Platzhalter"
 msgstr "Placeholder"
 
 #: kern/templatetags/teamplaner.py:71 templates/kern/anhaenge.html:35
-#: templates/kern/personen.html:52 templates/kern/platzhalter_bearbeiten.html:8
+#: templates/kern/einst_notizordner.html:24 templates/kern/personen.html:52
+#: templates/kern/platzhalter_bearbeiten.html:8
 #: templates/projekte/_suchvorschlaege.html:16
 #: templates/projekte/projekt.html:9 templates/projekte/suche.html:32
 #: templates/teile/personen_optionen.html:2
@@ -560,6 +561,7 @@ msgid "Foto gespeichert."
 msgstr "Photo saved."
 
 #: notizen/forms.py:32 notizen/models.py:25
+#: templates/kern/einst_notizordner.html:16
 #: templates/notizen/uebersicht.html:19 templates/notizen/uebersicht.html:26
 #: templates/notizen/uebersicht.html:28
 msgid "Freigegeben für"
@@ -578,13 +580,16 @@ msgid "Mindestens eine Person, die den Ordner verwalten darf, muss Zugriff behal
 msgstr "At least one person who may manage the folder must keep access. To dissolve the folder, delete it."
 
 #: notizen/models.py:36 notizen/models.py:37
-#: templates/notizen/_ordnerliste.html:1
+#: templates/kern/einst_notizordner.html:3
+#: templates/kern/einst_notizordner.html:6
+#: templates/kern/einst_notizordner.html:14
+#: templates/notizen/_ordnerliste.html:1 verwaltung/einstellungen.py:80
 #: verwaltung/templatetags/verwaltung.py:25
 msgid "Notizordner"
 msgstr "Note folder"
 
 #: notizen/models.py:48 projekte/forms.py:83 projekte/forms.py:95
-#: projekte/models.py:198 templates/notizen/_titel.html:5
+#: projekte/models.py:199 templates/notizen/_titel.html:5
 #: templates/notizen/_titel.html:7 templates/projekte/_detail_feld.html:9
 #: zusammenarbeit/verlauf.py:16
 msgid "Titel"
@@ -596,9 +601,10 @@ msgstr "Title"
 msgid "Text"
 msgstr "Text"
 
-#: notizen/models.py:63 templates/base.html:82 templates/notizen/notiz.html:5
+#: notizen/models.py:63 templates/base.html:82
+#: templates/kern/einst_notizordner.html:16 templates/notizen/notiz.html:5
 #: templates/notizen/ordner.html:5 templates/notizen/uebersicht.html:7
-#: verwaltung/templatetags/verwaltung.py:59
+#: verwaltung/templatetags/verwaltung.py:60
 msgid "Notizen"
 msgstr "Notes"
 
@@ -616,46 +622,47 @@ msgid "Anhang"
 msgstr "Attachment"
 
 #: notizen/models.py:118 templates/kern/anhaenge.html:28
-#: templates/notizen/_anhaenge.html:2 templates/notizen/_anhaenge.html:3
+#: templates/kern/einst_notizordner.html:16 templates/notizen/_anhaenge.html:2
+#: templates/notizen/_anhaenge.html:3
 #: templates/projekte/_aufgabe_detail.html:89 zusammenarbeit/models.py:69
 msgid "Anhänge"
 msgstr "Attachments"
 
-#: notizen/views.py:55 templates/notizen/notiz.html:5
+#: notizen/views.py:56 templates/notizen/notiz.html:5
 #: templates/notizen/uebersicht.html:3 templates/notizen/uebersicht.html:12
 #: templates/notizen/uebersicht.html:15 verwaltung/views.py:859
 msgid "Persönliche Notizen"
 msgstr "Personal notes"
 
-#: notizen/views.py:160 projekte/views.py:393
+#: notizen/views.py:161 projekte/views.py:393
 msgid "Bitte einen Titel eingeben."
 msgstr "Please enter a title."
 
-#: notizen/views.py:160
+#: notizen/views.py:161
 msgid "Höchstens 200 Zeichen."
 msgstr "At most 200 characters."
 
-#: notizen/views.py:168 projekte/forms.py:51 projekte/views.py:399
+#: notizen/views.py:169 projekte/forms.py:51 projekte/views.py:399
 #, python-format
 msgid "Der Text ist zu lang (höchstens %(n)s Zeichen)."
 msgstr "The text is too long (at most %(n)s characters)."
 
-#: notizen/views.py:209
+#: notizen/views.py:210
 #, python-format
 msgid "Notiz „%(titel)s“ gelöscht."
 msgstr "Note “%(titel)s” deleted."
 
-#: notizen/views.py:239
+#: notizen/views.py:240
 #, python-format
 msgid "Ordner „%(name)s“ gespeichert."
 msgstr "Folder “%(name)s” saved."
 
-#: notizen/views.py:257
+#: notizen/views.py:258
 #, python-format
 msgid "Ordner „%(name)s“ gelöscht."
 msgstr "Folder “%(name)s” deleted."
 
-#: notizen/views.py:273 zusammenarbeit/views.py:90
+#: notizen/views.py:278 zusammenarbeit/views.py:90
 #, python-format
 msgid "Die Datei ist zu groß (höchstens %(mb)s MB)."
 msgstr "The file is too large (at most %(mb)s MB)."
@@ -826,13 +833,13 @@ msgid "Freitexte"
 msgstr "Notes"
 
 #: planung/models.py:104 planung/models.py:119 planung/models.py:153
-#: verwaltung/templatetags/verwaltung.py:59
+#: verwaltung/templatetags/verwaltung.py:60
 msgid "Datum"
 msgstr "Date"
 
 #: planung/models.py:105 templates/kern/einst_kalender.html:12
 #: templates/kern/einst_kalender.html:34
-#: verwaltung/templatetags/verwaltung.py:62
+#: verwaltung/templatetags/verwaltung.py:63
 msgid "Bezeichnung"
 msgstr "Description"
 
@@ -856,11 +863,11 @@ msgstr "Day info"
 msgid "Freigabestufe"
 msgstr "Clearance level"
 
-#: planung/models.py:144 verwaltung/einstellungen.py:457
+#: planung/models.py:144 verwaltung/einstellungen.py:495
 msgid "Freigabestufen"
 msgstr "Clearance levels"
 
-#: planung/models.py:154 verwaltung/templatetags/verwaltung.py:60
+#: planung/models.py:154 verwaltung/templatetags/verwaltung.py:61
 msgid "Stufe"
 msgstr "Level"
 
@@ -895,7 +902,7 @@ msgstr "Access"
 
 #: planung/models.py:223 templates/kern/einst_ansichten.html:17
 #: templates/kern/person_bearbeiten.html:97 templates/teile/freigaben.html:3
-#: verwaltung/templatetags/verwaltung.py:58
+#: verwaltung/templatetags/verwaltung.py:59
 msgid "Freigaben"
 msgstr "Access"
 
@@ -927,7 +934,7 @@ msgstr "2 weeks"
 msgid "4 Wochen"
 msgstr "4 weeks"
 
-#: planung/views.py:38 templates/projekte/projekt.html:55
+#: planung/views.py:38 templates/projekte/projekt.html:58
 msgid "Alle Gruppen"
 msgstr "All groups"
 
@@ -944,18 +951,18 @@ msgstr "View “%(name)s” saved."
 msgid "Ansicht gelöscht."
 msgstr "View deleted."
 
-#: projekte/forms.py:63 projekte/models.py:78
+#: projekte/forms.py:63 projekte/models.py:79
 #: templates/projekte/projekt.html:17 templates/projekte/projekte.html:14
-#: verwaltung/templatetags/verwaltung.py:59
+#: verwaltung/templatetags/verwaltung.py:60
 msgid "Mitglieder"
 msgstr "Members"
 
-#: projekte/forms.py:66 projekte/models.py:82
+#: projekte/forms.py:66 projekte/models.py:83
 #: templates/projekte/projekt.html:16
 msgid "Bereiche als Mitglieder"
 msgstr "Units as members"
 
-#: projekte/forms.py:72 projekte/models.py:75
+#: projekte/forms.py:72 projekte/models.py:76
 #: templates/projekte/projekt.html:11 templates/projekte/projekte.html:14
 msgid "Projektleitung"
 msgstr "Project lead"
@@ -964,187 +971,187 @@ msgstr "Project lead"
 msgid "– keine –"
 msgstr "– none –"
 
-#: projekte/forms.py:96 projekte/models.py:213
+#: projekte/forms.py:96 projekte/models.py:214
 #: templates/projekte/_aufgabe_detail.html:81
 #: templates/projekte/_aufgabe_zeile.html:53
 msgid "Fällig am"
 msgstr "Due on"
 
-#: projekte/forms.py:101 projekte/models.py:202
+#: projekte/forms.py:101 projekte/models.py:203
 #: templates/projekte/_aufgabe_detail.html:10
 #: templates/projekte/_aufgabe_detail.html:80
 #: templates/projekte/_aufgabe_zeile.html:27
-#: templates/projekte/_detail_feld.html:20 templates/projekte/projekt.html:46
-#: templates/projekte/projekt.html:47 templates/projekte/projekt.html:83
+#: templates/projekte/_detail_feld.html:20 templates/projekte/projekt.html:49
+#: templates/projekte/projekt.html:50 templates/projekte/projekt.html:90
 #: templates/projekte/wochenbericht.html:44
 #: templates/projekte/wochenbericht.html:45 zusammenarbeit/verlauf.py:16
 msgid "Verantwortlich"
 msgstr "Assignee"
 
-#: projekte/models.py:16
+#: projekte/models.py:17
 msgid "Bernstein"
 msgstr "Amber"
 
-#: projekte/models.py:17 projekte/models.py:146
+#: projekte/models.py:18 projekte/models.py:147
 msgid "Blau"
 msgstr "Blue"
 
-#: projekte/models.py:18 projekte/models.py:149
+#: projekte/models.py:19 projekte/models.py:150
 msgid "Grün"
 msgstr "Green"
 
-#: projekte/models.py:19
+#: projekte/models.py:20
 msgid "Violett"
 msgstr "Violet"
 
-#: projekte/models.py:20
+#: projekte/models.py:21
 msgid "Rot"
 msgstr "Red"
 
-#: projekte/models.py:21
+#: projekte/models.py:22
 msgid "Petrol"
 msgstr "Teal"
 
-#: projekte/models.py:22
+#: projekte/models.py:23
 msgid "Oliv"
 msgstr "Olive"
 
-#: projekte/models.py:23 projekte/models.py:145
+#: projekte/models.py:24 projekte/models.py:146
 msgid "Grau"
 msgstr "Grey"
 
-#: projekte/models.py:34 verwaltung/templatetags/verwaltung.py:24
+#: projekte/models.py:35 verwaltung/templatetags/verwaltung.py:24
 msgid "Tag"
 msgstr "Day"
 
-#: projekte/models.py:35 projekte/models.py:89
+#: projekte/models.py:36 projekte/models.py:90
 msgid "Tags"
 msgstr "Tags"
 
-#: projekte/models.py:70 projekte/models.py:159
+#: projekte/models.py:71 projekte/models.py:160
 #: templates/kern/_listen_bearbeiten.html:9
 msgid "Farbe"
 msgstr "Colour"
 
-#: projekte/models.py:72 projekte/models.py:199
+#: projekte/models.py:73 projekte/models.py:200
 #: templates/projekte/_detail_feld.html:126
 #: templates/projekte/_detail_feld.html:129
 msgid "Beschreibung"
 msgstr "Description"
 
-#: projekte/models.py:87
+#: projekte/models.py:88
 msgid "Verantwortliche automatisch als Mitglieder aufnehmen"
 msgstr "Automatically add assignees as members"
 
-#: projekte/models.py:91 verwaltung/templatetags/verwaltung.py:60
+#: projekte/models.py:92 verwaltung/templatetags/verwaltung.py:61
 msgid "Priorität"
 msgstr "Priority"
 
-#: projekte/models.py:94 templates/projekte/_aufgabe_detail.html:19
+#: projekte/models.py:95 templates/projekte/_aufgabe_detail.html:19
 #: templates/projekte/_detail_datum.html:4
-#: verwaltung/templatetags/verwaltung.py:60 zusammenarbeit/verlauf.py:17
+#: verwaltung/templatetags/verwaltung.py:61 zusammenarbeit/verlauf.py:17
 msgid "Beginn"
 msgstr "Start"
 
-#: projekte/models.py:95 verwaltung/templatetags/verwaltung.py:61
+#: projekte/models.py:96 verwaltung/templatetags/verwaltung.py:62
 msgid "Ende"
 msgstr "End"
 
-#: projekte/models.py:137 projekte/models.py:193
+#: projekte/models.py:138 projekte/models.py:194
 #: templates/projekte/_aufgabe_detail.html:13
 #: templates/projekte/_detail_feld.html:33 zusammenarbeit/verlauf.py:16
 msgid "Abschnitt"
 msgstr "Section"
 
-#: projekte/models.py:138
+#: projekte/models.py:139
 msgid "Abschnitte"
 msgstr "Sections"
 
-#: projekte/models.py:147
+#: projekte/models.py:148
 msgid "Gelb"
 msgstr "Yellow"
 
-#: projekte/models.py:148
+#: projekte/models.py:149
 msgid "Orange"
 msgstr "Orange"
 
-#: projekte/models.py:157
+#: projekte/models.py:158
 msgid "gilt als erledigt"
 msgstr "counts as done"
 
-#: projekte/models.py:196 zusammenarbeit/verlauf.py:19
+#: projekte/models.py:197 zusammenarbeit/verlauf.py:19
 msgid "Hauptaufgabe"
 msgstr "Main task"
 
-#: projekte/models.py:212
+#: projekte/models.py:213
 msgid "Geplanter Beginn"
 msgstr "Planned start"
 
-#: projekte/models.py:217
+#: projekte/models.py:218
 msgid "Geschätzte Personentage"
 msgstr "Estimated person-days"
 
-#: projekte/models.py:221 templates/projekte/_aufgabe_detail.html:25
+#: projekte/models.py:222 templates/projekte/_aufgabe_detail.html:25
 #: templates/projekte/_detail_feld.html:64 zusammenarbeit/verlauf.py:18
 msgid "Wiederholung"
 msgstr "Repeat"
 
-#: projekte/models.py:224
+#: projekte/models.py:225
 msgid "Wiederholung von"
 msgstr "Repeat of"
 
-#: projekte/models.py:237 templates/kern/anhaenge.html:30
-#: templates/kern/protokoll.html:32 templates/projekte/projekt.html:83
+#: projekte/models.py:238 templates/kern/anhaenge.html:30
+#: templates/kern/protokoll.html:32 templates/projekte/projekt.html:90
 #: templates/projekte/wochenbericht.html:42
 msgid "Aufgabe"
 msgstr "Task"
 
-#: projekte/models.py:238 templates/projekte/_suchvorschlaege.html:3
-#: templates/projekte/projekt.html:80 templates/projekte/suche.html:17
+#: projekte/models.py:239 templates/projekte/_suchvorschlaege.html:3
+#: templates/projekte/projekt.html:87 templates/projekte/suche.html:17
 #: templates/projekte/suche.html:18 verwaltung/views.py:857
 #: zusammenarbeit/mail.py:34
 msgid "Aufgaben"
 msgstr "Tasks"
 
-#: projekte/models.py:284
+#: projekte/models.py:285
 msgid "Abhängigkeit"
 msgstr "Dependency"
 
-#: projekte/models.py:285 templates/projekte/_aufgabe_detail.html:43
+#: projekte/models.py:286 templates/projekte/_aufgabe_detail.html:43
 msgid "Abhängigkeiten"
 msgstr "Dependencies"
 
-#: projekte/models.py:307 projekte/models.py:322 projekte/wochenbericht.py:370
+#: projekte/models.py:330 projekte/models.py:345 projekte/wochenbericht.py:370
 #: templates/base.html:80 templates/kern/einst_wochenbericht.html:3
 #: templates/kern/einst_wochenbericht.html:5
 #: templates/kern/einst_wochenbericht.html:6
 #: templates/projekte/wochenbericht.html:3
-#: templates/projekte/wochenbericht.html:12 verwaltung/einstellungen.py:68
+#: templates/projekte/wochenbericht.html:12 verwaltung/einstellungen.py:70
 #: zusammenarbeit/models.py:162
 msgid "Wochenbericht"
 msgstr "Weekly report"
 
-#: projekte/models.py:309 verwaltung/einstellungen.py:239
+#: projekte/models.py:332 verwaltung/einstellungen.py:254
 msgid "Webansicht und E-Mail"
 msgstr "Web view and email"
 
-#: projekte/models.py:311 templates/projekte/_detail_feld.html:76
+#: projekte/models.py:334 templates/projekte/_detail_feld.html:76
 msgid "Wochentage"
 msgstr "Weekdays"
 
-#: projekte/models.py:314 templates/kern/einst_wochenbericht.html:34
+#: projekte/models.py:337 templates/kern/einst_wochenbericht.html:34
 msgid "Neue Projekte automatisch einschließen"
 msgstr "Include new projects automatically"
 
-#: projekte/models.py:315 templates/projekte/_aufgabe_detail.html:56
+#: projekte/models.py:338 templates/projekte/_aufgabe_detail.html:56
 msgid "Unteraufgaben"
 msgstr "Subtasks"
 
-#: projekte/models.py:316 projekte/wochenbericht.py:115
+#: projekte/models.py:339 projekte/wochenbericht.py:115
 msgid "Verschobene Fälligkeiten"
 msgstr "Postponed due dates"
 
-#: projekte/models.py:323
+#: projekte/models.py:346
 msgid "Wochenberichte"
 msgstr "Weekly reports"
 
@@ -1165,7 +1172,7 @@ msgstr "Project archived."
 msgid "Projekt wiederhergestellt."
 msgstr "Project restored."
 
-#: projekte/views.py:138 verwaltung/einstellungen.py:732
+#: projekte/views.py:138 verwaltung/einstellungen.py:770
 #: verwaltung/views.py:538 verwaltung/views.py:742
 msgid "Gespeichert."
 msgstr "Saved."
@@ -1207,28 +1214,28 @@ msgstr "Changed by someone else in the meantime – please try again."
 msgid "Nächster Termin angelegt: %(titel)s, %(datum)s."
 msgstr "Next occurrence created: %(titel)s, %(datum)s."
 
-#: projekte/views.py:615
+#: projekte/views.py:626
 msgid "Aufgabe gelöscht."
 msgstr "Task deleted."
 
-#: projekte/views.py:639
+#: projekte/views.py:650
 #, python-format
 msgid "Unteraufgaben gibt es höchstens %(n)s Ebenen tief."
 msgstr "Subtasks can be nested at most %(n)s levels deep."
 
-#: projekte/views.py:686 projekte/wochenbericht.py:114
+#: projekte/views.py:697 projekte/wochenbericht.py:114
 msgid "Überfällig"
 msgstr "Overdue"
 
-#: projekte/views.py:687
+#: projekte/views.py:698
 msgid "Diese Woche"
 msgstr "This week"
 
-#: projekte/views.py:688
+#: projekte/views.py:699
 msgid "Später"
 msgstr "Later"
 
-#: projekte/views.py:689
+#: projekte/views.py:700
 msgid "Ohne Termin"
 msgstr "No due date"
 
@@ -1360,7 +1367,7 @@ msgstr[0] "year"
 msgstr[1] "years"
 
 #: projekte/wochenbericht.py:112 templates/projekte/_aufgabe_detail.html:64
-#: templates/projekte/_detail_kopf.html:12 templates/projekte/projekt.html:44
+#: templates/projekte/_detail_kopf.html:12 templates/projekte/projekt.html:46
 msgid "Erledigt"
 msgstr "Done"
 
@@ -1439,7 +1446,7 @@ msgstr "no due date"
 #: templates/projekte/wochenbericht.html:58
 #: templates/projekte/wochenbericht.html:63
 #: templates/projekte/wochenbericht.html:70
-#: templates/projekte/wochenbericht.html:72 verwaltung/einstellungen.py:80
+#: templates/projekte/wochenbericht.html:72 verwaltung/einstellungen.py:83
 msgid "System"
 msgstr "System"
 
@@ -1484,7 +1491,7 @@ msgstr "Skip to content"
 msgid "Menü"
 msgstr "Menu"
 
-#: templates/base.html:28 templates/projekte/projekt.html:75
+#: templates/base.html:28 templates/projekte/projekt.html:78
 #: templates/projekte/suche.html:3 templates/projekte/suche.html:7
 msgid "Suche"
 msgstr "Search"
@@ -1538,20 +1545,20 @@ msgstr "My tasks"
 
 #: templates/base.html:81 templates/kern/einst_kalender.html:3
 #: templates/kern/einst_kalender.html:5 templates/planung/teamplaner.html:3
-#: verwaltung/einstellungen.py:76
+#: verwaltung/einstellungen.py:78
 msgid "Kalender"
 msgstr "Calendar"
 
 #: templates/base.html:85 templates/kern/person_bearbeiten.html:100
 #: templates/planung/ansicht_bearbeiten.html:6
 #: templates/planung/teamplaner.html:3 templates/projekte/projekt.html:21
-#: verwaltung/einstellungen.py:618
+#: verwaltung/einstellungen.py:656
 msgid "Teamplaner"
 msgstr "Team planner"
 
 #: templates/base.html:86 templates/gantt/ansicht_bearbeiten.html:6
 #: templates/gantt/gantt.html:3 templates/kern/person_bearbeiten.html:100
-#: verwaltung/einstellungen.py:618
+#: verwaltung/einstellungen.py:656
 msgid "Gantt-Diagramm"
 msgstr "Gantt chart"
 
@@ -1585,9 +1592,9 @@ msgstr "Delete row?"
 #: templates/bestellungen/_liste.html:25
 #: templates/gantt/ansicht_bearbeiten.html:21
 #: templates/kern/_listen_zeile.html:6 templates/kern/anhaenge.html:38
-#: templates/notizen/_aktionen.html:3
+#: templates/kern/einst_notizordner.html:32 templates/notizen/_aktionen.html:3
 #: templates/planung/ansicht_bearbeiten.html:30
-#: templates/projekte/_detail_kopf.html:22 templates/projekte/projekt.html:111
+#: templates/projekte/_detail_kopf.html:22 templates/projekte/projekt.html:118
 msgid "Löschen"
 msgstr "Delete"
 
@@ -1636,7 +1643,7 @@ msgstr "Breadcrumb"
 
 #: templates/gantt/ansicht_bearbeiten.html:5
 #: templates/kern/einst_ansichten.html:3 templates/kern/einst_ansichten.html:7
-#: templates/planung/ansicht_bearbeiten.html:5 verwaltung/einstellungen.py:71
+#: templates/planung/ansicht_bearbeiten.html:5 verwaltung/einstellungen.py:73
 msgid "Ansichten & Freigaben"
 msgstr "Views & sharing"
 
@@ -1672,7 +1679,7 @@ msgid "%(titel)s: hinzufügen"
 msgstr "%(titel)s: add"
 
 #: templates/kern/_listen.html:10 templates/projekte/_aufgabe_detail.html:82
-#: templates/projekte/projekt.html:93 templates/projekte/projekt.html:123
+#: templates/projekte/projekt.html:100 templates/projekte/projekt.html:130
 msgid "Hinzufügen"
 msgstr "Add"
 
@@ -1804,7 +1811,7 @@ msgstr[1] "%(gewaehlt)s of %(n)s visible projects"
 #: templates/kern/_wochenbericht_projekte.html:5
 #: templates/kern/personen.html:22 templates/kern/personen.html:28
 #: templates/kern/protokoll.html:20 templates/projekte/meine_aufgaben.html:94
-#: templates/projekte/projekt.html:43
+#: templates/projekte/projekt.html:45
 msgid "Alle"
 msgstr "All"
 
@@ -1823,7 +1830,7 @@ msgid "Keine Projekte."
 msgstr "No projects."
 
 #: templates/kern/anhaenge.html:3 templates/kern/anhaenge.html:6
-#: verwaltung/einstellungen.py:77
+#: verwaltung/einstellungen.py:79
 msgid "Speicherplatz"
 msgstr "Storage"
 
@@ -1836,12 +1843,13 @@ msgid "Frei"
 msgstr "Free"
 
 #: templates/kern/anhaenge.html:16 templates/kern/einst_mailversand.html:23
+#: templates/kern/einst_notizordner.html:9
 #: templates/kern/einst_wochenbericht.html:38
-#: templates/projekte/projekt.html:32 templates/projekte/projekt.html:35
+#: templates/projekte/projekt.html:31 templates/projekte/projekt.html:36
 msgid "Filter"
 msgstr "Filter"
 
-#: templates/kern/anhaenge.html:17 templates/projekte/projekt.html:67
+#: templates/kern/anhaenge.html:17 templates/projekte/projekt.html:70
 msgid "Sortieren"
 msgstr "Sort"
 
@@ -1862,8 +1870,8 @@ msgid "Nur archivierte Projekte"
 msgstr "Archived projects only"
 
 #: templates/kern/anhaenge.html:25 templates/kern/einst_mailversand.html:30
-#: templates/kern/personen.html:38 templates/kern/protokoll.html:11
-#: templates/projekte/meine_aufgaben.html:28
+#: templates/kern/einst_notizordner.html:11 templates/kern/personen.html:38
+#: templates/kern/protokoll.html:11 templates/projekte/meine_aufgaben.html:28
 #: templates/projekte/meine_aufgaben.html:97
 msgid "Anzeigen"
 msgstr "Show"
@@ -1905,7 +1913,7 @@ msgid "Weiter"
 msgstr "Next"
 
 #: templates/kern/einst_allgemein.html:3 templates/kern/einst_allgemein.html:5
-#: templates/kern/einst_allgemein.html:6 verwaltung/einstellungen.py:73
+#: templates/kern/einst_allgemein.html:6 verwaltung/einstellungen.py:75
 msgid "Allgemein"
 msgstr "General"
 
@@ -1950,7 +1958,7 @@ msgstr "No views yet."
 
 #: templates/kern/einst_benachrichtigungen.html:3
 #: templates/kern/einst_benachrichtigungen.html:5
-#: verwaltung/einstellungen.py:67 zusammenarbeit/models.py:140
+#: verwaltung/einstellungen.py:69 zusammenarbeit/models.py:140
 msgid "Benachrichtigungen"
 msgstr "Notifications"
 
@@ -2006,7 +2014,7 @@ msgstr "%(titel)s: all by push"
 
 #: templates/kern/einst_darstellung.html:3
 #: templates/kern/einst_darstellung.html:5
-#: templates/kern/einst_darstellung.html:6 verwaltung/einstellungen.py:69
+#: templates/kern/einst_darstellung.html:6 verwaltung/einstellungen.py:71
 msgid "Darstellung"
 msgstr "Appearance"
 
@@ -2023,12 +2031,12 @@ msgid "Freie Tage eintragen"
 msgstr "Add days off"
 
 #: templates/kern/einst_kalender.html:10
-#: verwaltung/templatetags/verwaltung.py:56
+#: verwaltung/templatetags/verwaltung.py:57
 msgid "Von"
 msgstr "From"
 
 #: templates/kern/einst_kalender.html:11
-#: verwaltung/templatetags/verwaltung.py:56
+#: verwaltung/templatetags/verwaltung.py:57
 msgid "Bis"
 msgstr "To"
 
@@ -2051,7 +2059,7 @@ msgstr[1] "%(g)s public holidays · %(n)s days off"
 msgid "automatisch"
 msgstr "automatic"
 
-#: templates/kern/einst_kalender.html:29 verwaltung/einstellungen.py:459
+#: templates/kern/einst_kalender.html:29 verwaltung/einstellungen.py:497
 #, python-format
 msgid "%(n)s Tag"
 msgid_plural "%(n)s Tage"
@@ -2091,7 +2099,7 @@ msgid "%(datum)s entfernen"
 msgstr "Remove %(datum)s"
 
 #: templates/kern/einst_listen.html:3 templates/kern/einst_listen.html:5
-#: verwaltung/einstellungen.py:75
+#: verwaltung/einstellungen.py:77
 msgid "Listen"
 msgstr "Lists"
 
@@ -2227,8 +2235,64 @@ msgstr "No emails."
 msgid "Betreff und Text werden nicht angezeigt. Der Verlauf reicht %(n)s Tage zurück. Am Server zeigt <code>sudo teamplaner verwalten mail_protokoll</code> dieselben Angaben."
 msgstr "Subject and body are not shown. The history covers the last %(n)s days. On the server, <code>sudo teamplaner verwalten mail_protokoll</code> shows the same information."
 
+#: templates/kern/einst_notizordner.html:7
+msgid "Gruppenordner, die niemand mehr verwalten kann: Sie sind nur noch lesenden oder archivierten Konten freigegeben, Bereichen ohne passende Personen oder niemandem. Admins zählen dabei nicht mit. Mit „Freigeben“ bekommt der Ordner wieder eine verwaltende Person."
+msgstr "Group folders that nobody can manage any more: they are only shared with read-only or archived accounts, with areas without matching people, or with nobody. Admins are not counted. Use “Share” to give the folder someone who can manage it again."
+
+#: templates/kern/einst_notizordner.html:10
+#| msgid "Alle Änderungen"
+msgid "Alle Ordner anzeigen"
+msgstr "Show all folders"
+
+#: templates/kern/einst_notizordner.html:16
+msgid "Ordner"
+msgstr "Folder"
+
+#: templates/kern/einst_notizordner.html:16
+#: templates/notizen/uebersicht.html:43
+msgid "Geändert"
+msgstr "Modified"
+
+#: templates/kern/einst_notizordner.html:19
+#| msgid "Verwaltung"
+msgid "ohne Verwaltung"
+msgstr "unmanaged"
+
+#: templates/kern/einst_notizordner.html:24
+#| msgid "Lesend"
+msgid "lesend"
+msgstr "read-only"
+
+#: templates/kern/einst_notizordner.html:26
+msgid "niemand"
+msgstr "nobody"
+
+#: templates/kern/einst_notizordner.html:29
+#| msgid "Freigaben"
+msgid "Freigeben"
+msgstr "Share"
+
+#: templates/kern/einst_notizordner.html:30
+#| msgid "Ordner samt allen Notizen darin endgültig löschen?"
+msgid "Ordner „%(name)s“ samt allen Notizen und Anhängen endgültig löschen?"
+msgstr "Permanently delete folder “%(name)s” with all its notes and attachments?"
+
+#: templates/kern/einst_notizordner.html:32
+#| msgid "Ordner „%(name)s“ gelöscht."
+msgid "Ordner „%(name)s“ löschen"
+msgstr "Delete folder “%(name)s”"
+
+#: templates/kern/einst_notizordner.html:37
+#| msgid "Neuer Gruppenordner"
+msgid "Keine Gruppenordner."
+msgstr "No group folders."
+
+#: templates/kern/einst_notizordner.html:37
+msgid "Alle Gruppenordner haben eine verwaltende Person."
+msgstr "Every group folder has someone who can manage it."
+
 #: templates/kern/einst_profil.html:3 templates/kern/einst_profil.html:5
-#: templates/kern/einst_profil.html:6 verwaltung/einstellungen.py:65
+#: templates/kern/einst_profil.html:6 verwaltung/einstellungen.py:67
 msgid "Profil"
 msgstr "Profile"
 
@@ -2241,7 +2305,7 @@ msgid "Foto wählen"
 msgstr "Choose photo"
 
 #: templates/kern/einst_rollen.html:3 templates/kern/einst_rollen.html:6
-#: verwaltung/einstellungen.py:72
+#: verwaltung/einstellungen.py:74
 msgid "Rollen & Rechte"
 msgstr "Roles & permissions"
 
@@ -2275,7 +2339,7 @@ msgstr "no access"
 
 #: templates/kern/einst_sicherheit.html:3
 #: templates/kern/einst_sicherheit.html:5
-#: templates/kern/zwei_faktor_einrichten.html:5 verwaltung/einstellungen.py:66
+#: templates/kern/zwei_faktor_einrichten.html:5 verwaltung/einstellungen.py:68
 msgid "Anmeldung & Sicherheit"
 msgstr "Sign-in & security"
 
@@ -2354,7 +2418,7 @@ msgid "Ausschalten"
 msgstr "Turn off"
 
 #: templates/kern/einst_ueber.html:3 templates/kern/einst_ueber.html:5
-#: templates/kern/einst_ueber.html:6 verwaltung/einstellungen.py:78
+#: templates/kern/einst_ueber.html:6 verwaltung/einstellungen.py:81
 msgid "Über"
 msgstr "About"
 
@@ -2489,7 +2553,7 @@ msgid "Einladung offen"
 msgstr "Invitation pending"
 
 #: templates/kern/person_bearbeiten.html:9 templates/kern/personen.html:49
-#: verwaltung/templatetags/verwaltung.py:64
+#: verwaltung/templatetags/verwaltung.py:65
 msgid "Systemkonto"
 msgstr "System account"
 
@@ -2952,12 +3016,10 @@ msgid "Gruppenordner bearbeiten"
 msgstr "Edit group folder"
 
 #: templates/notizen/ordner.html:17
-#| msgid "Die bisherigen Ersatzcodes gelten danach nicht mehr."
 msgid "Sie sehen den Ordner danach nicht mehr."
 msgstr "You will no longer see the folder afterwards."
 
 #: templates/notizen/ordner.html:21
-#| msgid "Passwort speichern"
 msgid "Trotzdem speichern"
 msgstr "Save anyway"
 
@@ -2986,10 +3048,6 @@ msgstr "Search …"
 msgid "Ordner bearbeiten"
 msgstr "Edit folder"
 
-#: templates/notizen/uebersicht.html:43
-msgid "Geändert"
-msgstr "Modified"
-
 #: templates/notizen/uebersicht.html:47
 #, python-format
 msgid "%(n)s Anhang"
@@ -3014,7 +3072,7 @@ msgid "Stichtag"
 msgstr "Due date"
 
 #: templates/projekte/_aufgabe_detail.html:22
-#: templates/projekte/_detail_datum.html:3 templates/projekte/projekt.html:83
+#: templates/projekte/_detail_datum.html:3 templates/projekte/projekt.html:90
 #: templates/projekte/wochenbericht.html:44
 #: templates/projekte/wochenbericht.html:45 zusammenarbeit/verlauf.py:17
 msgid "Fällig"
@@ -3155,7 +3213,7 @@ msgid "%(e)s von %(g)s Unteraufgaben erledigt – ein- oder ausblenden"
 msgstr "%(e)s of %(g)s subtasks done – show or hide"
 
 #: templates/projekte/_aufgabe_zeile.html:47
-#: verwaltung/templatetags/verwaltung.py:61
+#: verwaltung/templatetags/verwaltung.py:62
 msgid "Tage"
 msgstr "Days"
 
@@ -3230,7 +3288,7 @@ msgid "Zuweisungen"
 msgstr "Assignments"
 
 #: templates/projekte/_meine_umschalter.html:2
-#: templates/projekte/meine_aufgaben.html:60 templates/projekte/projekt.html:49
+#: templates/projekte/meine_aufgaben.html:60 templates/projekte/projekt.html:52
 msgid "Mir zugewiesen"
 msgstr "Assigned to me"
 
@@ -3256,7 +3314,7 @@ msgstr "No results."
 msgid "Alle Treffer für „%(text)s“"
 msgstr "All results for “%(text)s”"
 
-#: templates/projekte/meine_aufgaben.html:18 templates/projekte/projekt.html:83
+#: templates/projekte/meine_aufgaben.html:18 templates/projekte/projekt.html:90
 #: zusammenarbeit/models.py:96
 msgid "Eingeteilt"
 msgstr "Scheduled"
@@ -3290,86 +3348,86 @@ msgstr "No open tasks for the placeholders you look after."
 msgid "Projekt bearbeiten"
 msgstr "Edit project"
 
-#: templates/projekte/projekt.html:37
+#: templates/projekte/projekt.html:38
 msgid "Filter zurücksetzen"
 msgstr "Reset filters"
 
-#: templates/projekte/projekt.html:42
+#: templates/projekte/projekt.html:44
 msgid "Offen"
 msgstr "Open"
 
-#: templates/projekte/projekt.html:48
+#: templates/projekte/projekt.html:51
 msgid "Alle Verantwortlichen"
 msgstr "All assignees"
 
-#: templates/projekte/projekt.html:62
+#: templates/projekte/projekt.html:65
 msgid "Alle Räume"
 msgstr "All rooms"
 
-#: templates/projekte/projekt.html:69
+#: templates/projekte/projekt.html:72
 msgid "Sortieren: Reihenfolge"
 msgstr "Sort: manual order"
 
-#: templates/projekte/projekt.html:70
+#: templates/projekte/projekt.html:73
 msgid "Sortieren: Fällig"
 msgstr "Sort: due date"
 
-#: templates/projekte/projekt.html:71
+#: templates/projekte/projekt.html:74
 msgid "Sortieren: Titel"
 msgstr "Sort: title"
 
-#: templates/projekte/projekt.html:72
+#: templates/projekte/projekt.html:75
 msgid "Sortieren: Status"
 msgstr "Sort: status"
 
-#: templates/projekte/projekt.html:75
+#: templates/projekte/projekt.html:78
 msgid "In Titeln suchen"
 msgstr "Search titles"
 
-#: templates/projekte/projekt.html:76
+#: templates/projekte/projekt.html:79
 msgid "Anwenden"
 msgstr "Apply"
 
-#: templates/projekte/projekt.html:91 templates/projekte/projekt.html:121
+#: templates/projekte/projekt.html:98 templates/projekte/projekt.html:128
 msgid "Neue Aufgabe"
 msgstr "New task"
 
-#: templates/projekte/projekt.html:92 templates/projekte/projekt.html:122
+#: templates/projekte/projekt.html:99 templates/projekte/projekt.html:129
 msgid "Aufgabe hinzufügen"
 msgstr "Add task"
 
-#: templates/projekte/projekt.html:95
+#: templates/projekte/projekt.html:102
 msgid "Noch keine Aufgaben."
 msgstr "No tasks yet."
 
-#: templates/projekte/projekt.html:103
+#: templates/projekte/projekt.html:110
 msgid "Abschnitt verschieben"
 msgstr "Move section"
 
-#: templates/projekte/projekt.html:109
+#: templates/projekte/projekt.html:116
 msgid "Name des Abschnitts"
 msgstr "Section name"
 
-#: templates/projekte/projekt.html:110
+#: templates/projekte/projekt.html:117
 msgid "Umbenennen"
 msgstr "Rename"
 
-#: templates/projekte/projekt.html:115 verwaltung/einstellungen.py:444
+#: templates/projekte/projekt.html:122 verwaltung/einstellungen.py:482
 #, python-format
 msgid "%(n)s Aufgabe"
 msgid_plural "%(n)s Aufgaben"
 msgstr[0] "%(n)s task"
 msgstr[1] "%(n)s tasks"
 
-#: templates/projekte/projekt.html:135 templates/projekte/projekt.html:136
+#: templates/projekte/projekt.html:142 templates/projekte/projekt.html:143
 msgid "Neuer Abschnitt"
 msgstr "New section"
 
-#: templates/projekte/projekt.html:137
+#: templates/projekte/projekt.html:144
 msgid "Abschnitt hinzufügen"
 msgstr "Add section"
 
-#: templates/projekte/projekt.html:141
+#: templates/projekte/projekt.html:148
 msgid "Aufgabendetail"
 msgstr "Task details"
 
@@ -3661,188 +3719,195 @@ msgstr "Search people …"
 msgid "keine Freigabe"
 msgstr "not shared"
 
-#: verwaltung/einstellungen.py:80
+#: verwaltung/einstellungen.py:83
 msgid "Persönlich"
 msgstr "Personal"
 
-#: verwaltung/einstellungen.py:80
+#: verwaltung/einstellungen.py:83
 msgid "Team"
 msgstr "Team"
 
-#: verwaltung/einstellungen.py:113 verwaltung/einstellungen.py:218
+#: verwaltung/einstellungen.py:89
+#, python-format
+msgid "%(n)d Notizordner ohne verwaltende Person"
+msgid_plural "%(n)d Notizordner ohne verwaltende Person"
+msgstr[0] "%(n)d note folder without a manager"
+msgstr[1] "%(n)d note folders without a manager"
+
+#: verwaltung/einstellungen.py:128 verwaltung/einstellungen.py:233
 msgid "Gespeichert"
 msgstr "Saved"
 
-#: verwaltung/einstellungen.py:239
+#: verwaltung/einstellungen.py:254
 msgid "Nur Webansicht"
 msgstr "Web view only"
 
-#: verwaltung/einstellungen.py:396
+#: verwaltung/einstellungen.py:411
 msgid "Diese E-Mail ist nicht mehr aufgegeben."
 msgstr "This email is no longer marked as failed."
 
-#: verwaltung/einstellungen.py:398
+#: verwaltung/einstellungen.py:413
 msgid "Die E-Mail wird erneut verschickt."
 msgstr "The email has been queued again."
 
-#: verwaltung/einstellungen.py:410
+#: verwaltung/einstellungen.py:448
 msgid "Feiertage, Status, Systemeinstellungen"
 msgstr "Holidays, statuses, system settings"
 
-#: verwaltung/einstellungen.py:411
+#: verwaltung/einstellungen.py:449
 msgid "Benutzerkonten anlegen und deaktivieren"
 msgstr "Create and deactivate user accounts"
 
-#: verwaltung/einstellungen.py:412
+#: verwaltung/einstellungen.py:450
 msgid "Bestehende Konten nur mit niedrigerer Rolle als der eigenen; Admins können andere Admins herabstufen und deaktivieren"
 msgstr "Existing accounts only with a role lower than your own; admins can demote and deactivate other admins"
 
-#: verwaltung/einstellungen.py:413
+#: verwaltung/einstellungen.py:451
 msgid "Rollen vergeben"
 msgstr "Assign roles"
 
-#: verwaltung/einstellungen.py:413
+#: verwaltung/einstellungen.py:451
 msgid "Bereichsleitung bis maximal zur eigenen Rolle"
 msgstr "Unit leads up to their own role"
 
-#: verwaltung/einstellungen.py:414
+#: verwaltung/einstellungen.py:452
 msgid "Projekte anlegen, bearbeiten, archivieren"
 msgstr "Create, edit and archive projects"
 
-#: verwaltung/einstellungen.py:415
+#: verwaltung/einstellungen.py:453
 msgid "Aufgaben anlegen und bearbeiten"
 msgstr "Create and edit tasks"
 
-#: verwaltung/einstellungen.py:415
+#: verwaltung/einstellungen.py:453
 msgid "Mitarbeiter:innen: in Projekten, in denen sie Mitglied sind"
 msgstr "Staff: in projects they are a member of"
 
-#: verwaltung/einstellungen.py:416
+#: verwaltung/einstellungen.py:454
 msgid "Aufgaben abschließen, kommentieren"
 msgstr "Complete tasks, comment"
 
-#: verwaltung/einstellungen.py:417
+#: verwaltung/einstellungen.py:455
 msgid "Teamplaner-Ansichten anlegen und freigeben"
 msgstr "Create and share team planner views"
 
-#: verwaltung/einstellungen.py:418
+#: verwaltung/einstellungen.py:456
 msgid "Teamplaner: einteilen, Abwesenheiten"
 msgstr "Team planner: schedule, absences"
 
-#: verwaltung/einstellungen.py:418
+#: verwaltung/einstellungen.py:456
 msgid "Planer:innen: in Ansichten mit Freigabe „bearbeiten“"
 msgstr "Planners: in views with “edit” access"
 
-#: verwaltung/einstellungen.py:419
+#: verwaltung/einstellungen.py:457
 msgid "Platzhalter anlegen, bearbeiten, archivieren"
 msgstr "Create, edit, archive placeholders"
 
-#: verwaltung/einstellungen.py:420
+#: verwaltung/einstellungen.py:458
 msgid "Lesekalender"
 msgstr "Read-only calendar"
 
-#: verwaltung/einstellungen.py:420
+#: verwaltung/einstellungen.py:458
 msgid "freigegebene Ansichten; die eigene Einteilung immer"
 msgstr "shared views; always their own schedule"
 
-#: verwaltung/einstellungen.py:421
+#: verwaltung/einstellungen.py:459
 msgid "Änderungsprotokoll einsehen"
 msgstr "View audit log"
 
-#: verwaltung/einstellungen.py:422
+#: verwaltung/einstellungen.py:460
 msgid "Protokoll: erledigte Aufgaben einsehen"
 msgstr "Log: view completed tasks"
 
-#: verwaltung/einstellungen.py:423
+#: verwaltung/einstellungen.py:461
 msgid "Tagesfreigabe einrichten"
 msgstr "Set up daily clearance"
 
-#: verwaltung/einstellungen.py:424
+#: verwaltung/einstellungen.py:462
 msgid "Bestellungen eintragen und ändern"
 msgstr "Enter and change orders"
 
-#: verwaltung/einstellungen.py:424
+#: verwaltung/einstellungen.py:462
 msgid "Löschen: eigene Zeilen, ab Planer:in alle"
 msgstr "Delete: own rows, all rows from planner upwards"
 
-#: verwaltung/einstellungen.py:465
+#: verwaltung/einstellungen.py:503
 #, python-format
 msgid "Status „%(name)s“ löschen?"
 msgstr "Delete status “%(name)s”?"
 
-#: verwaltung/einstellungen.py:465
+#: verwaltung/einstellungen.py:503
 #, python-format
 msgid "Gruppe „%(name)s“ löschen?"
 msgstr "Delete group “%(name)s”?"
 
-#: verwaltung/einstellungen.py:466
+#: verwaltung/einstellungen.py:504
 #, python-format
 msgid "Bereich „%(name)s“ löschen?"
 msgstr "Delete unit “%(name)s”?"
 
-#: verwaltung/einstellungen.py:466
+#: verwaltung/einstellungen.py:504
 #, python-format
 msgid "Raum „%(name)s“ löschen?"
 msgstr "Delete room “%(name)s”?"
 
-#: verwaltung/einstellungen.py:467
+#: verwaltung/einstellungen.py:505
 #, python-format
 msgid "Freigabestufe „%(name)s“ löschen?"
 msgstr "Delete clearance level “%(name)s”?"
 
-#: verwaltung/einstellungen.py:470
+#: verwaltung/einstellungen.py:508
 #, python-format
 msgid "Es ist %(n)s Person zugeordnet."
 msgid_plural "Es ist %(n)s Personen zugeordnet."
 msgstr[0] "It is assigned to %(n)s person."
 msgstr[1] "It is assigned to %(n)s people."
 
-#: verwaltung/einstellungen.py:472
+#: verwaltung/einstellungen.py:510
 #, python-format
 msgid "%(n)s Aufgabe hat danach keinen Raum mehr."
 msgid_plural "%(n)s Aufgaben haben danach keinen Raum mehr."
 msgstr[0] "%(n)s task will no longer have a room."
 msgstr[1] "%(n)s tasks will no longer have a room."
 
-#: verwaltung/einstellungen.py:567 verwaltung/einstellungen.py:575
+#: verwaltung/einstellungen.py:605 verwaltung/einstellungen.py:613
 #, python-format
 msgid "„%(name)s“ wird noch verwendet und kann nicht gelöscht werden."
 msgstr "“%(name)s” is still in use and cannot be deleted."
 
-#: verwaltung/einstellungen.py:573 verwaltung/einstellungen.py:743
+#: verwaltung/einstellungen.py:611 verwaltung/einstellungen.py:781
 #: verwaltung/views.py:872
 #, python-format
 msgid "„%(name)s“ gelöscht."
 msgstr "“%(name)s” deleted."
 
-#: verwaltung/einstellungen.py:684
+#: verwaltung/einstellungen.py:722
 msgid "Bitte ein gültiges Datum eingeben."
 msgstr "Please enter a valid date."
 
-#: verwaltung/einstellungen.py:686
+#: verwaltung/einstellungen.py:724
 msgid "„Bis“ liegt vor „Von“."
 msgstr "“To” is before “From”."
 
-#: verwaltung/einstellungen.py:688
+#: verwaltung/einstellungen.py:726
 msgid "Höchstens ein Jahr auf einmal."
 msgstr "At most one year at a time."
 
-#: verwaltung/einstellungen.py:690 verwaltung/einstellungen.py:727
+#: verwaltung/einstellungen.py:728 verwaltung/einstellungen.py:765
 msgid "Bitte eine Bezeichnung eingeben."
 msgstr "Please enter a label."
 
-#: verwaltung/einstellungen.py:698
+#: verwaltung/einstellungen.py:736
 #, python-format
 msgid "%(n)s freier Tag eingetragen."
 msgid_plural "%(n)s freie Tage eingetragen."
 msgstr[0] "%(n)s day off added."
 msgstr[1] "%(n)s days off added."
 
-#: verwaltung/einstellungen.py:701
+#: verwaltung/einstellungen.py:739
 msgid "Keine neuen Tage – im Zeitraum ist schon alles frei."
 msgstr "No new days – the whole period is already off."
 
-#: verwaltung/einstellungen.py:723
+#: verwaltung/einstellungen.py:761
 #, python-format
 msgid "%(n)s freier Tag gelöscht."
 msgid_plural "%(n)s freie Tage gelöscht."
@@ -4018,15 +4083,20 @@ msgstr "email requeued"
 msgid "Mitglied automatisch aufgenommen"
 msgstr "member added automatically"
 
-#: verwaltung/templatetags/verwaltung.py:56
+#: verwaltung/templatetags/verwaltung.py:51
+#| msgid "Einzelne Personen"
+msgid "ohne verwaltende Person"
+msgstr "left without a manager"
+
+#: verwaltung/templatetags/verwaltung.py:57
 msgid "Vorher"
 msgstr "Before"
 
-#: verwaltung/templatetags/verwaltung.py:62
+#: verwaltung/templatetags/verwaltung.py:63
 msgid "Reihenfolge"
 msgstr "Order"
 
-#: verwaltung/templatetags/verwaltung.py:64
+#: verwaltung/templatetags/verwaltung.py:65
 msgid "Weiterleiten an"
 msgstr "Forward to"
 

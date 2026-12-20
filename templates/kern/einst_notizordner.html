@@ -1,0 +1,41 @@
+{% extends "kern/einstellungen_basis.html" %}
+{% load i18n teamplaner %}
+{% block titel %}{% translate "Notizordner" %}{% endblock %}
+{% block einst_breit %} einst__inhalt--breit{% endblock %}
+{% block einstellungen %}
+<h1>{% translate "Notizordner" %}</h1>
+<p class="gedaempft">{% blocktranslate %}Gruppenordner, die niemand mehr verwalten kann: Sie sind nur noch lesenden oder archivierten Konten freigegeben, Bereichen ohne passende Personen oder niemandem. Admins zählen dabei nicht mit. Mit „Freigeben“ bekommt der Ordner wieder eine verwaltende Person.{% endblocktranslate %}</p>
+
+<form method="get" class="zeile" aria-label="{% translate 'Filter' %}">
+  <label class="feld feld--zeile"><input type="checkbox" name="alle" value="1" data-auto-absenden {% if alle %}checked{% endif %}> {% translate "Alle Ordner anzeigen" %}</label>
+  <noscript><button type="submit" class="knopf">{% translate "Anzeigen" %}</button></noscript>
+</form>
+
+<section class="karte liste liste--mobil" aria-label="{% translate 'Notizordner' %}" style="--spalten: minmax(0,2fr) 80px 120px 110px minmax(0,2fr) 150px; --liste-min: 860px">
+  <div class="liste__inner">
+    <div class="liste__kopf"><div>{% translate "Ordner" %}</div><div>{% translate "Notizen" %}</div><div>{% translate "Anhänge" %}</div><div>{% translate "Geändert" %}</div><div>{% translate "Freigegeben für" %}</div><div></div></div>
+    {% for o in ordner %}
+      <div class="liste__zeile" id="notizordner-{{ o.pk }}">
+        <div class="zelle-text"><a href="{% url 'notizordner' o.pk %}">{{ o.name }}</a>{% if alle and o.verwaist %} <span class="badge badge--warn">{% translate "ohne Verwaltung" %}</span>{% endif %}</div>
+        <div class="mono klein mobil-aus">{{ o.notizen_anzahl }}</div>
+        <div class="mono klein mobil-aus">{% if o.anhaenge_anzahl %}{{ o.anhaenge_anzahl }} · {{ o.anhaenge_groesse|dateigroesse }}{% else %}–{% endif %}</div>
+        <div class="mono klein mobil-aus">{{ o.zuletzt|date:"d.m.Y"|default:"–" }}</div>
+        <div class="klein mobil-aus">
+          {% for k in o.mitglieder.all %}<span>{{ k.person.anzeigename }}{% if k.person.archiviert_am %} <span class="gedaempft">({% translate "archiviert" %})</span>{% elif k.rolle == "lesend" %} <span class="gedaempft">({% translate "lesend" %})</span>{% endif %}</span>{% if not forloop.last or o.bereiche.all %}, {% endif %}{% endfor %}
+          {% for b in o.bereiche.all %}<span class="tag">{{ b.name }}</span>{% endfor %}
+          {% if not o.mitglieder.all and not o.bereiche.all %}<span class="gedaempft">{% translate "niemand" %}</span>{% endif %}
+        </div>
+        <div class="zeile" style="justify-content:flex-end; gap:6px; flex-wrap:nowrap">
+          <a class="knopf knopf--klein" href="{% url 'notizordner_bearbeiten' o.pk %}">{% translate "Freigeben" %}</a>
+          <form method="post" action="{% url 'notizordner_loeschen' o.pk %}" data-bestaetigen="{% blocktranslate with name=o.name %}Ordner „{{ name }}“ samt allen Notizen und Anhängen endgültig löschen?{% endblocktranslate %}">
+            {% csrf_token %}<input type="hidden" name="weiter" value="{{ request.get_full_path }}">
+            <button type="submit" class="symbolknopf" aria-label="{% blocktranslate with name=o.name %}Ordner „{{ name }}“ löschen{% endblocktranslate %}" title="{% translate 'Löschen' %}">{% include "teile/muell.html" %}</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <div class="leer">{% if alle %}{% translate "Keine Gruppenordner." %}{% else %}{% translate "Alle Gruppenordner haben eine verwaltende Person." %}{% endif %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
