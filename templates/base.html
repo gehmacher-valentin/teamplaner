@@ -16,7 +16,6 @@
 {% if user.is_authenticated %}
   <a class="sr-only" href="#inhalt">{% translate "Zum Inhalt springen" %}</a>
   <header class="kopf">
-    <button type="button" class="kopf__menue" data-menue="seitennav" aria-expanded="false" aria-controls="seitennav">{% translate "Menü" %}</button>
     {# Marke und Organisation als eine Gruppe, getrennt durch einen senkrechten Strich #}
     <div class="kopf__kennung">
       <a class="kopf__marke" href="{% url 'start' %}"><img class="kopf__symbol" src="{% static 'marke/symbol-ohne-kachel.svg' %}" width="22" height="22" alt="">Tagora</a>
@@ -71,11 +70,27 @@
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button role="menuitem" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>{% translate "Abmelden" %}</button></form>
       </div>
     </div>
+    {# Am Handy (bis 900 px): Menü rechts in Daumenreichweite, geöffnet als × (lib/handymenue.ts, #142) #}
+    <button type="button" class="kopf__menue" data-menue="seitennav" aria-expanded="false" aria-controls="seitennav" title="{% translate 'Menü' %}">
+      <svg class="kopf__menue-auf" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg class="kopf__menue-zu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <span class="sr-only">{% translate "Menü" %}</span>
+    </button>
   </header>
   <div class="layout">
     <nav id="seitennav" class="seitennav" aria-label="{% translate 'Hauptnavigation' %}">
       {# Drei Teile: oben und unten fest, nur die Projektliste dazwischen scrollt (am Desktop) #}
       <div class="seitennav__oben">
+      {# Am Handy: Suche ganz oben im Menü (ohne Autofokus), Vorschläge im Menüfluss darunter #}
+      <form class="suche suche--menue nur-mobil" role="search" action="{% url 'suche' %}" method="get">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <label class="sr-only" for="suche-menue">{% translate "Suche" %}</label>
+        <input id="suche-menue" type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Aufgaben, Projekte, Kommentare suchen' %}"
+          maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suchvorschlaege-menue"
+          hx-get="{% url 'suche_vorschlaege' %}" hx-trigger="input changed delay:200ms, search" hx-target="#suchvorschlaege-menue" hx-swap="innerHTML"
+          hx-sync="this:replace" data-suchvorschlaege>
+        <div id="suchvorschlaege-menue" class="suchvorschlaege" role="listbox" aria-label="{% translate 'Vorschläge' %}" hidden></div>
+      </form>
       <a href="{% url 'meine_aufgaben' %}" {% if aktiv == "meine" %}aria-current="page"{% endif %}><span>{% translate "Meine Aufgaben" %}</span></a>
       {% if nav.wochenbericht %}<a href="{% url 'wochenbericht' %}" {% if aktiv == "wochenbericht" %}aria-current="page"{% endif %}><span>{% translate "Wochenbericht" %}</span></a>{% endif %}
       <a href="{% url 'kalender' %}" {% if aktiv == "kalender" %}aria-current="page"{% endif %}><span>{% translate "Kalender" %}</span></a>
@@ -105,10 +120,26 @@
         {% if nav.protokoll %}<a href="{% url 'protokoll' %}" {% if aktiv == "protokoll" %}aria-current="page"{% endif %}><span>{% translate "Protokoll" %}</span></a>{% endif %}
       </div>
       {% endif %}
-      <div class="nur-mobil">
+      {# Am Handy: Konto am Menüende statt Avatar-Menü im Kopf; Abmelden als Symbol, selten gebraucht (#142) #}
+      <div class="nur-mobil seitennav__konto">
         <div class="seitennav__titel">{% translate "Konto" %}</div>
+        <div class="menue-konto">
+          {% avatar user.person "klein" %}
+          <div class="menue-konto__text">
+            <div class="menue-konto__name">{{ user.person.anzeigename }}</div>
+            <div class="menue-konto__rolle">{{ user.get_rolle_display }} · {{ user.person.bereich }}</div>
+          </div>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="knopf knopf--symbol menue-konto__abmelden" aria-label="{% translate 'Abmelden' %}" title="{% translate 'Abmelden' %}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></form>
+        </div>
+        {% if request.sitzung_ablauf %}
+        <button type="button" class="seitennav__knopf menue-frist" data-sitzungsfrist data-ablauf="{{ request.sitzung_ablauf }}"
+          data-jetzt="{{ request.sitzung_jetzt }}" data-url="{% url 'sitzung_frist' %}">
+          <span>{% translate "Abmeldung ohne Aktivität in" %} <span class="mono" data-frist-zeit></span></span>
+          <span class="sr-only">{% translate "Sitzung verlängern" %}</span>
+        </button>
+        {% endif %}
         <a href="{% url 'einst_profil' %}" {% if aktiv == "konto" or aktiv == "einstellungen" %}aria-current="page"{% endif %}><span>{% translate "Einstellungen" %}</span></a>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="seitennav__knopf"><span>{% translate "Abmelden" %}</span></button></form>
+        <button type="button" class="seitennav__knopf" data-app-installieren hidden><span>{% translate "App installieren" %}</span></button>
       </div>
     </nav>
     <main id="inhalt" class="inhalt {% block inhalt_klasse %}{% endblock %}">

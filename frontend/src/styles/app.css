@@ -406,9 +406,12 @@ h3 { margin: 0; font-size: 15px; font-weight: 700; }
 }
 .kopf__luecke { flex: 1 1 40px; }
 .kopf__menue {
-  display: none; background: transparent; border: 1px solid var(--kopf-2); color: inherit;
-  border-radius: var(--radius); height: 36px; padding: 0 10px; font: inherit; cursor: pointer;
+  display: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
+  background: transparent; border: 0; color: inherit; border-radius: var(--radius); cursor: pointer;
 }
+.kopf__menue:hover { background: var(--kopf-2); }
+.kopf__menue .kopf__menue-zu, .kopf__menue[aria-expanded="true"] .kopf__menue-auf { display: none; }
+.kopf__menue[aria-expanded="true"] .kopf__menue-zu { display: block; }
 .suche {
   display: flex; align-items: center; gap: 8px; background: var(--kopf-2); border-radius: var(--radius);
   padding: 0 12px; height: 36px; min-width: 220px; flex: 0 1 340px;
@@ -512,7 +515,8 @@ h3 { margin: 0; font-size: 15px; font-weight: 700; }
 .mitteilungen__alle { display: block; padding: 10px 14px; text-align: center; font-size: 14px; font-weight: 600; text-decoration: none; background: var(--flaeche-2); }
 @media (max-width: 900px) {
   .mitteilungen { position: static; }
-  .mitteilungen__feld { right: 12px; top: 56px; }
+  .mitteilungen__feld { right: 12px; top: calc(var(--kopf-hoehe) + 4px); }
+  .mitteilungen__knopf { width: 44px; height: 44px; }
 }
 
 /* ---------- Grundlayout ---------- */
@@ -587,21 +591,38 @@ h3 { margin: 0; font-size: 15px; font-weight: 700; }
 .inhalt { flex: 1 1 auto; min-width: 0; padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 16px; }
 .inhalt--schmal { max-width: 1200px; width: 100%; margin: 0 auto; }
 
+/* Handy (bis 900 px, #142): eine Kopfzeile mit Logo, Glocke und Menü; Suche und Konto stehen im Menü. Das
+   geöffnete Menü deckt die Seite unter dem Kopf ab, scrollt für sich und gibt am Ende nichts an die Seite weiter. */
 @media (max-width: 900px) {
-  .kopf { padding: 10px 16px; }
-  .kopf__menue { display: inline-block; }
-  .kopf__org, .kopf__nutzer-text, .kopf__pfeil { display: none; }
-  .kopf { column-gap: 10px; }
+  .kopf { padding: 4px 8px 4px 16px; min-height: 52px; flex-wrap: nowrap; column-gap: 4px; }
+  .kopf__menue { display: inline-flex; }
+  .kopf__org { display: none; }
+  .kopf .suche, .kopfmenue { display: none; }
   .kopf__luecke { flex-basis: 0; }
-  .kopf__nutzer { padding: 2px; }
-  .suche { order: 10; flex: 1 1 100%; min-width: 0; }
+  /* Sitzungsfrist (Admins) im Kopf nur, wenn sie knapp wird; sonst im Konto-Bereich des Menüs */
+  .kopf__frist:not(.kopf__frist--knapp) { display: none; }
   .layout { display: block; }
-  /* Am Handy ein aufklappbares Menü: alles in einer Spalte, ohne eigenen Scrollbereich */
   .seitennav {
-    display: none; border-right: 0; border-bottom: 1px solid var(--rand); gap: 2px;
-    position: static; height: auto; overflow: visible; padding-bottom: 20px;
+    display: none; position: fixed; top: var(--kopf-hoehe); left: 0; right: 0; bottom: auto; z-index: 25; width: auto;
+    height: calc(100vh - var(--kopf-hoehe)); height: calc(100dvh - var(--kopf-hoehe)); max-height: none;
+    border-right: 0; gap: 2px; overflow-y: auto; overscroll-behavior: contain;
+    padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
   }
   .seitennav.offen { display: flex; }
+  html.menue-offen { overflow: hidden; }
+  .seitennav .suche--menue {
+    display: flex; flex: none; flex-wrap: wrap; height: auto; min-height: 44px; margin-bottom: 8px; background: var(--flaeche-2);
+    border: 1px solid var(--rand-stark); color: var(--text-3); position: static;
+  }
+  .seitennav .suche--menue input[type="search"] { color: var(--text); height: 42px; font-size: 16px; }
+  /* Vorschläge im Menüfluss unter dem Feld, sie schieben den Rest nach unten */
+  .seitennav .suche--menue .suchvorschlaege { position: static; flex: 1 1 100%; width: auto; margin: 0 -12px; box-shadow: none; border-width: 1px 0 0; }
+  .seitennav a, .seitennav__knopf { min-height: 44px; display: flex; align-items: center; }
+  /* Treffer der Suche behalten ihr eigenes Aussehen, nicht das der Menüeinträge */
+  .seitennav .suchvorschlag {
+    min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1px;
+    padding: 8px 14px; border-radius: 0; color: var(--text);
+  }
   .seitennav__rahmen, .seitennav__rahmen[data-ueberlauf] {
     flex: none; display: block; min-height: 0; margin: 0; border: 0; background: none;
   }
@@ -1872,6 +1893,14 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 }
 
 .nur-mobil { display: none; }
+/* Konto am Menüende (Handy): Foto, Name, Rolle und Bereich, rechts Abmelden als Symbol */
+.menue-konto { display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 12px; }
+.menue-konto__text { flex: 1 1 auto; min-width: 0; }
+.menue-konto__name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menue-konto__rolle { font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menue-konto__abmelden { width: 44px; height: 44px; flex: none; }
+.menue-frist { color: var(--text-2); }
+.menue-frist.kopf__frist--knapp { color: var(--alarm); }
 @media (max-width: 900px) {
   .nur-mobil { display: block; }
   .seitennav .nur-desktop { display: none; }
@@ -2215,7 +2244,11 @@ a.wb-titel:hover { color: var(--akzent); text-decoration: underline; }
     padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));
   }
   @media (max-width: 900px) {
-    .kopf { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+    /* Handy: so knapp wie möglich unter der Statusleiste (#142) */
+    .kopf {
+      padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px;
+      padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));
+    }
   }
 }
 

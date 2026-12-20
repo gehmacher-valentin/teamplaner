@@ -62,12 +62,12 @@ def test_gleiche_definition_wie_das_formular(konten, bereich_a, bereich_b):
 def test_seite_zeigt_verwaiste_mit_zahlen(konten, settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
     o = ordner_mit("Altes Labor", konten[L])
-    ordner_mit("Aktiv", konten[M])
+    ordner_mit("Gepflegter Ordner", konten[M])
     notiz = Notiz.objects.create(ordner=o, titel="Messwerte", text="x")
     NotizAnhang.objects.create(notiz=notiz, datei=SimpleUploadedFile("a.txt", b"x" * 2048), dateiname="a.txt",
                                groesse=2048, hochgeladen_von=konten[L].person)
     html = angemeldet(konten[A]).get(URL).content.decode()
-    assert "Altes Labor" in html and "Aktiv" not in html
+    assert "Altes Labor" in html and "Gepflegter Ordner" not in html
     zeile = html[html.index(f'id="notizordner-{o.pk}"'):]
     assert konten[L].person.anzeigename in zeile[:zeile.index("Freigeben")]
     assert f'href="/notizen/ordner/{o.pk}/bearbeiten/"' in zeile
@@ -77,16 +77,16 @@ def test_seite_zeigt_verwaiste_mit_zahlen(konten, settings, tmp_path):
 
 def test_niemand_und_alle_ordner(konten):
     ordner_mit("Leer")
-    ordner_mit("Aktiv", konten[M])
+    ordner_mit("Gepflegter Ordner", konten[M])
     c = angemeldet(konten[A])
     html = c.get(URL).content.decode()
-    assert "Leer" in html and "niemand" in html and "Aktiv" not in html
+    assert "Leer" in html and "niemand" in html and "Gepflegter Ordner" not in html
     html = c.get(URL + "?alle=1").content.decode()
-    assert "Leer" in html and "Aktiv" in html and "ohne Verwaltung" in html
+    assert "Leer" in html and "Gepflegter Ordner" in html and "ohne Verwaltung" in html
 
 
 def test_ohne_verwaiste_ordner(konten):
-    ordner_mit("Aktiv", konten[M])
+    ordner_mit("Gepflegter Ordner", konten[M])
     html = angemeldet(konten[A]).get(URL).content.decode()
     assert "Alle Gruppenordner haben eine verwaltende Person." in html
 
@@ -106,7 +106,7 @@ def test_hinweis_fuer_admins(konten):
 
 
 def test_kein_hinweis_ohne_verwaiste(konten):
-    ordner_mit("Aktiv", konten[M])
+    ordner_mit("Gepflegter Ordner", konten[M])
     html = angemeldet(konten[A]).get("/einstellungen/profil/").content.decode()
     assert HINWEIS not in html and "einst-nav__zahl" not in html
 

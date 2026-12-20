@@ -20,9 +20,10 @@ export function restzeit(sekunden: number): string {
 }
 
 export function initSitzungsfrist() {
-  const knopf = document.querySelector<HTMLButtonElement>("[data-sitzungsfrist]");
+  // Im Kopf und am Handy zusätzlich im Konto-Bereich des Menüs (#142): gleiche Frist, beide verlängern
+  const knoepfe = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-sitzungsfrist]"));
+  const knopf = knoepfe[0];
   if (!knopf) return;
-  const anzeige = knopf.querySelector<HTMLElement>("[data-frist-zeit]")!;
   const url = knopf.dataset.url!;
   let ablauf = Number(knopf.dataset.ablauf) * 1000;
   // Serveruhr minus eigene Uhr: eine falsch gehende Uhr am Rechner verschiebt die Anzeige nicht
@@ -46,16 +47,18 @@ export function initSitzungsfrist() {
   };
   const zeichnen = () => {
     const rest = (ablauf - (Date.now() + versatz)) / 1000;
-    anzeige.textContent = restzeit(rest);
-    knopf.classList.toggle("kopf__frist--knapp", rest <= KNAPP_SEKUNDEN);
+    for (const k of knoepfe) {
+      k.querySelector<HTMLElement>("[data-frist-zeit]")!.textContent = restzeit(rest);
+      k.classList.toggle("kopf__frist--knapp", rest <= KNAPP_SEKUNDEN);
+    }
     if (rest <= 0 && Date.now() >= naechstePruefung) {
       naechstePruefung = Date.now() + 5000;
       void pruefen();
     }
   };
 
-  knopf.addEventListener("click", async () => {
-    knopf.disabled = true;
+  const verlaengern = async () => {
+    knoepfe.forEach((k) => (k.disabled = true));
     try {
       const antwort = await fetch(url, {
         method: "POST", headers: { "X-CSRFToken": csrfToken() }, credentials: "same-origin",
@@ -66,9 +69,10 @@ export function initSitzungsfrist() {
     } catch {
       toast(t("speichern_fehlgeschlagen"), { art: "fehler" });
     } finally {
-      knopf.disabled = false;
+      knoepfe.forEach((k) => (k.disabled = false));
     }
-  });
+  };
+  knoepfe.forEach((k) => k.addEventListener("click", verlaengern));
   document.addEventListener("htmx:afterRequest", (event) => {
     const xhr = (event as CustomEvent).detail?.xhr as XMLHttpRequest | undefined;
     if (xhr) uebernehmen(xhr.getResponseHeader("X-Sitzung-Ablauf"), xhr.getResponseHeader("X-Sitzung-Jetzt"));
