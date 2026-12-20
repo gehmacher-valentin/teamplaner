@@ -31,6 +31,7 @@ from kern.models import (
 from kern.protokoll import protokollieren
 from notizen.models import Notiz, Ordner
 from notizen.rechte import verwaiste_ordner
+from projekte.models import ToDo
 from zusammenarbeit import push
 from zusammenarbeit.models import Benachrichtigung, Postausgang
 
@@ -57,6 +58,9 @@ def aufraeumen(jetzt=None):
                                 .filter(archiviert_am__lt=jetzt - timedelta(days=settings.TEAMPLANER_DEAKTIVIERT_TAGE))
                                 .exclude(notiz="").update(notiz="")),
         "push_geraete": push.verwaiste_entfernen(),
+        # Abgehakte To-dos nach der Frist; wieder geöffnete beginnen beim nächsten Abhaken von vorn (#147)
+        "todos": ToDo.objects.filter(
+            erledigt_am__lt=jetzt - timedelta(days=settings.TEAMPLANER_TODO_AUFBEWAHRUNG_TAGE)).delete()[0],
     }
 
 
@@ -69,6 +73,7 @@ def deaktivierte_bereinigen(jetzt):
         person = konto.person
         with transaction.atomic():
             Notiz.objects.filter(besitzer=person).delete()  # Dateien der Anhänge: zusammenarbeit.anhaenge
+            ToDo.objects.filter(besitzer=person).delete()  # persönliche To-do-Liste (#147)
             ordner_ids = list(konto.notizordner.values_list("pk", flat=True))
             konto.notizordner.clear()
             konto.ansicht_freigaben.all().delete()

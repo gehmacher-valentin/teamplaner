@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Teamplaner\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:29+0100\n"
+"POT-Creation-Date: 2026-12-20 11:35+0100\n"
 "PO-Revision-Date: 2026-10-21 21:10+0200\n"
 "Last-Translator: Teamplaner\n"
 "Language-Team: English\n"
@@ -593,9 +593,10 @@ msgid "Notizordner"
 msgstr "Note folder"
 
 #: notizen/models.py:48 projekte/forms.py:83 projekte/forms.py:95
-#: projekte/models.py:199 templates/notizen/_titel.html:5
-#: templates/notizen/_titel.html:7 templates/projekte/_detail_feld.html:9
-#: zusammenarbeit/verlauf.py:16
+#: projekte/models.py:199 projekte/models.py:358
+#: templates/notizen/_titel.html:5 templates/notizen/_titel.html:7
+#: templates/projekte/_detail_feld.html:9
+#: templates/projekte/_todo_zeile.html:10 zusammenarbeit/verlauf.py:16
 msgid "Titel"
 msgstr "Title"
 
@@ -837,6 +838,7 @@ msgid "Freitexte"
 msgstr "Notes"
 
 #: planung/models.py:104 planung/models.py:119 planung/models.py:153
+#: projekte/models.py:359 templates/projekte/_todo_zeile.html:14
 #: verwaltung/templatetags/verwaltung.py:62
 msgid "Datum"
 msgstr "Date"
@@ -1158,6 +1160,14 @@ msgstr "Postponed due dates"
 #: projekte/models.py:346
 msgid "Wochenberichte"
 msgstr "Weekly reports"
+
+#: projekte/models.py:364
+msgid "To-do"
+msgstr "To-do"
+
+#: projekte/models.py:365
+msgid "To-dos"
+msgstr "To-dos"
 
 #: projekte/termine.py:134
 msgid "Die Termine lassen sich wegen widersprüchlicher Abhängigkeiten nicht nachziehen."
@@ -1603,7 +1613,8 @@ msgstr "Delete row?"
 #: templates/kern/_listen_zeile.html:26 templates/kern/anhaenge.html:38
 #: templates/kern/einst_notizordner.html:32 templates/notizen/_aktionen.html:3
 #: templates/planung/ansicht_bearbeiten.html:30
-#: templates/projekte/_detail_kopf.html:22 templates/projekte/projekt.html:121
+#: templates/projekte/_detail_kopf.html:22
+#: templates/projekte/_todo_zeile.html:19 templates/projekte/projekt.html:121
 msgid "Löschen"
 msgstr "Delete"
 
@@ -1688,7 +1699,8 @@ msgid "%(titel)s: hinzufügen"
 msgstr "%(titel)s: add"
 
 #: templates/kern/_listen.html:10 templates/projekte/_aufgabe_detail.html:82
-#: templates/projekte/projekt.html:103 templates/projekte/projekt.html:133
+#: templates/projekte/_todo_karte.html:27 templates/projekte/projekt.html:103
+#: templates/projekte/projekt.html:133
 msgid "Hinzufügen"
 msgstr "Add"
 
@@ -3223,11 +3235,13 @@ msgstr "Schedule in the team planner"
 
 #: templates/projekte/_aufgabe_zeile.html:12
 #: templates/projekte/_meine_zeile.html:10
+#: templates/projekte/_todo_zeile.html:6
 msgid "Als offen markieren"
 msgstr "Mark as open"
 
 #: templates/projekte/_aufgabe_zeile.html:12
 #: templates/projekte/_meine_zeile.html:10
+#: templates/projekte/_todo_zeile.html:6
 msgid "Als erledigt markieren"
 msgstr "Mark as done"
 
@@ -3367,6 +3381,49 @@ msgstr "No results."
 #, python-format
 msgid "Alle Treffer für „%(text)s“"
 msgstr "All results for “%(text)s”"
+
+#: templates/projekte/_todo_karte.html:4
+msgid "Meine To-do-Liste"
+msgstr "My to-do list"
+
+#: templates/projekte/_todo_karte.html:11
+#| msgid "Keine Einträge."
+msgid "Keine offenen Einträge."
+msgstr "No open items."
+
+#: templates/projekte/_todo_karte.html:16
+#, python-format
+msgid "Abgeschlossene ausblenden (%(n)s)"
+msgstr "Hide completed (%(n)s)"
+
+#: templates/projekte/_todo_karte.html:16
+#, python-format
+msgid "Abgeschlossene einblenden (%(n)s)"
+msgstr "Show completed (%(n)s)"
+
+#: templates/projekte/_todo_karte.html:23
+msgid "Neues To-do"
+msgstr "New to-do"
+
+#: templates/projekte/_todo_karte.html:24
+#| msgid "Hinzufügen"
+msgid "To-do hinzufügen"
+msgstr "Add to-do"
+
+#: templates/projekte/_todo_karte.html:26
+#| msgid "Notiz (optional)"
+msgid "Datum (optional)"
+msgstr "Date (optional)"
+
+#: templates/projekte/_todo_zeile.html:17
+#| msgid "Raum „%(name)s“ löschen?"
+msgid "„%(titel)s“ löschen?"
+msgstr "Delete “%(titel)s”?"
+
+#: templates/projekte/_todo_zeile.html:19
+#| msgid "Notiz „%(titel)s“ gelöscht."
+msgid "„%(titel)s“ löschen"
+msgstr "Delete “%(titel)s”"
 
 #: templates/projekte/meine_aufgaben.html:18 templates/projekte/projekt.html:93
 #: zusammenarbeit/models.py:98
@@ -4165,7 +4222,6 @@ msgid "ohne verwaltende Person"
 msgstr "left without a manager"
 
 #: verwaltung/templatetags/verwaltung.py:53
-#| msgid "Zusammenführen"
 msgid "zusammengeführt"
 msgstr "merged"
 

@@ -120,3 +120,58 @@ test("Platzhalter am Handy: untereinander, ohne waagrechtes Scrollen", async ({ 
   const breite = await seite.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(breite, "kein waagrechtes Scrollen").toBeLessThanOrEqual(0);
 });
+
+test("To-do-Liste: anlegen, überfällig, abhaken und einblenden, Platz je Breite (#147)", async ({ seiteFuer }) => {
+  const seite = await seiteFuer("planer");
+  await seite.clock.install();
+  await seite.goto("/meine-aufgaben/");
+  const karte = seite.locator("#karte-todo");
+  // Breit mit betreuten Platzhaltern: dritte Spalte, direkt unter „Platzhaltern zugewiesen“
+  const oben = (await seite.locator("#karte-platzhalter").boundingBox())!;
+  const todo = (await karte.boundingBox())!;
+  expect(Math.abs(todo.x - oben.x), "gleiche Spalte").toBeLessThan(1);
+  expect(todo.y - (oben.y + oben.height), "direkt darunter").toBeLessThan(20);
+
+  // Anlegen: Enter legt an, Fokus bleibt im Feld; mit Datum in der Vergangenheit rot
+  const neu = karte.getByPlaceholder("+ To-do hinzufügen");
+  await neu.fill("Akku-Schrauber laden");
+  await neu.press("Enter");
+  await expect(karte.locator(".todo__zeile input[name='wert'][value='Akku-Schrauber laden']")).toHaveCount(1);
+  await expect(karte.getByPlaceholder("+ To-do hinzufügen")).toBeFocused();
+  await karte.getByPlaceholder("+ To-do hinzufügen").fill("Prüfbericht abgeben");
+  await karte.getByLabel("Datum (optional)").fill("2020-01-15");
+  await karte.getByRole("button", { name: "Hinzufügen" }).click();
+  const alt = karte.locator(".todo__zeile", { has: seite.locator(".todo__titel input[value='Prüfbericht abgeben']") });
+  await expect(alt.locator(".faellig--ueberfaellig")).toHaveCount(1);
+  await expect(karte.locator("#todo-zaehler")).toHaveText("2");
+
+  // Abhaken: bleibt 5 s, dann weg; „Abgeschlossene einblenden“ zeigt es durchgestrichen
+  await alt.getByRole("button", { name: /Als erledigt markieren/ }).click();
+  await expect(alt).toHaveClass(/todo__zeile--erledigt/);
+  await seite.clock.runFor(NACHLAUF + 500);
+  await expect(alt).toHaveCount(0);
+  await expect(karte.locator("#todo-zaehler")).toHaveText("1");
+  await seite.reload();
+  await seite.locator("#karte-todo").getByRole("link", { name: "Abgeschlossene einblenden (1)" }).click();
+  await expect(seite).toHaveURL(/todos=alle/);
+  const erledigt = seite.locator("#karte-todo .todo__zeile--erledigt");
+  await expect(erledigt.locator(".todo__titel input[name='wert']")).toHaveValue("Prüfbericht abgeben");
+  await expect(erledigt.locator(".faellig--ueberfaellig"), "abgehakt nicht mehr rot").toHaveCount(0);
+
+  // Mittel (Umschalter): sichtbar in beiden Zuständen
+  await seite.setViewportSize({ width: 1280, height: 900 });
+  await expect(seite.locator("#karte-todo")).toBeVisible();
+  await seite.locator("#karte-mir .meine-umschalter").getByRole("link", { name: "Platzhaltern zugewiesen" }).click();
+  await expect(seite).toHaveURL(/zugewiesen=platzhalter/);
+  await expect(seite.locator("#karte-mir")).toBeHidden();
+  await expect(seite.locator("#karte-todo")).toBeVisible();
+});
+
+test("To-do-Liste ohne Platzhalter: unter „Mir zugewiesen“ (#147)", async ({ seiteFuer }) => {
+  const seite = await seiteFuer("mitarbeit");
+  await seite.goto("/meine-aufgaben/");
+  const mir = (await seite.locator(".meine-raster__mir").boundingBox())!;
+  const todo = (await seite.locator("#karte-todo").boundingBox())!;
+  expect(Math.abs(todo.x - mir.x), "gleiche Spalte").toBeLessThan(1);
+  expect(todo.y - (mir.y + mir.height), "direkt darunter").toBeLessThan(20);
+});

@@ -1,0 +1,21 @@
+{% load i18n teamplaner %}{# Eintrag der persönlichen To-do-Liste (#147): Haken wie bei Aufgaben (bleibt nach dem Abhaken kurz stehen, lib/abhaken.ts), Titel und Datum direkt bearbeitbar, kein Link #}<div class="liste__zeile todo__zeile{% if t.erledigt_am %} todo__zeile--erledigt{% endif %}" id="todo-{{ t.pk }}" data-zeile{% if t.erledigt_am %} data-erledigt{% endif %}>
+  <form method="post" action="{% url 'todo_erledigt' t.pk %}" class="zugewiesen__haken"
+    hx-post="{% url 'todo_erledigt' t.pk %}" hx-target="closest .todo__zeile" hx-swap="outerHTML" hx-sync="this:drop">{% csrf_token %}
+    <input type="hidden" name="erledigt" value="{% if t.erledigt_am %}0{% else %}1{% endif %}"><input type="hidden" name="weiter" value="{{ weiter }}">
+    <button type="submit" class="haken{% if t.erledigt_am %} haken--erledigt{% endif %}"
+      aria-label="{% if t.erledigt_am %}{% translate 'Als offen markieren' %}{% else %}{% translate 'Als erledigt markieren' %}{% endif %}: {{ t.titel }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+  </form>
+  <form method="post" action="{% url 'todo_aendern' t.pk %}" class="todo__titel" hx-post="{% url 'todo_aendern' t.pk %}" hx-trigger="change" hx-target="closest .todo__zeile" hx-swap="outerHTML">{% csrf_token %}
+    <input type="hidden" name="feld" value="titel"><input type="hidden" name="weiter" value="{{ weiter }}">
+    <input type="text" name="wert" value="{{ t.titel }}" maxlength="300" required class="inline-eingabe{% if t.erledigt_am %} aufgabe-titel--erledigt{% endif %}" aria-label="{% translate 'Titel' %}" data-inline>
+  </form>
+  <form method="post" action="{% url 'todo_aendern' t.pk %}" class="todo__datum" hx-post="{% url 'todo_aendern' t.pk %}" hx-trigger="change" hx-target="closest .todo__zeile" hx-swap="outerHTML">{% csrf_token %}
+    <input type="hidden" name="feld" value="datum"><input type="hidden" name="weiter" value="{{ weiter }}">
+    {% include "teile/datumswahl.html" with datum=t.datum klasse="inline-eingabe" label=_("Datum") rot=t.datum|ueberfaellig erledigt=t.erledigt_am leeren=True %}
+  </form>
+  <form method="post" action="{% url 'todo_loeschen' t.pk %}" class="todo__loeschen" hx-post="{% url 'todo_loeschen' t.pk %}" hx-target="closest .todo__zeile" hx-swap="outerHTML"
+    data-bestaetigen="{% blocktranslate with titel=t.titel %}„{{ titel }}“ löschen?{% endblocktranslate %}">{% csrf_token %}
+    <input type="hidden" name="weiter" value="{{ weiter }}">
+    <button type="submit" class="knopf knopf--klein knopf--symbol knopf--gefahr" title="{% translate 'Löschen' %}" aria-label="{% blocktranslate with titel=t.titel %}„{{ titel }}“ löschen{% endblocktranslate %}">{% include "teile/muell.html" %}</button>
+  </form>
+</div>

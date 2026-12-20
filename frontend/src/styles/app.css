@@ -1104,7 +1104,14 @@ a.eltern-hinweis:hover { text-decoration: underline; }
 .meine { container: meine / inline-size; }
 .meine-raster { display: grid; gap: 16px; align-items: start; }
 .meine-raster__spalte { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-@container meine (min-width: 890px) { .meine-raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* Die To-do-Liste (#147) steht breit unter der rechten Spalte: „Eingeteilt“ und „Mir zugewiesen“ (dreispaltig) reichen
+   über beide Zeilen; die zweite Zeile ist 1fr, damit die erste genau so hoch wird wie die Karte über der To-do-Liste */
+@container meine (min-width: 890px) {
+  .meine-raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .meine-raster > .eingeteilt { grid-column: 1; grid-row: 1 / span 2; }
+  .meine-raster__mir, .meine-raster__platzhalter { grid-column: 2; grid-row: 1; }
+  .meine-raster__todo { grid-column: 2; grid-row: 2; }
+}
 .meine-raster--platzhalter[data-zugewiesen="ich"] .meine-raster__platzhalter,
 .meine-raster--platzhalter[data-zugewiesen="platzhalter"] .meine-raster__mir { display: none; }
 .meine-raster .nur-dreispaltig { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1112,6 +1119,9 @@ a.eltern-hinweis:hover { text-decoration: underline; }
 .meine-umschalter a { padding: 0 12px; white-space: nowrap; }
 @container meine (min-width: 1300px) {
   .meine-raster--platzhalter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .meine-raster--platzhalter .meine-raster__mir { grid-column: 2; grid-row: 1 / span 2; }
+  .meine-raster--platzhalter .meine-raster__platzhalter { grid-column: 3; grid-row: 1; }
+  .meine-raster--platzhalter .meine-raster__todo { grid-column: 3; grid-row: 2; }
   .meine-raster--platzhalter[data-zugewiesen] .meine-raster__mir,
   .meine-raster--platzhalter[data-zugewiesen] .meine-raster__platzhalter { display: flex; }
   .meine-raster .nur-dreispaltig { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
@@ -1164,6 +1174,25 @@ a.eltern-hinweis:hover { text-decoration: underline; }
   .zugewiesen__status { display: none; }
 }
 .aufklapper { cursor: pointer; }
+/* Persönliche To-do-Liste (#147): Haken, Titel und Datum direkt bearbeitbar, Löschen als Symbol */
+.todo__zeile { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; }
+.todo__titel, .todo__datum, .todo__loeschen { display: contents; }
+.todo__zeile .inline-eingabe { width: 100%; min-width: 0; background: transparent; border-color: transparent; }
+.todo__zeile .inline-eingabe:hover { border-color: var(--rand-stark); }
+.todo__zeile .inline-eingabe:focus { border-color: var(--akzent); background: var(--flaeche); }
+.todo__zeile .datumswahl__feld { width: 136px; }
+/* Ohne Datum nur das Kalendersymbol, solange das Feld keinen Fokus hat */
+.todo__zeile .datumsfeld[data-leer] .datumswahl__feld:not(:focus) { width: 40px; color: transparent; }
+.todo__zeile .aufgabe-titel--erledigt { text-decoration: line-through; color: var(--text-3); }
+.todo__umschalter { padding: 10px 16px 0; }
+.todo__neu { display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 14px; }
+.todo__neu-zeile { display: flex; gap: 8px; }
+.todo__neu-zeile input { flex: 1 1 auto; min-width: 0; }
+@container (max-width: 400px) {
+  .todo__zeile { gap: 4px; }
+  .todo__zeile .datumswahl__feld { width: 124px; }
+}
+@media (pointer: coarse) { .todo__zeile .knopf--symbol { width: 44px; height: 44px; } }
 /* Anhänge als Kacheln mit Vorschau, als letzte das Feld zum Hochladen (lib/anhangfeld.ts) */
 .anhaenge { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; --anhang-vorschau: 112px; --anhang-fuss: 48px; }
 .anhang-kachel {

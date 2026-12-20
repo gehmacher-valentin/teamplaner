@@ -227,6 +227,8 @@ TEAMPLANER_MAIL_SAMMELN_SEKUNDEN = int(env("TEAMPLANER_MAIL_SAMMELN_SEKUNDEN", "
 # Bearbeitung einer Aufgabenbeschreibung gilt nach so vielen Sekunden ohne Speichern als abgeschlossen
 # (ein Protokolleintrag und eine Benachrichtigung je Bearbeitung, projekte.dienste)
 TEAMPLANER_TEXT_SITZUNG_SEKUNDEN = int(env("TEAMPLANER_TEXT_SITZUNG_SEKUNDEN", "300"))
+# Abgehakte Einträge der persönlichen To-do-Liste werden so viele Tage nach dem Abhaken gelöscht (#147)
+TEAMPLANER_TODO_AUFBEWAHRUNG_TAGE = int(env("TEAMPLANER_TODO_AUFBEWAHRUNG_TAGE", "30"))
 # Öffentliche Adresse für Links in E-Mails
 TEAMPLANER_ADRESSE = env("TEAMPLANER_ADRESSE", "http://localhost:8000")
 

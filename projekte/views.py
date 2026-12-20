@@ -29,7 +29,7 @@ from planung.models import Abwesenheit, Einteilung, Freitext
 from zusammenarbeit.dienste import aufgabe_gelesen
 from zusammenarbeit.models import Benachrichtigung, Kommentar
 
-from . import dienste, termine, wiederholung
+from . import dienste, termine, todos, wiederholung
 from . import wochenbericht as bericht_modul
 from .ansicht import (
     aufgabe_laden,
@@ -732,6 +732,7 @@ def meine_aufgaben(request):
     eingeteilt = nach_id.get(als_zahl(request.GET.get("eingeteilt")))
     filter_platzhalter = nach_id.get(als_zahl(request.GET.get("platzhalter")))
     zugewiesen = "platzhalter" if betreute and request.GET.get("zugewiesen") == "platzhalter" else "ich"
+    todos_alle = request.GET.get("todos") == "alle"
 
     gruppen, anzahl_offen = _offen_gruppiert(Aufgabe.objects.filter(verantwortlich=person), heute)
     platzhalter_gruppen, platzhalter_anzahl = [], 0
@@ -746,7 +747,8 @@ def meine_aufgaben(request):
         """Diese Seite mit geändertem Zustand (Links ohne JS, Rücksprung nach dem Abhaken)."""
         werte = {"eingeteilt": eingeteilt.pk if eingeteilt else None,
                  "zugewiesen": "platzhalter" if zugewiesen == "platzhalter" else None,
-                 "platzhalter": filter_platzhalter.pk if filter_platzhalter else None, **aenderung}
+                 "platzhalter": filter_platzhalter.pk if filter_platzhalter else None,
+                 "todos": "alle" if todos_alle else None, **aenderung}
         teile = urlencode({k: v for k, v in werte.items() if v})
         return reverse("meine_aufgaben") + (f"?{teile}" if teile else "")
 
@@ -758,6 +760,8 @@ def meine_aufgaben(request):
         "zugewiesen": zugewiesen, "platzhalter_gruppen": platzhalter_gruppen,
         "platzhalter_anzahl": platzhalter_anzahl, "weiter": request.get_full_path(),
         "adresse_ich": adresse(zugewiesen=None), "adresse_platzhalter": adresse(zugewiesen="platzhalter"),
+        # Persönliche To-do-Liste (#147); ?todos=alle blendet die abgehakten ein
+        **todos.kontext(person, todos_alle), "adresse_todos": adresse(todos=None if todos_alle else "alle"),
     })
 
 
