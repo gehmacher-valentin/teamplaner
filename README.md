@@ -54,7 +54,8 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 - Feste Rollen: Admin, Bereichsleitung, Planer:in, Mitarbeiter:in, Lesend; Rechte werden immer
   auf dem Server geprüft
 - Platzhalter-Personen ohne Konto, z. B. für Aushilfen
-- Einladung und „Passwort vergessen“ per E-Mail; Benachrichtigungen per E-Mail und Push fein einstellbar
+- Einladung und „Passwort vergessen“ per E-Mail; Benachrichtigungen per E-Mail und Push fein einstellbar.
+  E-Mail erst, wenn eine Benachrichtigung nach 5 Minuten auf der Webseite noch ungelesen ist
 - Als App installierbar (Home-Bildschirm am iPhone und Android, Desktop): Push-Benachrichtigungen auf Handy
   und Rechner ohne fremden Dienst, Zahl der ungelesenen am App-Symbol, Hinweisseite ohne Netz
 - Profilfoto, Feieranimation beim Abhaken (beides optional); iPhone-Fotos (HEIC) werden beim Hochladen zu JPEG

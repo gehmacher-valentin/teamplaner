@@ -2,7 +2,8 @@
 
 * Jede Person schaltet einzelne Ereignisse ein; Standard ist alles aus.
 * Benachrichtigungen mit ``mail_status = offen`` verschickt der Dienst
-  ``python manage.py mails_versenden --dauerhaft`` sofort (alle paar Sekunden).
+  ``python manage.py mails_versenden --dauerhaft`` (alle paar Sekunden), sobald sie
+  ``TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN`` lang ungelesen sind; vorher gelesene bekommen keine E-Mail (#139).
 * Ohne konfigurierten SMTP-Server (``EMAIL_HOST`` leer) oder mit abgeschaltetem Versand
   (``Systemeinstellungen.mail_versand``) wird nichts verschickt.
 * Jede verschickte oder fehlgeschlagene E-Mail ergibt eine Protokollzeile (Art, Empfänger, Eintrag),
@@ -224,10 +225,18 @@ def _eintrag(liste):
     return "Benachrichtigungen " + ", ".join(str(b.pk) for b in liste)
 
 
+def wartezeit():
+    """Sekunden, die eine offene Benachrichtigung höchstens auf ihre E-Mail wartet (Verzögerung oder Sammelfenster)."""
+    return settings.TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN or settings.TEAMPLANER_MAIL_SAMMELN_SEKUNDEN
+
+
 def _benachrichtigungen_versenden(limit):
-    """Je Person eine Mail: Alle offenen Benachrichtigungen einer Person gehen zusammen raus, sobald
-    die älteste ``TEAMPLANER_MAIL_SAMMELN_SEKUNDEN`` alt ist (0: sofort). ``limit`` zählt Personen."""
-    fenster = settings.TEAMPLANER_MAIL_SAMMELN_SEKUNDEN
+    """Je Person eine Mail. Mit Verzögerung (``TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN``, #139): Gelesene
+    bekommen keine Mail mehr (Status „gelesen“); ist die älteste ungelesene so alt, gehen alle ungelesenen
+    der Person zusammen raus. Ohne Verzögerung wie bisher: alle offenen, sobald die älteste
+    ``TEAMPLANER_MAIL_SAMMELN_SEKUNDEN`` alt ist (0: sofort, jede einzeln). ``limit`` zählt Personen."""
+    verzoegerung = settings.TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN
+    fenster = wartezeit()
     bis = timezone.now() - timedelta(seconds=fenster)
     gesendet = 0
     with transaction.atomic():
@@ -241,6 +250,10 @@ def _benachrichtigungen_versenden(limit):
         for b in offen:
             if b.empfaenger.archiviert or not hasattr(b.empfaenger, "konto"):
                 b.mail_status = MailStatus.KEINE
+                b.save(update_fields=["mail_status"])
+                continue
+            if verzoegerung > 0 and b.gelesen_am is not None:
+                b.mail_status = MailStatus.GELESEN  # im Mailverlauf nachvollziehbar, warum keine kam
                 b.save(update_fields=["mail_status"])
                 continue
             je_person[b.empfaenger_id].append(b)

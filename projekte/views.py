@@ -26,7 +26,8 @@ from kern.protokoll import protokollieren
 from planung import rechte as planungsrechte
 from planung.kalender import freie_tage, montag, werktage, zaehlende_tage
 from planung.models import Abwesenheit, Einteilung, Freitext
-from zusammenarbeit.models import Kommentar
+from zusammenarbeit.dienste import aufgabe_gelesen
+from zusammenarbeit.models import Benachrichtigung, Kommentar
 
 from . import dienste, termine, wiederholung
 from . import wochenbericht as bericht_modul
@@ -549,8 +550,14 @@ def beschreibung_abschliessen(request, pk):
 def aufgabe(request, pk):
     aufgabe = aufgabe_laden(pk)
     kontext = detail_seite_kontext(request, aufgabe)
+    # Geöffnet (Vollansicht oder Seitenleiste) heißt gesehen: Benachrichtigungen dazu gelesen, keine E-Mail (#139)
+    gelesen = aufgabe_gelesen(request.user.person, aufgabe) if request.method == "GET" else 0
     if request.htmx and request.GET.get("seitenleiste"):
-        return render(request, "projekte/_seitenleiste_inhalt.html", kontext)
+        antwort = render(request, "projekte/_seitenleiste_inhalt.html", kontext)
+        if gelesen:  # Zahl an der Glocke gleich nachziehen, nicht erst beim minütlichen Nachladen
+            antwort.write(render_to_string("kern/_ungelesen.html", {"oob": True, "ungelesen": Benachrichtigung.objects
+                                           .filter(empfaenger=request.user.person, gelesen_am__isnull=True).count()}))
+        return antwort
     return render(request, "projekte/aufgabe.html", {
         **kontext, "aktiv": "projekt", "aktives_projekt": aufgabe.projekt_id,
     })

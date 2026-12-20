@@ -104,6 +104,12 @@ class MailStatus(models.TextChoices):
     OFFEN = "offen", _("wird verschickt")
     GESENDET = "gesendet", _("verschickt")
     FEHLER = "fehler", _("Fehler")
+    # Nur Benachrichtigung.mail_status: vor Ablauf der Wartezeit auf der Webseite gelesen (#139)
+    GELESEN = "gelesen", _("nicht nötig, gelesen")
+
+
+# Für Push und System-Mails: dort gibt es kein „gelesen“
+VERSANDSTATUS = [(wert, text) for wert, text in MailStatus.choices if wert != MailStatus.GELESEN]
 
 
 class Benachrichtigung(models.Model):
@@ -111,8 +117,9 @@ class Benachrichtigung(models.Model):
 
     Benachrichtigungen eines Platzhalters gehen an die bei ihm eingetragenen Konten
     (``Person.weiterleiten_an``), mit Hinweis auf den Platzhalter im Text. Hat die empfangende Person das Ereignis für E-Mail eingeschaltet, steht
-    ``mail_status`` auf „offen“ und der Dienst ``mails_versenden`` verschickt sie, mehrere innerhalb
-    von ``TEAMPLANER_MAIL_SAMMELN_SEKUNDEN`` zusammen in einer Mail.
+    ``mail_status`` auf „offen“ und der Dienst ``mails_versenden`` verschickt sie, wenn sie nach
+    ``TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN`` noch ungelesen ist (sonst „gelesen“), alle dann ungelesenen
+    einer Person zusammen in einer Mail.
     Der Text ist bereits in der Sprache der empfangenden Person gespeichert.
     """
 
@@ -131,7 +138,7 @@ class Benachrichtigung(models.Model):
     mail_versuche = models.PositiveSmallIntegerField(default=0)
     gesendet_am = models.DateTimeField(null=True, blank=True)
     # Push an die Geräte der empfangenden Person (zusammenarbeit.push), unabhängig von der E-Mail
-    push_status = models.CharField(max_length=10, choices=MailStatus.choices, default=MailStatus.KEINE, blank=True)
+    push_status = models.CharField(max_length=10, choices=VERSANDSTATUS, default=MailStatus.KEINE, blank=True)
     push_versuche = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -169,7 +176,7 @@ class Postausgang(models.Model):
     text = models.TextField(blank=True)
     html = models.TextField(blank=True)
     erstellt_am = models.DateTimeField(default=timezone.now)
-    status = models.CharField(max_length=10, choices=MailStatus.choices, default=MailStatus.OFFEN, blank=True)
+    status = models.CharField(max_length=10, choices=VERSANDSTATUS, default=MailStatus.OFFEN, blank=True)
     versuche = models.PositiveSmallIntegerField(default=0)
     gesendet_am = models.DateTimeField(null=True, blank=True)
 
