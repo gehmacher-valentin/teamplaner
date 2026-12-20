@@ -1,9 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import todos, views
 
 urlpatterns = [
     path("meine-aufgaben/", views.meine_aufgaben, name="meine_aufgaben"),
+    path("todos/", todos.anlegen, name="todo_anlegen"),
+    path("todos/<int:pk>/", todos.aendern, name="todo_aendern"),
+    path("todos/<int:pk>/erledigt/", todos.erledigt, name="todo_erledigt"),
+    path("todos/<int:pk>/loeschen/", todos.loeschen, name="todo_loeschen"),
     path("wochenbericht/", views.wochenbericht, name="wochenbericht"),
     path("suche/", views.suche, name="suche"),
     path("suche/vorschlaege/", views.suche_vorschlaege, name="suche_vorschlaege"),

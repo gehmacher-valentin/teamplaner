@@ -1,0 +1,30 @@
+{% load i18n %}{# Persönliche To-do-Liste unter „Meine Aufgaben“ (#147), nur für die eigene Person. Abgehakte klappen weg wie erledigte Aufgaben (data-nur-offen); ?todos=alle zeigt sie durchgestrichen. Platzierung im Raster: .meine-raster__todo #}
+<section class="karte zugewiesen todo meine-raster__todo" id="karte-todo" aria-labelledby="todo-titel" data-zaehlen{% if not todos_alle %} data-nur-offen{% endif %}>
+  <div class="karte__kopf">
+    <h2 id="todo-titel">{% translate "Meine To-do-Liste" %}</h2>
+    <span class="zaehler" id="todo-zaehler" data-zaehler>{{ todos_offen|length }}</span>
+  </div>
+  <div class="todo__liste">
+    {% for t in todos_offen %}{% include "projekte/_todo_zeile.html" %}{% endfor %}
+    {% for t in todos_erledigt %}{% include "projekte/_todo_zeile.html" %}{% endfor %}
+  </div>
+  <div class="leer klein" data-leer{% if todos_offen or todos_erledigt %} hidden{% endif %}>{% translate "Keine offenen Einträge." %}</div>
+  {% if todos_erledigt_anzahl %}
+  <div class="todo__umschalter">
+    <a class="knopf knopf--klein umschalter" href="{{ adresse_todos }}" aria-pressed="{% if todos_alle %}true{% else %}false{% endif %}"
+       hx-get="{{ adresse_todos }}" hx-target="#meine-raster" hx-select="#meine-raster" hx-swap="outerHTML" hx-push-url="true">
+      {% if todos_alle %}{% blocktranslate with n=todos_erledigt_anzahl %}Abgeschlossene ausblenden ({{ n }}){% endblocktranslate %}{% else %}{% blocktranslate with n=todos_erledigt_anzahl %}Abgeschlossene einblenden ({{ n }}){% endblocktranslate %}{% endif %}
+    </a>
+  </div>
+  {% endif %}
+  <form method="post" action="{% url 'todo_anlegen' %}" class="todo__neu" hx-post="{% url 'todo_anlegen' %}" hx-target="#karte-todo" hx-swap="outerHTML">{% csrf_token %}
+    <input type="hidden" name="weiter" value="{{ weiter }}"><input type="hidden" name="adresse_todos" value="{{ adresse_todos }}">
+    {% if todos_alle %}<input type="hidden" name="alle" value="1">{% endif %}
+    <label class="sr-only" for="todo-neu">{% translate "Neues To-do" %}</label>
+    <input id="todo-neu" type="text" name="titel" placeholder="+ {% translate 'To-do hinzufügen' %}" class="inline-eingabe" maxlength="300" pattern=".*\S.*" required{% if fokus %} autofocus{% endif %}>
+    <div class="todo__neu-zeile">
+      <input type="date" name="datum" class="inline-eingabe" aria-label="{% translate 'Datum (optional)' %}">
+      <button type="submit" class="knopf knopf--klein">{% translate "Hinzufügen" %}</button>
+    </div>
+  </form>
+</section>

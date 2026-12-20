@@ -32,6 +32,8 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
   automatisch dazu (je Projekt abschaltbar)
 - Direkt in der Liste bearbeiten und per Drag-and-drop sortieren, Filter (auch nach Raum), Volltextsuche
 - Aufgabendetail als Seitenleiste neben der Liste
+- Persönliche To-do-Liste unter „Meine Aufgaben“, nur für die eigene Person: Titel, optional Datum, abhaken;
+  Abgehakte werden nach 30 Tagen gelöscht
 - Wiederkehrende Aufgaben: täglich, wöchentlich, monatlich, vierteljährlich, halbjährlich, jährlich; beim Abhaken
   entsteht die nächste
 - Arbeitstage-Widget: an welchen Tagen an einer Aufgabe gearbeitet wird

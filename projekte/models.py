@@ -347,3 +347,23 @@ class Wochenbericht(models.Model):
 
     def __str__(self):
         return str(self.konto_id)
+
+
+class ToDo(models.Model):
+    """Persönliche To-do-Liste unter „Meine Aufgaben“ (#147): nur für die eigene Person sichtbar, auch Admins
+    sehen fremde nicht. Kein Protokoll, keine Suche, kein Kalender. Abgeschlossene werden nach
+    ``TEAMPLANER_TODO_AUFBEWAHRUNG_TAGE`` gelöscht (verwaltung.aufraeumen)."""
+
+    besitzer = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="todos")
+    titel = models.CharField(_("Titel"), max_length=300)
+    datum = models.DateField(_("Datum"), null=True, blank=True)
+    erledigt_am = models.DateTimeField(null=True, blank=True)
+    erstellt_am = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("To-do")
+        verbose_name_plural = _("To-dos")
+        indexes = [models.Index(fields=["besitzer", "erledigt_am"])]
+
+    def __str__(self):
+        return self.titel
