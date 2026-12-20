@@ -1951,6 +1951,19 @@ a.wb-titel:hover { color: var(--akzent); text-decoration: underline; }
 @media (max-width: 760px) {
   .tp-filter-optionen.offen .feld { flex: 1 1 140px; }
 }
+/* Projektansicht: Filter im Kopf, Optionen als Overlay, damit Liste und Seitenleiste nicht rutschen (#138) */
+.projekt-filter { position: relative; flex-wrap: nowrap; align-items: center; }
+.projekt-filter .tp-filter-optionen.offen {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; width: max-content; max-width: min(760px, calc(100vw - 48px));
+  background: var(--flaeche); box-shadow: var(--schatten);
+}
+@media (max-width: 760px) {
+  .projekt-filter { position: static; }
+  .projekt-filter .tp-filter-optionen.offen {
+    position: fixed; top: calc(var(--kopf-hoehe) + 8px); left: 12px; right: 12px; width: auto; max-width: none;
+    max-height: calc(100dvh - var(--kopf-hoehe) - 24px); overflow-y: auto;
+  }
+}
 
 /* ---------- Feieranimation (lib/feiern.ts) ---------- */
 .feier { position: fixed; inset: 0; pointer-events: none; z-index: 1000; overflow: hidden; }

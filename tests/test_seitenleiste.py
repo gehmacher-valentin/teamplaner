@@ -63,10 +63,10 @@ def test_projektseite_rendert_seitenleiste_mit(client_fuer, konten, aufgabe):
 
 
 def test_filterleiste_liegt_ueber_liste_und_seitenleiste(client_fuer, konten, aufgabe):
-    """#138: Liste und Seitenleiste beginnen auf derselben Höhe, die Filterleiste steht darüber."""
+    """#138: Liste und Seitenleiste beginnen auf derselben Höhe, der Filter steht im Projektkopf darüber."""
     html = client_fuer(konten[P]).get(f"/projekte/{aufgabe.projekt_id}/?aufgabe={aufgabe.pk}&status=alle").content.decode()
     filter_pos = html.index('id="projekt-filterleiste"')
-    assert filter_pos < html.index('class="projekt-raster') < html.index('id="projekt-liste"') < html.index('id="seitenleiste"')
+    assert html.index('class="seitenkopf') < filter_pos < html.index('class="projekt-raster') < html.index('id="projekt-liste"') < html.index('id="seitenleiste"')
     liste = html[html.index('id="projekt-liste"'):html.index('id="seitenleiste"')]
     assert "<form method=\"get\"" not in liste
     # Was vom Filterstand abhängt, kommt per hx-select-oob mit der Liste

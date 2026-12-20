@@ -104,8 +104,20 @@ test("Projektliste: Filterleiste über Liste und Seitenleiste, Kopfzeilen auf ei
 
   // Filter ändern: Optionen bleiben offen, Anzahl zieht nach, Seitenleiste lädt nicht neu
   const inhalt = await leiste.locator("#seitenleiste-inhalt").elementHandle();
-  await seite.getByRole("button", { name: "Filter" }).click();
+  // Filter im Projektkopf, die Optionen als Overlay: Liste und Seitenleiste bleiben, wo sie sind
+  const filterKnopf = seite.getByRole("button", { name: "Filter" });
+  expect((await filterKnopf.boundingBox())!.y, "Filter-Knopf im Kopf, über der Liste").toBeLessThan(liste.y - 40);
+  await filterKnopf.click();
   const optionen = seite.locator("#projekt-filter");
+  await expect(optionen).toBeVisible();
+  expect((await box("#aufgaben-baum")).y, "Liste nicht verschoben").toBeCloseTo(liste.y, 0);
+  await seite.keyboard.press("Escape");
+  await expect(optionen).toBeHidden();
+  await expect(filterKnopf).toBeFocused();
+  await filterKnopf.click();
+  await seite.locator(".seitenkopf h1").click();
+  await expect(optionen, "Klick daneben schließt").toBeHidden();
+  await filterKnopf.click();
   await optionen.getByRole("button", { name: "Alle", exact: true }).click();
   await expect(seite.locator("#projekt-filter-anzahl")).toHaveText("1");
   await expect(seite.locator("#projekt-filter-zuruecksetzen")).toContainText("Filter zurücksetzen");

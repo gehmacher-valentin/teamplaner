@@ -250,6 +250,10 @@ document.addEventListener("click", (event) => {
     const offen = document.getElementById(filter.getAttribute("aria-controls")!)?.classList.toggle("offen") ?? false;
     filter.setAttribute("aria-expanded", String(offen));
   }
+  // Filter als Overlay (Projektkopf): Klick daneben schließt
+  document.querySelectorAll<HTMLElement>("[data-filter-overlay]").forEach((form) => {
+    if (!form.contains(ziel)) filterOverlaySchliessen(form, false);
+  });
   // Dialoge öffnen/schließen
   const oeffnen = ziel.closest<HTMLElement>("[data-dialog-oeffnen]");
   if (oeffnen) {
@@ -260,6 +264,24 @@ document.addEventListener("click", (event) => {
     schliessen.closest("dialog")?.close();
   }
 });
+
+/** Optionen eines Filter-Overlays zuklappen; ``fokus``: zurück auf den Filter-Knopf (Escape). */
+function filterOverlaySchliessen(form: HTMLElement, fokus: boolean) {
+  const knopf = form.querySelector<HTMLElement>("[data-filter-umschalten]");
+  const optionen = knopf && document.getElementById(knopf.getAttribute("aria-controls")!);
+  if (!knopf || !optionen?.classList.contains("offen")) return false;
+  optionen.classList.remove("offen");
+  knopf.setAttribute("aria-expanded", "false");
+  if (fokus) knopf.focus();
+  return true;
+}
+
+// Escape im offenen Overlay schließt nur das Overlay, vor der Seitenleiste (deshalb in der Capture-Phase)
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || event.defaultPrevented) return;
+  const form = (event.target as HTMLElement).closest?.<HTMLElement>("[data-filter-overlay]");
+  if (form && filterOverlaySchliessen(form, true)) event.preventDefault();
+}, true);
 
 // Fehlgeschlagene HTMX-Anfragen (Server- oder Netzfehler) als Toast, Hintergrundabfragen still (#149)
 initHtmxFehler();
