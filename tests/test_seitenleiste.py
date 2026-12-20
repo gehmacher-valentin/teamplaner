@@ -70,8 +70,9 @@ def test_filterleiste_liegt_ueber_liste_und_seitenleiste(client_fuer, konten, au
     liste = html[html.index('id="projekt-liste"'):html.index('id="seitenleiste"')]
     assert "<form method=\"get\"" not in liste
     # Was vom Filterstand abhängt, kommt per hx-select-oob mit der Liste
-    assert 'hx-select-oob="#projekt-filter-anzahl,#projekt-filter-zuruecksetzen,#projekt-filter-status"' in html
-    for teil in ("projekt-filter-anzahl", "projekt-filter-zuruecksetzen", "projekt-filter-status"):
+    teile = ("projekt-filter-anzahl", "projekt-filter-zuruecksetzen", "projekt-filter-zuruecksetzen-mobil", "projekt-filter-status")
+    assert f'hx-select-oob="{",".join("#" + t for t in teile)}"' in html
+    for teil in teile:
         assert f'id="{teil}"' in html
 
 

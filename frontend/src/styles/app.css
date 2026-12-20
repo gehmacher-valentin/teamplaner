@@ -1957,7 +1957,17 @@ a.wb-titel:hover { color: var(--akzent); text-decoration: underline; }
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; width: max-content; max-width: min(760px, calc(100vw - 48px));
   background: var(--flaeche); box-shadow: var(--schatten);
 }
+/* Knöpfe im Seitenkopf: am Handy nur Symbol, Beschriftung für Screenreader und als title */
+.kopf-knopf .nur-handy, .projekt-filter .nur-handy { display: none; }
 @media (max-width: 760px) {
+  .kopf-knopf .kopf-beschriftung {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+  }
+  .kopf-knopf .nur-handy, .projekt-filter .nur-handy { display: inline-flex; }
+  .kopf-knopf { min-width: 44px; padding: 0 10px; justify-content: center; }
+  /* „Filter zurücksetzen“ steht am Handy im Overlay */
+  .projekt-filter > .tp-filter-zuruecksetzen:not(.nur-handy) { display: none; }
+  .projekt-filter .tp-filter-optionen .tp-filter-zuruecksetzen { width: 100%; }
   .projekt-filter { position: static; }
   .projekt-filter .tp-filter-optionen.offen {
     position: fixed; top: calc(var(--kopf-hoehe) + 8px); left: 12px; right: 12px; width: auto; max-width: none;
