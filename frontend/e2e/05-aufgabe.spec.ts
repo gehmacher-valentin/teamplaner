@@ -84,3 +84,37 @@ test("Link teilen am PC: kopiert den Link und meldet es als Toast (#135)", async
   await expect(seite.locator("#toasts .toast--erfolg", { hasText: "Link in die Zwischenablage kopiert" })).toBeVisible();
   await expect(seite.locator("#toasts .toast--fehler")).toHaveCount(0);
 });
+
+test("Projektliste: Filterleiste über Liste und Seitenleiste, Kopfzeilen auf einer Linie (#138)", async ({ seiteFuer }) => {
+  // Breit genug, dass die Liste neben der Seitenleiste mit Kopfzeile bleibt (nicht kompakt)
+  const seite = await seiteFuer("planer", { viewport: { width: 2200, height: 1000 } });
+  await seite.goto("/projekte/1/");
+  await seite.locator(".aufgabe-zeile .aufgabe-titel").first().click();
+  const leiste = seite.locator("#seitenleiste");
+  await expect(leiste.locator("#seitenleiste-inhalt")).toBeVisible();
+
+  const box = async (selektor: string) => (await seite.locator(selektor).first().boundingBox())!;
+  const liste = await box("#aufgaben-baum");
+  const seitenleiste = await box("#seitenleiste");
+  expect(Math.abs(liste.y - seitenleiste.y), "Oberkanten gleich").toBeLessThan(1);
+  const listenkopf = await box("#aufgaben-baum .liste__kopf");
+  const leistenkopf = await box(".seitenleiste__kopf");
+  expect(Math.abs(listenkopf.y + listenkopf.height - (leistenkopf.y + leistenkopf.height)), "Trennlinien auf einer Linie")
+    .toBeLessThan(1);
+
+  // Filter ändern: Optionen bleiben offen, Anzahl zieht nach, Seitenleiste lädt nicht neu
+  const inhalt = await leiste.locator("#seitenleiste-inhalt").elementHandle();
+  await seite.getByRole("button", { name: "Filter" }).click();
+  const optionen = seite.locator("#projekt-filter");
+  await optionen.getByRole("button", { name: "Alle", exact: true }).click();
+  await expect(seite.locator("#projekt-filter-anzahl")).toHaveText("1");
+  await expect(seite.locator("#projekt-filter-zuruecksetzen")).toContainText("Filter zurücksetzen");
+  await expect(optionen.getByRole("button", { name: "Alle", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(optionen).toBeVisible();
+  expect(await inhalt!.evaluate((el) => el.isConnected), "Seitenleiste nicht neu geladen").toBe(true);
+  // Zweiter Filter behält den gewählten Status (verstecktes Feld nachgezogen)
+  await optionen.getByRole("searchbox").fill("zzz-nichts");
+  await optionen.getByRole("searchbox").press("Enter");
+  await expect(seite).toHaveURL(/status=alle/);
+  await expect(seite.locator("#projekt-filter-anzahl")).toHaveText("2");
+});

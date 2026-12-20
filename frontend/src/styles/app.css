@@ -889,9 +889,12 @@ legend { font-size: 13px; font-weight: 600; color: var(--text-2); padding: 0 4px
 .seitenleiste__griff::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 5px; width: 2px; border-radius: 1px; }
 .seitenleiste__griff:hover::after, .projekt-raster--zieht .seitenleiste__griff::after { background: var(--akzent); }
 @media (hover: none) { .seitenleiste__griff { display: none; } }
+/* Kopfzeilen von Liste und Seitenleiste gleich hoch und gleich gestaltet, die Trennlinien liegen auf einer Linie (#138) */
+.projekt-raster { --tabellenkopf-hoehe: 44px; }
+.projekt-raster .liste__kopf { min-height: var(--tabellenkopf-hoehe); padding-block: 0; }
 .seitenleiste__kopf {
-  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 16px;
-  background: var(--flaeche); border-bottom: 1px solid var(--linie);
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 0 16px;
+  min-height: var(--tabellenkopf-hoehe, 44px); background: var(--flaeche-2); border-bottom: 1px solid var(--rand);
 }
 .seitenleiste__kopf .pfad { flex: 1 1 auto; min-width: 0; font-size: 13px; }
 .seitenleiste .detail { display: block; }
@@ -1932,6 +1935,9 @@ a.wb-titel:hover { color: var(--akzent); text-decoration: underline; }
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--akzent); color: var(--auf-akzent);
   font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
 }
+.tp-filter-anzahl[hidden] { display: none; }
+/* Hüllen für das Nachziehen per hx-select-oob (Projektliste), ohne eigenen Platz im Layout */
+.tp-filter-zuruecksetzen, .tp-filter-status { display: contents; }
 .tp-filter-optionen { display: none; }
 .tp-filter-optionen.offen {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; order: 10; width: 100%;

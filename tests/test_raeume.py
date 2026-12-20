@@ -225,7 +225,7 @@ def sichtbar(seite, liste):
 
 
 def filter_anzahl(seite):
-    treffer = re.search(r'<span class="tp-filter-anzahl">(\d+)</span>', seite)
+    treffer = re.search(r'<span id="projekt-filter-anzahl" class="tp-filter-anzahl"(?: hidden)?>(\d+)</span>', seite)
     return int(treffer[1]) if treffer else 0
 
 
