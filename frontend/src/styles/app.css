@@ -989,7 +989,7 @@ legend { font-size: 13px; font-weight: 600; color: var(--text-2); padding: 0 4px
 .detailfeld--zahl form { display: inline-flex; align-items: center; gap: 6px; }
 .eigenschaften .detailfeld--zahl input { width: 52px; -moz-appearance: textfield; appearance: textfield; }
 @supports (field-sizing: content) { .eigenschaften .detailfeld--zahl input { width: auto; field-sizing: content; min-width: 28px; padding-right: 4px; } }
-.eigenschaften input[type="date"]::-webkit-calendar-picker-indicator { margin-right: -3px; }
+.eigenschaften input[type="date"]::-webkit-calendar-picker-indicator { margin-right: -4px; } /* Mitte wie die Auswahlpfeile */
 .eigenschaften .detailfeld--zahl input::-webkit-inner-spin-button, .eigenschaften .detailfeld--zahl input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* Geschätzt: eingeteilte Tage klein darunter */
 .eigenschaften .detail__schaetzung { row-gap: 0; padding: 6px 0; }
@@ -1892,6 +1892,9 @@ a.wb-titel:hover { color: var(--akzent); text-decoration: underline; }
 .datumsfeld { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .datumsfeld > input, .datumsfeld > .datumswahl { flex: 1 1 auto; min-width: 0; }
 .datum-leeren { display: none; }
+/* Eigenschaften der Aufgabe: Datumsfeld über die ganze Breite wie die Auswahlfelder, damit das Kalendersymbol
+   in einer Flucht mit deren Pfeilen steht (siehe ::-webkit-calendar-picker-indicator weiter oben) */
+.eigenschaften .detailfeld__form > .datumsfeld { position: relative; flex: 1 1 auto; width: 100%; }
 @media (pointer: coarse) {
   .datum-leeren {
     position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
@@ -1899,7 +1902,12 @@ a.wb-titel:hover { color: var(--akzent); text-decoration: underline; }
   }
   .datum-leeren::after { content: ""; position: absolute; inset: -6px; } /* Tippziel 44 px */
   .datumsfeld[data-leer] .datum-leeren { display: none; }
-  .eigenschaften .detailfeld .datumsfeld input[type="date"] { flex-shrink: 1; width: auto; }
+/* Eigenschaften der Aufgabe: Datumsfeld über die ganze Breite wie die Auswahlfelder, damit das Kalendersymbol
+   in einer Flucht mit deren Pfeilen steht (siehe ::-webkit-calendar-picker-indicator weiter oben) */
+.eigenschaften .detailfeld__form > .datumsfeld { position: relative; flex: 1 1 auto; width: 100%; }
+  /* Eigenschaften der Aufgabe: × liegt über dem Feld links vom Kalendersymbol, das Feld behält seine Breite */
+  .eigenschaften .datumsfeld .datum-leeren { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); }
+  .eigenschaften .datum-leeren::after { inset: -6px 0 -6px -6px; } /* nicht über das Kalendersymbol */
 }
 
 /* ---------- Werkzeugleiste über Teamplaner, Kalender und Gantt ---------- */
