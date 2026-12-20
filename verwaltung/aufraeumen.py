@@ -29,7 +29,8 @@ from kern.models import (
     Rolle,
 )
 from kern.protokoll import protokollieren
-from notizen.models import Notiz
+from notizen.models import Notiz, Ordner
+from notizen.rechte import verwaiste_ordner
 from zusammenarbeit import push
 from zusammenarbeit.models import Benachrichtigung, Postausgang
 
@@ -68,6 +69,7 @@ def deaktivierte_bereinigen(jetzt):
         person = konto.person
         with transaction.atomic():
             Notiz.objects.filter(besitzer=person).delete()  # Dateien der Anhänge: zusammenarbeit.anhaenge
+            ordner_ids = list(konto.notizordner.values_list("pk", flat=True))
             konto.notizordner.clear()
             konto.ansicht_freigaben.all().delete()
             konto.gantt_freigaben.all().delete()
@@ -86,6 +88,10 @@ def deaktivierte_bereinigen(jetzt):
             konto.save(update_fields=["email", "password", "mail_einstellungen", "push_einstellungen", "daten_entfernt_am",
                                       "rolle", "admin_bis"])
             protokollieren(None, "konto", konto.pk, "daten_entfernt", {"person": person})
+            # Ordner, die danach niemand mehr verwalten kann: nachvollziehbar, seit wann und wodurch (#141).
+            # Hinweis und Liste für Admins: Einstellungen > Notizordner
+            for ordner in verwaiste_ordner(Ordner.objects.filter(pk__in=ordner_ids)):
+                protokollieren(None, "notizordner", ordner.pk, "verwaist", {"name": ordner.name, "person": person})
             if war_admin:
                 protokollieren(None, "konto", konto.pk, "geaendert",
                                {"person": person, "rolle": [Rolle.ADMIN, Rolle.LESEND]})

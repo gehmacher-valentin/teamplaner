@@ -62,6 +62,7 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
   Blättern, Zoom und Download
 - Änderungsprotokoll, in der Datenbank gegen Ändern und Löschen geschützt
 - Admin-Übersicht der Anhänge nach Größe und Datum, um Speicherplatz freizugeben
+- Admin-Liste der Notizordner, die niemand mehr verwalten kann (nur noch lesende oder archivierte Konten), mit Hinweis in den Einstellungen: freigeben oder löschen
 
 **Sicherheit**
 - Zwei-Faktor-Anmeldung mit Authenticator-App: Pflicht für Admin und Bereichsleitung, für alle

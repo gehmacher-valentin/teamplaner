@@ -49,6 +49,7 @@ urlpatterns = [
     path("einstellungen/kalender/<int:pk>/", einst.kalender_tag, name="einst_kalender_tag"),
     path("einstellungen/speicherplatz/", views.anhaenge, name="einst_speicherplatz"),
     path("einstellungen/speicherplatz/<int:pk>/loeschen/", views.anhang_entfernen, name="anhang_entfernen"),
+    path("einstellungen/notizordner/", einst.notizordner, name="einst_notizordner"),
     path("einstellungen/ueber/", einst.ueber, name="einst_ueber"),
 
     # Aktionen zum Konto und zu Personen (nur POST)

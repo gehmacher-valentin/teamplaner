@@ -62,15 +62,32 @@ def darf_notiz_schreiben(konto, notiz):
     return darf_ordner_schreiben(konto, notiz.ordner)
 
 
+def _verwaltend(konto):
+    """Zählt das Konto als verwaltend: aktiv, ab Mitarbeiter:in, kein Admin. Admins sehen alle Ordner, stehen
+    aber oft in keiner Auswahl, und für alle anderen wäre der Ordner trotzdem verwaist (#140)."""
+    return kern_rechte.darf_abschliessen_und_kommentieren(konto) and not kern_rechte.ist_admin(konto)
+
+
+def _kandidaten():
+    """Konten, die verwalten könnten: Person nicht archiviert, kein Systemkonto (steht für keine Person)."""
+    return Konto.objects.filter(person__archiviert_am__isnull=True, systemkonto=False).select_related("person")
+
+
 def verwaltende_konten(mitglieder, bereiche):
-    """Konten, die einen Ordner mit diesen Mitgliedern (Konten) und Bereichen verwalten können: aktiv, ab
-    Mitarbeiter:in, selbst oder über den Bereich freigegeben. Admins zählen nicht: Sie sehen alle Ordner,
-    stehen aber oft in keiner Auswahl, und für alle anderen wäre der Ordner trotzdem verwaist (#140).
-    Systemkonten zählen ebenfalls nicht, sie stehen für keine Person."""
-    kandidaten = (Konto.objects.filter(Q(pk__in=[k.pk for k in mitglieder]) | Q(person__bereich__in=list(bereiche)))
-                  .filter(person__archiviert_am__isnull=True, systemkonto=False).select_related("person").distinct())
-    return [k for k in kandidaten
-            if kern_rechte.darf_abschliessen_und_kommentieren(k) and not kern_rechte.ist_admin(k)]
+    """Konten, die einen Ordner mit diesen Mitgliedern (Konten) und Bereichen verwalten können: selbst oder
+    über den Bereich freigegeben und verwaltend (``_verwaltend``)."""
+    kandidaten = _kandidaten().filter(Q(pk__in=[k.pk for k in mitglieder]) | Q(person__bereich__in=list(bereiche)))
+    return [k for k in kandidaten.distinct() if _verwaltend(k)]
+
+
+def verwaiste_ordner(ordner=None):
+    """Ordner (aus ``ordner``, sonst alle) ohne verwaltendes Konto (#141). Dieselbe Definition wie
+    ``verwaltende_konten``, aber für alle Ordner auf einmal: zuerst die verwaltenden Konten, dann die Ordner,
+    die weder einem davon noch einem ihrer Bereiche freigegeben sind."""
+    konten = [k for k in _kandidaten() if _verwaltend(k)]
+    bereiche = {k.person.bereich_id for k in konten if k.person.bereich_id}
+    ordner = Ordner.objects.all() if ordner is None else ordner
+    return ordner.exclude(mitglieder__in=[k.pk for k in konten]).exclude(bereiche__in=bereiche)
 
 
 def behaelt_zugriff(konto, mitglieder, bereiche):

@@ -35,6 +35,7 @@ GET_SEITEN = [
     ("/einstellungen/listen/", {A}),
     ("/einstellungen/kalender/", {A}),
     ("/einstellungen/speicherplatz/", {A}),
+    ("/einstellungen/notizordner/", {A}),
     ("/protokoll/", {A, BL, P}),
     ("/protokoll/?ansicht=erledigt", {A, BL, P}),
     ("/projekte/neu/", {A, BL, P}),
@@ -69,7 +70,7 @@ def test_einstellungen_starten_beim_profil(konten):
 
 PERSOENLICH = {"Profil", "Anmeldung &amp; Sicherheit", "Benachrichtigungen", "Darstellung", "Über"}
 TEAM = {"Personen", "Ansichten &amp; Freigaben", "Rollen &amp; Rechte"}
-SYSTEM = {"Allgemein", "E-Mail-Versand", "Listen", "Kalender", "Speicherplatz"}
+SYSTEM = {"Allgemein", "E-Mail-Versand", "Listen", "Kalender", "Speicherplatz", "Notizordner"}
 AB_PLANER = {"Wochenbericht"}  # persönlich, aber erst ab Planer:in
 
 

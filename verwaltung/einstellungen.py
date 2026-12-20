@@ -13,7 +13,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Max, ProtectedError
+from django.db.models import Count, Max, ProtectedError, Sum
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -29,6 +29,8 @@ from kern.freigaben import konten as alle_konten
 from kern.hilfen import als_zahl, einstellungsseite, erfordert
 from kern.models import Bereich, Farbschema, Gewerk, Raum, Rolle, Systemeinstellungen
 from kern.protokoll import aenderungen, protokollieren
+from notizen.models import Notiz, NotizAnhang, Ordner
+from notizen.rechte import verwaiste_ordner
 from planung.kalender import gesetzliche_feiertage, neue_freie_tage, zeitraeume
 from planung.models import FreierTag, FreigabeStufe
 from projekte import wochenbericht as wb
@@ -75,10 +77,21 @@ SEITEN = [
     ("system", "listen", gettext_lazy("Listen"), "einst_listen", rechte.darf_systemeinstellungen),
     ("system", "kalender", gettext_lazy("Kalender"), "einst_kalender", rechte.darf_systemeinstellungen),
     ("system", "speicherplatz", gettext_lazy("Speicherplatz"), "einst_speicherplatz", rechte.darf_systemeinstellungen),
+    ("system", "notizordner", gettext_lazy("Notizordner"), "einst_notizordner", rechte.darf_systemeinstellungen),
     ("ueber", "ueber", gettext_lazy("Über"), "einst_ueber", _alle),
 ]
 GRUPPEN = {"persoenlich": gettext_lazy("Persönlich"), "team": gettext_lazy("Team"), "system": gettext_lazy("System"),
            "ueber": ""}
+
+
+def _hinweis_notizordner():
+    anzahl = verwaiste_ordner().count()
+    return anzahl, ngettext("%(n)d Notizordner ohne verwaltende Person", "%(n)d Notizordner ohne verwaltende Person",
+                            anzahl) % {"n": anzahl}
+
+
+# Seiten mit Hinweis in der Unternavigation: Zahl und Text, nur wenn die Zahl nicht 0 ist (#141)
+HINWEISE = {"notizordner": _hinweis_notizordner}
 
 
 def unternavigation(konto, aktiv):
@@ -89,8 +102,10 @@ def unternavigation(konto, aktiv):
             continue
         if not gruppen or gruppen[-1]["kennung"] != gruppe:
             gruppen.append({"kennung": gruppe, "titel": GRUPPEN[gruppe], "eintraege": []})
+        anzahl, hinweis = HINWEISE[kennung]() if kennung in HINWEISE else (0, "")
         gruppen[-1]["eintraege"].append({"kennung": kennung, "beschriftung": beschriftung,
-                                         "url": reverse(url_name), "aktiv": kennung == aktiv})
+                                         "url": reverse(url_name), "aktiv": kennung == aktiv,
+                                         "anzahl": anzahl, "hinweis": hinweis})
     return gruppen
 
 
@@ -397,6 +412,29 @@ def _nach_erneut(request, eingereiht):
     else:
         messages.success(request, _("Die E-Mail wird erneut verschickt."))
     return redirect("einst_mailversand")
+
+
+@erfordert(rechte.darf_systemeinstellungen)
+def notizordner(request):
+    """Gruppenordner, die niemand mehr verwalten kann (#141), auf Wunsch alle: freigeben oder löschen.
+    Admins sehen und verwalten alle Ordner (``notizen.rechte``), auch ohne Mitglied zu sein."""
+    alle = request.GET.get("alle") == "1"
+    verwaist = set(verwaiste_ordner().values_list("pk", flat=True))
+    liste = list((Ordner.objects.all() if alle else Ordner.objects.filter(pk__in=verwaist))
+                 .prefetch_related("mitglieder__person", "bereiche").order_by("name"))
+    ids = [o.pk for o in liste]
+    notizen = {z["ordner"]: z for z in Notiz.objects.filter(ordner__in=ids).values("ordner")
+               .annotate(anzahl=Count("id"), zuletzt=Max("geaendert_am"))}
+    anhaenge = {z["notiz__ordner"]: z for z in NotizAnhang.objects.filter(notiz__ordner__in=ids).values("notiz__ordner")
+                .annotate(anzahl=Count("id"), groesse=Sum("groesse"))}
+    for o in liste:
+        o.verwaist = o.pk in verwaist
+        o.notizen_anzahl = notizen.get(o.pk, {}).get("anzahl", 0)
+        o.zuletzt = notizen.get(o.pk, {}).get("zuletzt")
+        o.anhaenge_anzahl = anhaenge.get(o.pk, {}).get("anzahl", 0)
+        o.anhaenge_groesse = anhaenge.get(o.pk, {}).get("groesse") or 0
+    return seite(request, "kern/einst_notizordner.html", "notizordner",
+                 ordner=liste, alle=alle, anzahl_verwaist=len(verwaist))
 
 
 @login_required

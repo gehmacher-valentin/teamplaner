@@ -1542,6 +1542,11 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 .einst-nav a { display: block; padding: 8px 12px; border-radius: var(--radius); text-decoration: none; color: var(--text); }
 .einst-nav a:hover { background: var(--flaeche-3); }
 .einst-nav a[aria-current="page"] { color: var(--akzent); background: var(--akzent-hell); font-weight: 600; }
+/* Hinweis an einer Seite, z. B. Notizordner ohne verwaltende Person (#141) */
+.einst-nav__zahl {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px;
+  border-radius: 9px; background: var(--warn-bg); color: var(--warn-text); font-size: 11px; font-weight: 700; vertical-align: 1px;
+}
 .einst__inhalt { flex: 999 1 480px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 16px; }
 .einst__inhalt--breit { max-width: none; }
 .einst__untertitel { font-size: 13px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }

@@ -9,6 +9,7 @@ from django.db.models.functions import Lower
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
@@ -255,7 +256,11 @@ def ordner_loeschen(request, pk):
                    {"name": ordner.name, "notizen": ordner.notizen.count()})
     ordner.delete()  # samt Notizen und den Dateien ihrer Anhänge
     messages.success(request, _("Ordner „%(name)s“ gelöscht.") % {"name": ordner.name})
-    return redirect("notizen")
+    # Zurück zur Liste, aus der gelöscht wurde (Einstellungen > Notizordner, #141), sonst zu den Notizen
+    weiter = request.POST.get("weiter", "")
+    if not url_has_allowed_host_and_scheme(weiter, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        weiter = reverse("notizen")
+    return redirect(weiter)
 
 
 # ---------- Anhänge ----------
