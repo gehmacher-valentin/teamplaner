@@ -217,8 +217,12 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", f"{MARKE} <teamplaner@localhost>"
 # Empfängeradressen im Protokoll des Versanddienstes (Journal). Das Journal hat eine eigene
 # Aufbewahrung, unabhängig von TEAMPLANER_AUFBEWAHRUNG_TAGE; mit 0 stehen Adressen dort gekürzt.
 TEAMPLANER_PROTOKOLL_EMPFAENGER = env_bool("TEAMPLANER_PROTOKOLL_EMPFAENGER", True)
-# Benachrichtigungen an dieselbe Person innerhalb dieses Fensters gehen als eine Mail raus
-# (gezählt ab der ältesten offenen); 0 verschickt jede sofort einzeln.
+# E-Mail zu einer Benachrichtigung erst, wenn sie so lange nach dem Entstehen auf der Webseite ungelesen
+# ist (#139); alle dann ungelesenen einer Person gehen zusammen raus. 0: ohne Wartezeit, wie bisher
+# mit dem Sammelfenster darunter.
+TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN = int(env("TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN", "300"))
+# Nur mit TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN=0: Benachrichtigungen an dieselbe Person innerhalb dieses
+# Fensters gehen als eine Mail raus (gezählt ab der ältesten offenen); 0 verschickt jede sofort einzeln.
 TEAMPLANER_MAIL_SAMMELN_SEKUNDEN = int(env("TEAMPLANER_MAIL_SAMMELN_SEKUNDEN", "60"))
 # Bearbeitung einer Aufgabenbeschreibung gilt nach so vielen Sekunden ohne Speichern als abgeschlossen
 # (ein Protokolleintrag und eine Benachrichtigung je Bearbeitung, projekte.dienste)

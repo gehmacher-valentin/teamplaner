@@ -59,8 +59,10 @@ def ohne_zwei_faktor_pflicht(settings):
 
 @pytest.fixture(autouse=True)
 def mails_sofort(settings):
-    """Benachrichtigungen ohne Sammelfenster; das Zusammenfassen prüft tests/test_mail_sammeln.py."""
+    """Benachrichtigungen ohne Wartezeit und Sammelfenster; Zusammenfassen und Wartezeit prüfen
+    tests/test_mail_sammeln.py und tests/test_mail_verzoegerung.py."""
     settings.TEAMPLANER_MAIL_SAMMELN_SEKUNDEN = 0
+    settings.TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN = 0
 
 
 @pytest.fixture(autouse=True)

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Teamplaner\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:05+0100\n"
+"POT-Creation-Date: 2026-12-20 11:09+0100\n"
 "PO-Revision-Date: 2026-10-21 21:10+0200\n"
 "Last-Translator: Teamplaner\n"
 "Language-Team: English\n"
@@ -91,7 +91,7 @@ msgstr "Delivery date"
 #: templates/projekte/_aufgabe_zeile.html:63
 #: templates/projekte/_detail_feld.html:46 templates/projekte/projekt.html:43
 #: templates/projekte/projekt.html:90 templates/projekte/wochenbericht.html:45
-#: verwaltung/einstellungen.py:486 verwaltung/templatetags/verwaltung.py:23
+#: verwaltung/einstellungen.py:488 verwaltung/templatetags/verwaltung.py:23
 #: zusammenarbeit/verlauf.py:18
 msgid "Status"
 msgstr "Status"
@@ -114,7 +114,7 @@ msgstr "Order"
 
 #: bestellungen/models.py:51 templates/base.html:83
 #: templates/bestellungen/liste.html:3 templates/bestellungen/liste.html:7
-#: templates/bestellungen/liste.html:10 zusammenarbeit/mail.py:49
+#: templates/bestellungen/liste.html:10 zusammenarbeit/mail.py:50
 msgid "Bestellungen"
 msgstr "Orders"
 
@@ -243,7 +243,7 @@ msgid "Gantt-Ansicht gelöscht."
 msgstr "Gantt view deleted."
 
 #: kern/forms.py:62 templates/teile/freigaben.html:12
-#: verwaltung/einstellungen.py:489 verwaltung/einstellungen.py:492
+#: verwaltung/einstellungen.py:491 verwaltung/einstellungen.py:494
 #, python-format
 msgid "%(n)s Person"
 msgid_plural "%(n)s Personen"
@@ -290,7 +290,7 @@ msgid "Bereich"
 msgstr "Unit"
 
 #: kern/models.py:33 planung/models.py:176 templates/teile/freigaben.html:8
-#: verwaltung/einstellungen.py:490 verwaltung/templatetags/verwaltung.py:59
+#: verwaltung/einstellungen.py:492 verwaltung/templatetags/verwaltung.py:59
 msgid "Bereiche"
 msgstr "Units"
 
@@ -301,7 +301,7 @@ msgstr "Units"
 msgid "Raum"
 msgstr "Room"
 
-#: kern/models.py:48 verwaltung/einstellungen.py:494
+#: kern/models.py:48 verwaltung/einstellungen.py:496
 msgid "Räume"
 msgstr "Rooms"
 
@@ -310,7 +310,7 @@ msgstr "Rooms"
 #: templates/kern/personen.html:42 templates/projekte/_aufgabe_detail.html:29
 #: templates/projekte/_aufgabe_zeile.html:39
 #: templates/projekte/_detail_feld.html:104 templates/projekte/projekt.html:56
-#: templates/projekte/projekt.html:90 verwaltung/einstellungen.py:487
+#: templates/projekte/projekt.html:90 verwaltung/einstellungen.py:489
 #: verwaltung/templatetags/verwaltung.py:24 zusammenarbeit/verlauf.py:17
 msgid "Gruppe"
 msgstr "Group"
@@ -384,8 +384,8 @@ msgstr "Light"
 msgid "Dunkel"
 msgstr "Dark"
 
-#: kern/models.py:230 templates/kern/einst_benachrichtigungen.html:27
-#: templates/kern/einst_benachrichtigungen.html:44
+#: kern/models.py:230 templates/kern/einst_benachrichtigungen.html:28
+#: templates/kern/einst_benachrichtigungen.html:45
 #: templates/kern/einst_profil.html:30 templates/kern/person_bearbeiten.html:51
 #: verwaltung/forms.py:14 verwaltung/forms.py:31 verwaltung/forms.py:63
 #: verwaltung/forms.py:122 verwaltung/forms.py:179
@@ -634,7 +634,7 @@ msgstr "Attachments"
 msgid "Persönliche Notizen"
 msgstr "Personal notes"
 
-#: notizen/views.py:161 projekte/views.py:393
+#: notizen/views.py:161 projekte/views.py:394
 msgid "Bitte einen Titel eingeben."
 msgstr "Please enter a title."
 
@@ -642,7 +642,7 @@ msgstr "Please enter a title."
 msgid "Höchstens 200 Zeichen."
 msgstr "At most 200 characters."
 
-#: notizen/views.py:169 projekte/forms.py:51 projekte/views.py:399
+#: notizen/views.py:169 projekte/forms.py:51 projekte/views.py:400
 #, python-format
 msgid "Der Text ist zu lang (höchstens %(n)s Zeichen)."
 msgstr "The text is too long (at most %(n)s characters)."
@@ -677,7 +677,7 @@ msgid "Ungültiger Zeitraum."
 msgstr "Invalid period."
 
 #: planung/api.py:72 planung/dienste.py:314 planung/dienste.py:317
-#: projekte/views.py:427 projekte/wiederholung.py:54
+#: projekte/views.py:428 projekte/wiederholung.py:54
 #: projekte/wiederholung.py:61 projekte/wiederholung.py:65
 msgid "Ungültige Eingabe."
 msgstr "Invalid input."
@@ -863,7 +863,7 @@ msgstr "Day info"
 msgid "Freigabestufe"
 msgstr "Clearance level"
 
-#: planung/models.py:144 verwaltung/einstellungen.py:495
+#: planung/models.py:144 verwaltung/einstellungen.py:497
 msgid "Freigabestufen"
 msgstr "Clearance levels"
 
@@ -1109,7 +1109,7 @@ msgstr "Task"
 #: projekte/models.py:239 templates/projekte/_suchvorschlaege.html:3
 #: templates/projekte/projekt.html:87 templates/projekte/suche.html:17
 #: templates/projekte/suche.html:18 verwaltung/views.py:857
-#: zusammenarbeit/mail.py:34
+#: zusammenarbeit/mail.py:35
 msgid "Aufgaben"
 msgstr "Tasks"
 
@@ -1127,11 +1127,11 @@ msgstr "Dependencies"
 #: templates/kern/einst_wochenbericht.html:6
 #: templates/projekte/wochenbericht.html:3
 #: templates/projekte/wochenbericht.html:12 verwaltung/einstellungen.py:70
-#: zusammenarbeit/models.py:162
+#: zusammenarbeit/models.py:169
 msgid "Wochenbericht"
 msgstr "Weekly report"
 
-#: projekte/models.py:332 verwaltung/einstellungen.py:254
+#: projekte/models.py:332 verwaltung/einstellungen.py:256
 msgid "Webansicht und E-Mail"
 msgstr "Web view and email"
 
@@ -1159,83 +1159,83 @@ msgstr "Weekly reports"
 msgid "Die Termine lassen sich wegen widersprüchlicher Abhängigkeiten nicht nachziehen."
 msgstr "The dates cannot be adjusted because of contradictory dependencies."
 
-#: projekte/views.py:115
+#: projekte/views.py:116
 #, python-format
 msgid "Projekt „%(name)s“ angelegt."
 msgstr "Project “%(name)s” created."
 
-#: projekte/views.py:130
+#: projekte/views.py:131
 msgid "Projekt archiviert."
 msgstr "Project archived."
 
-#: projekte/views.py:130
+#: projekte/views.py:131
 msgid "Projekt wiederhergestellt."
 msgstr "Project restored."
 
-#: projekte/views.py:138 verwaltung/einstellungen.py:770
+#: projekte/views.py:139 verwaltung/einstellungen.py:772
 #: verwaltung/views.py:538 verwaltung/views.py:742
 msgid "Gespeichert."
 msgstr "Saved."
 
-#: projekte/views.py:289
+#: projekte/views.py:290
 msgid "Der Abschnitt enthält noch Aufgaben und kann nicht gelöscht werden."
 msgstr "The section still contains tasks and cannot be deleted."
 
-#: projekte/views.py:395
+#: projekte/views.py:396
 msgid "Höchstens 300 Zeichen."
 msgstr "At most 300 characters."
 
-#: projekte/views.py:422
+#: projekte/views.py:423
 msgid "Bitte eine Zahl ab 0 eingeben."
 msgstr "Please enter a number of 0 or more."
 
-#: projekte/views.py:429
+#: projekte/views.py:430
 msgid "Wiederkehrende Aufgaben brauchen einen Stichtag."
 msgstr "Recurring tasks need a due date."
 
-#: projekte/views.py:431
+#: projekte/views.py:432
 msgid "Wiederkehrende Aufgaben haben nur einen Stichtag."
 msgstr "Recurring tasks only have a due date."
 
-#: projekte/views.py:435
+#: projekte/views.py:436
 msgid "Die Fälligkeit liegt vor dem geplanten Beginn."
 msgstr "The due date is before the planned start."
 
-#: projekte/views.py:436
+#: projekte/views.py:437
 msgid "Der geplante Beginn liegt nach der Fälligkeit."
 msgstr "The planned start is after the due date."
 
-#: projekte/views.py:471
+#: projekte/views.py:472
 msgid "Inzwischen von jemand anderem geändert – bitte erneut versuchen."
 msgstr "Changed by someone else in the meantime – please try again."
 
-#: projekte/views.py:505
+#: projekte/views.py:506
 #, python-format
 msgid "Nächster Termin angelegt: %(titel)s, %(datum)s."
 msgstr "Next occurrence created: %(titel)s, %(datum)s."
 
-#: projekte/views.py:626
+#: projekte/views.py:633
 msgid "Aufgabe gelöscht."
 msgstr "Task deleted."
 
-#: projekte/views.py:650
+#: projekte/views.py:657
 #, python-format
 msgid "Unteraufgaben gibt es höchstens %(n)s Ebenen tief."
 msgstr "Subtasks can be nested at most %(n)s levels deep."
 
-#: projekte/views.py:697 projekte/wochenbericht.py:114
+#: projekte/views.py:704 projekte/wochenbericht.py:114
 msgid "Überfällig"
 msgstr "Overdue"
 
-#: projekte/views.py:698
+#: projekte/views.py:705
 msgid "Diese Woche"
 msgstr "This week"
 
-#: projekte/views.py:699
+#: projekte/views.py:706
 msgid "Später"
 msgstr "Later"
 
-#: projekte/views.py:700
+#: projekte/views.py:707
 msgid "Ohne Termin"
 msgstr "No due date"
 
@@ -1552,13 +1552,13 @@ msgstr "Calendar"
 #: templates/base.html:85 templates/kern/person_bearbeiten.html:100
 #: templates/planung/ansicht_bearbeiten.html:6
 #: templates/planung/teamplaner.html:3 templates/projekte/projekt.html:21
-#: verwaltung/einstellungen.py:656
+#: verwaltung/einstellungen.py:658
 msgid "Teamplaner"
 msgstr "Team planner"
 
 #: templates/base.html:86 templates/gantt/ansicht_bearbeiten.html:6
 #: templates/gantt/gantt.html:3 templates/kern/person_bearbeiten.html:100
-#: verwaltung/einstellungen.py:656
+#: verwaltung/einstellungen.py:658
 msgid "Gantt-Diagramm"
 msgstr "Gantt chart"
 
@@ -1958,7 +1958,7 @@ msgstr "No views yet."
 
 #: templates/kern/einst_benachrichtigungen.html:3
 #: templates/kern/einst_benachrichtigungen.html:5
-#: verwaltung/einstellungen.py:69 zusammenarbeit/models.py:140
+#: verwaltung/einstellungen.py:69 zusammenarbeit/models.py:147
 msgid "Benachrichtigungen"
 msgstr "Notifications"
 
@@ -1997,17 +1997,24 @@ msgstr "How it works"
 msgid "Ereignisse"
 msgstr "Events"
 
-#: templates/kern/einst_benachrichtigungen.html:28
+#: templates/kern/einst_benachrichtigungen.html:22
+#, python-format
+msgid "Eine E-Mail kommt erst, wenn die Benachrichtigung nach %(n)s Minute noch ungelesen ist. Wer sie vorher im Posteingang oder die Aufgabe öffnet, bekommt keine. Push kommt sofort."
+msgid_plural "Eine E-Mail kommt erst, wenn die Benachrichtigung nach %(n)s Minuten noch ungelesen ist. Wer sie vorher im Posteingang oder die Aufgabe öffnet, bekommt keine. Push kommt sofort."
+msgstr[0] "You only get an email if the notification is still unread after %(n)s minute. Opening it in the inbox or opening the task before then means no email. Push arrives immediately."
+msgstr[1] "You only get an email if the notification is still unread after %(n)s minutes. Opening it in the inbox or opening the task before then means no email. Push arrives immediately."
+
+#: templates/kern/einst_benachrichtigungen.html:29
 #, python-format
 msgid "%(titel)s: alle per E-Mail"
 msgstr "%(titel)s: all by email"
 
-#: templates/kern/einst_benachrichtigungen.html:33
-#: templates/kern/einst_benachrichtigungen.html:50
+#: templates/kern/einst_benachrichtigungen.html:34
+#: templates/kern/einst_benachrichtigungen.html:51
 msgid "Push"
 msgstr "Push"
 
-#: templates/kern/einst_benachrichtigungen.html:34
+#: templates/kern/einst_benachrichtigungen.html:35
 #, python-format
 msgid "%(titel)s: alle per Push"
 msgstr "%(titel)s: all by push"
@@ -2059,7 +2066,7 @@ msgstr[1] "%(g)s public holidays · %(n)s days off"
 msgid "automatisch"
 msgstr "automatic"
 
-#: templates/kern/einst_kalender.html:29 verwaltung/einstellungen.py:497
+#: templates/kern/einst_kalender.html:29 verwaltung/einstellungen.py:499
 #, python-format
 msgid "%(n)s Tag"
 msgid_plural "%(n)s Tage"
@@ -2240,7 +2247,6 @@ msgid "Gruppenordner, die niemand mehr verwalten kann: Sie sind nur noch lesende
 msgstr "Group folders that nobody can manage any more: they are only shared with read-only or archived accounts, with areas without matching people, or with nobody. Admins are not counted. Use “Share” to give the folder someone who can manage it again."
 
 #: templates/kern/einst_notizordner.html:10
-#| msgid "Alle Änderungen"
 msgid "Alle Ordner anzeigen"
 msgstr "Show all folders"
 
@@ -2254,12 +2260,10 @@ msgid "Geändert"
 msgstr "Modified"
 
 #: templates/kern/einst_notizordner.html:19
-#| msgid "Verwaltung"
 msgid "ohne Verwaltung"
 msgstr "unmanaged"
 
 #: templates/kern/einst_notizordner.html:24
-#| msgid "Lesend"
 msgid "lesend"
 msgstr "read-only"
 
@@ -2268,22 +2272,20 @@ msgid "niemand"
 msgstr "nobody"
 
 #: templates/kern/einst_notizordner.html:29
-#| msgid "Freigaben"
 msgid "Freigeben"
 msgstr "Share"
 
 #: templates/kern/einst_notizordner.html:30
-#| msgid "Ordner samt allen Notizen darin endgültig löschen?"
+#, python-format
 msgid "Ordner „%(name)s“ samt allen Notizen und Anhängen endgültig löschen?"
 msgstr "Permanently delete folder “%(name)s” with all its notes and attachments?"
 
 #: templates/kern/einst_notizordner.html:32
-#| msgid "Ordner „%(name)s“ gelöscht."
+#, python-format
 msgid "Ordner „%(name)s“ löschen"
 msgstr "Delete folder “%(name)s”"
 
 #: templates/kern/einst_notizordner.html:37
-#| msgid "Neuer Gruppenordner"
 msgid "Keine Gruppenordner."
 msgstr "No group folders."
 
@@ -2499,8 +2501,8 @@ msgid "Link schicken"
 msgstr "Send link"
 
 #: templates/kern/email_bestaetigen.html:3
-#: templates/kern/email_bestaetigen.html:6 zusammenarbeit/mail.py:340
-#: zusammenarbeit/mail.py:343 zusammenarbeit/models.py:161
+#: templates/kern/email_bestaetigen.html:6 zusammenarbeit/mail.py:353
+#: zusammenarbeit/mail.py:356 zusammenarbeit/models.py:168
 msgid "E-Mail-Adresse bestätigen"
 msgstr "Confirm email address"
 
@@ -2513,7 +2515,7 @@ msgstr "Current"
 msgid "Neu"
 msgstr "New"
 
-#: templates/kern/email_bestaetigen.html:15 zusammenarbeit/mail.py:341
+#: templates/kern/email_bestaetigen.html:15 zusammenarbeit/mail.py:354
 msgid "Adresse bestätigen"
 msgstr "Confirm address"
 
@@ -2723,8 +2725,8 @@ msgstr "Reactivate account"
 msgid "Reaktivieren"
 msgstr "Reactivate"
 
-#: templates/kern/person_eingeladen.html:11 zusammenarbeit/mail.py:302
-#: zusammenarbeit/mail.py:304 zusammenarbeit/models.py:158
+#: templates/kern/person_eingeladen.html:11 zusammenarbeit/mail.py:315
+#: zusammenarbeit/mail.py:317 zusammenarbeit/models.py:165
 msgid "Einladung"
 msgstr "Invitation"
 
@@ -3412,7 +3414,7 @@ msgstr "Section name"
 msgid "Umbenennen"
 msgstr "Rename"
 
-#: templates/projekte/projekt.html:122 verwaltung/einstellungen.py:482
+#: templates/projekte/projekt.html:122 verwaltung/einstellungen.py:484
 #, python-format
 msgid "%(n)s Aufgabe"
 msgid_plural "%(n)s Aufgaben"
@@ -3598,7 +3600,7 @@ msgstr "Too many failed sign-in attempts. Please try again in a few minutes or c
 #: templates/registration/gesperrt.html:7
 #: templates/registration/passwort_setzen.html:17
 #: templates/registration/passwort_vergessen.html:8
-#: templates/registration/passwort_vergessen.html:17 zusammenarbeit/mail.py:380
+#: templates/registration/passwort_vergessen.html:17 zusammenarbeit/mail.py:393
 msgid "Zur Anmeldung"
 msgstr "Go to sign-in"
 
@@ -3611,8 +3613,8 @@ msgid "Passwort vergessen? Bitte bei der Bereichsleitung oder Administration ein
 msgstr "Forgot your password? Please ask your unit lead or the administrators for a new link."
 
 #: templates/registration/passwort_setzen.html:3
-#: templates/registration/passwort_setzen.html:6 zusammenarbeit/mail.py:303
-#: zusammenarbeit/mail.py:320
+#: templates/registration/passwort_setzen.html:6 zusammenarbeit/mail.py:316
+#: zusammenarbeit/mail.py:333
 msgid "Passwort festlegen"
 msgstr "Set password"
 
@@ -3734,180 +3736,180 @@ msgid_plural "%(n)d Notizordner ohne verwaltende Person"
 msgstr[0] "%(n)d note folder without a manager"
 msgstr[1] "%(n)d note folders without a manager"
 
-#: verwaltung/einstellungen.py:128 verwaltung/einstellungen.py:233
+#: verwaltung/einstellungen.py:128 verwaltung/einstellungen.py:235
 msgid "Gespeichert"
 msgstr "Saved"
 
-#: verwaltung/einstellungen.py:254
+#: verwaltung/einstellungen.py:256
 msgid "Nur Webansicht"
 msgstr "Web view only"
 
-#: verwaltung/einstellungen.py:411
+#: verwaltung/einstellungen.py:413
 msgid "Diese E-Mail ist nicht mehr aufgegeben."
 msgstr "This email is no longer marked as failed."
 
-#: verwaltung/einstellungen.py:413
+#: verwaltung/einstellungen.py:415
 msgid "Die E-Mail wird erneut verschickt."
 msgstr "The email has been queued again."
 
-#: verwaltung/einstellungen.py:448
+#: verwaltung/einstellungen.py:450
 msgid "Feiertage, Status, Systemeinstellungen"
 msgstr "Holidays, statuses, system settings"
 
-#: verwaltung/einstellungen.py:449
+#: verwaltung/einstellungen.py:451
 msgid "Benutzerkonten anlegen und deaktivieren"
 msgstr "Create and deactivate user accounts"
 
-#: verwaltung/einstellungen.py:450
+#: verwaltung/einstellungen.py:452
 msgid "Bestehende Konten nur mit niedrigerer Rolle als der eigenen; Admins können andere Admins herabstufen und deaktivieren"
 msgstr "Existing accounts only with a role lower than your own; admins can demote and deactivate other admins"
 
-#: verwaltung/einstellungen.py:451
+#: verwaltung/einstellungen.py:453
 msgid "Rollen vergeben"
 msgstr "Assign roles"
 
-#: verwaltung/einstellungen.py:451
+#: verwaltung/einstellungen.py:453
 msgid "Bereichsleitung bis maximal zur eigenen Rolle"
 msgstr "Unit leads up to their own role"
 
-#: verwaltung/einstellungen.py:452
+#: verwaltung/einstellungen.py:454
 msgid "Projekte anlegen, bearbeiten, archivieren"
 msgstr "Create, edit and archive projects"
 
-#: verwaltung/einstellungen.py:453
+#: verwaltung/einstellungen.py:455
 msgid "Aufgaben anlegen und bearbeiten"
 msgstr "Create and edit tasks"
 
-#: verwaltung/einstellungen.py:453
+#: verwaltung/einstellungen.py:455
 msgid "Mitarbeiter:innen: in Projekten, in denen sie Mitglied sind"
 msgstr "Staff: in projects they are a member of"
 
-#: verwaltung/einstellungen.py:454
+#: verwaltung/einstellungen.py:456
 msgid "Aufgaben abschließen, kommentieren"
 msgstr "Complete tasks, comment"
 
-#: verwaltung/einstellungen.py:455
+#: verwaltung/einstellungen.py:457
 msgid "Teamplaner-Ansichten anlegen und freigeben"
 msgstr "Create and share team planner views"
 
-#: verwaltung/einstellungen.py:456
+#: verwaltung/einstellungen.py:458
 msgid "Teamplaner: einteilen, Abwesenheiten"
 msgstr "Team planner: schedule, absences"
 
-#: verwaltung/einstellungen.py:456
+#: verwaltung/einstellungen.py:458
 msgid "Planer:innen: in Ansichten mit Freigabe „bearbeiten“"
 msgstr "Planners: in views with “edit” access"
 
-#: verwaltung/einstellungen.py:457
+#: verwaltung/einstellungen.py:459
 msgid "Platzhalter anlegen, bearbeiten, archivieren"
 msgstr "Create, edit, archive placeholders"
 
-#: verwaltung/einstellungen.py:458
+#: verwaltung/einstellungen.py:460
 msgid "Lesekalender"
 msgstr "Read-only calendar"
 
-#: verwaltung/einstellungen.py:458
+#: verwaltung/einstellungen.py:460
 msgid "freigegebene Ansichten; die eigene Einteilung immer"
 msgstr "shared views; always their own schedule"
 
-#: verwaltung/einstellungen.py:459
+#: verwaltung/einstellungen.py:461
 msgid "Änderungsprotokoll einsehen"
 msgstr "View audit log"
 
-#: verwaltung/einstellungen.py:460
+#: verwaltung/einstellungen.py:462
 msgid "Protokoll: erledigte Aufgaben einsehen"
 msgstr "Log: view completed tasks"
 
-#: verwaltung/einstellungen.py:461
+#: verwaltung/einstellungen.py:463
 msgid "Tagesfreigabe einrichten"
 msgstr "Set up daily clearance"
 
-#: verwaltung/einstellungen.py:462
+#: verwaltung/einstellungen.py:464
 msgid "Bestellungen eintragen und ändern"
 msgstr "Enter and change orders"
 
-#: verwaltung/einstellungen.py:462
+#: verwaltung/einstellungen.py:464
 msgid "Löschen: eigene Zeilen, ab Planer:in alle"
 msgstr "Delete: own rows, all rows from planner upwards"
 
-#: verwaltung/einstellungen.py:503
+#: verwaltung/einstellungen.py:505
 #, python-format
 msgid "Status „%(name)s“ löschen?"
 msgstr "Delete status “%(name)s”?"
 
-#: verwaltung/einstellungen.py:503
+#: verwaltung/einstellungen.py:505
 #, python-format
 msgid "Gruppe „%(name)s“ löschen?"
 msgstr "Delete group “%(name)s”?"
 
-#: verwaltung/einstellungen.py:504
+#: verwaltung/einstellungen.py:506
 #, python-format
 msgid "Bereich „%(name)s“ löschen?"
 msgstr "Delete unit “%(name)s”?"
 
-#: verwaltung/einstellungen.py:504
+#: verwaltung/einstellungen.py:506
 #, python-format
 msgid "Raum „%(name)s“ löschen?"
 msgstr "Delete room “%(name)s”?"
 
-#: verwaltung/einstellungen.py:505
+#: verwaltung/einstellungen.py:507
 #, python-format
 msgid "Freigabestufe „%(name)s“ löschen?"
 msgstr "Delete clearance level “%(name)s”?"
 
-#: verwaltung/einstellungen.py:508
+#: verwaltung/einstellungen.py:510
 #, python-format
 msgid "Es ist %(n)s Person zugeordnet."
 msgid_plural "Es ist %(n)s Personen zugeordnet."
 msgstr[0] "It is assigned to %(n)s person."
 msgstr[1] "It is assigned to %(n)s people."
 
-#: verwaltung/einstellungen.py:510
+#: verwaltung/einstellungen.py:512
 #, python-format
 msgid "%(n)s Aufgabe hat danach keinen Raum mehr."
 msgid_plural "%(n)s Aufgaben haben danach keinen Raum mehr."
 msgstr[0] "%(n)s task will no longer have a room."
 msgstr[1] "%(n)s tasks will no longer have a room."
 
-#: verwaltung/einstellungen.py:605 verwaltung/einstellungen.py:613
+#: verwaltung/einstellungen.py:607 verwaltung/einstellungen.py:615
 #, python-format
 msgid "„%(name)s“ wird noch verwendet und kann nicht gelöscht werden."
 msgstr "“%(name)s” is still in use and cannot be deleted."
 
-#: verwaltung/einstellungen.py:611 verwaltung/einstellungen.py:781
+#: verwaltung/einstellungen.py:613 verwaltung/einstellungen.py:783
 #: verwaltung/views.py:872
 #, python-format
 msgid "„%(name)s“ gelöscht."
 msgstr "“%(name)s” deleted."
 
-#: verwaltung/einstellungen.py:722
+#: verwaltung/einstellungen.py:724
 msgid "Bitte ein gültiges Datum eingeben."
 msgstr "Please enter a valid date."
 
-#: verwaltung/einstellungen.py:724
+#: verwaltung/einstellungen.py:726
 msgid "„Bis“ liegt vor „Von“."
 msgstr "“To” is before “From”."
 
-#: verwaltung/einstellungen.py:726
+#: verwaltung/einstellungen.py:728
 msgid "Höchstens ein Jahr auf einmal."
 msgstr "At most one year at a time."
 
-#: verwaltung/einstellungen.py:728 verwaltung/einstellungen.py:765
+#: verwaltung/einstellungen.py:730 verwaltung/einstellungen.py:767
 msgid "Bitte eine Bezeichnung eingeben."
 msgstr "Please enter a label."
 
-#: verwaltung/einstellungen.py:736
+#: verwaltung/einstellungen.py:738
 #, python-format
 msgid "%(n)s freier Tag eingetragen."
 msgid_plural "%(n)s freie Tage eingetragen."
 msgstr[0] "%(n)s day off added."
 msgstr[1] "%(n)s days off added."
 
-#: verwaltung/einstellungen.py:739
+#: verwaltung/einstellungen.py:741
 msgid "Keine neuen Tage – im Zeitraum ist schon alles frei."
 msgstr "No new days – the whole period is already off."
 
-#: verwaltung/einstellungen.py:761
+#: verwaltung/einstellungen.py:763
 #, python-format
 msgid "%(n)s freier Tag gelöscht."
 msgid_plural "%(n)s freie Tage gelöscht."
@@ -3983,11 +3985,11 @@ msgstr "This is already your email address."
 msgid "Die beiden Adressen stimmen nicht überein."
 msgstr "The two addresses do not match."
 
-#: verwaltung/templatetags/verwaltung.py:27 zusammenarbeit/models.py:139
+#: verwaltung/templatetags/verwaltung.py:27 zusammenarbeit/models.py:146
 msgid "Benachrichtigung"
 msgstr "Notification"
 
-#: verwaltung/templatetags/verwaltung.py:27 zusammenarbeit/models.py:178
+#: verwaltung/templatetags/verwaltung.py:27 zusammenarbeit/models.py:185
 msgid "System-Mail"
 msgstr "System email"
 
@@ -4084,7 +4086,6 @@ msgid "Mitglied automatisch aufgenommen"
 msgstr "member added automatically"
 
 #: verwaltung/templatetags/verwaltung.py:51
-#| msgid "Einzelne Personen"
 msgid "ohne verwaltende Person"
 msgstr "left without a manager"
 
@@ -4256,224 +4257,224 @@ msgstr "Notes in group folders"
 msgid "(für Platzhalter „%(name)s“)"
 msgstr "(for placeholder “%(name)s”)"
 
-#: zusammenarbeit/dienste.py:75
+#: zusammenarbeit/dienste.py:82
 #, python-format
 msgid "%(akteur)s hat Sie für „%(titel)s“ eingeteilt: %(zeitraum)s."
 msgstr "%(akteur)s scheduled you for “%(titel)s”: %(zeitraum)s."
 
-#: zusammenarbeit/dienste.py:76
+#: zusammenarbeit/dienste.py:83
 #, python-format
 msgid "%(akteur)s hat Ihre Einteilung für „%(titel)s“ geändert: %(zeitraum)s."
 msgstr "%(akteur)s changed your schedule for “%(titel)s”: %(zeitraum)s."
 
-#: zusammenarbeit/dienste.py:77
+#: zusammenarbeit/dienste.py:84
 #, python-format
 msgid "%(akteur)s hat Ihre Einteilung für „%(titel)s“ (%(zeitraum)s) entfernt."
 msgstr "%(akteur)s removed your schedule for “%(titel)s” (%(zeitraum)s)."
 
-#: zusammenarbeit/dienste.py:84
+#: zusammenarbeit/dienste.py:91
 #, python-format
 msgid "%(akteur)s hat Ihre Einteilung für „%(titel)s“ an jemand anderen übergeben."
 msgstr "%(akteur)s handed your schedule for “%(titel)s” over to someone else."
 
-#: zusammenarbeit/dienste.py:92
+#: zusammenarbeit/dienste.py:99
 #, python-format
 msgid "%(akteur)s hat Ihnen „%(titel)s“ zugewiesen."
 msgstr "%(akteur)s assigned “%(titel)s” to you."
 
-#: zusammenarbeit/dienste.py:105
+#: zusammenarbeit/dienste.py:112
 #, python-format
 msgid "%(akteur)s hat „%(titel)s“ erledigt."
 msgstr "%(akteur)s completed “%(titel)s”."
 
-#: zusammenarbeit/dienste.py:112
+#: zusammenarbeit/dienste.py:119
 #, python-format
 msgid "%(akteur)s hat „%(titel)s“ geändert (%(felder)s)."
 msgstr "%(akteur)s changed “%(titel)s” (%(felder)s)."
 
-#: zusammenarbeit/dienste.py:118
+#: zusammenarbeit/dienste.py:125
 #, python-format
 msgid "%(akteur)s hat im Projekt „%(projekt)s“ die Aufgabe „%(titel)s“ angelegt."
 msgstr "%(akteur)s created the task “%(titel)s” in project “%(projekt)s”."
 
-#: zusammenarbeit/dienste.py:130
+#: zusammenarbeit/dienste.py:137
 #, python-format
 msgid "%(akteur)s hat Sie bei „%(titel)s“ erwähnt."
 msgstr "%(akteur)s mentioned you on “%(titel)s”."
 
-#: zusammenarbeit/dienste.py:139
+#: zusammenarbeit/dienste.py:146
 #, python-format
 msgid "%(akteur)s hat „%(titel)s“ kommentiert."
 msgstr "%(akteur)s commented on “%(titel)s”."
 
-#: zusammenarbeit/mail.py:35
+#: zusammenarbeit/mail.py:36
 msgid "Mir wird eine Aufgabe zugewiesen"
 msgstr "A task is assigned to me"
 
-#: zusammenarbeit/mail.py:36
+#: zusammenarbeit/mail.py:37
 msgid "Jemand ändert eine Aufgabe, für die ich verantwortlich bin"
 msgstr "Someone changes a task I am responsible for"
 
-#: zusammenarbeit/mail.py:37
+#: zusammenarbeit/mail.py:38
 msgid "Eine Aufgabe, die ich verantworte oder angelegt habe, wird erledigt"
 msgstr "A task I am responsible for or created is completed"
 
-#: zusammenarbeit/mail.py:38
+#: zusammenarbeit/mail.py:39
 msgid "Neue Aufgabe in einem Projekt, das ich leite"
 msgstr "New task in a project I lead"
 
-#: zusammenarbeit/mail.py:40
+#: zusammenarbeit/mail.py:41
 msgid "Kommentare & Erwähnungen"
 msgstr "Comments & mentions"
 
-#: zusammenarbeit/mail.py:41
+#: zusammenarbeit/mail.py:42
 msgid "Ich werde in einem Kommentar erwähnt"
 msgstr "I am mentioned in a comment"
 
-#: zusammenarbeit/mail.py:42
+#: zusammenarbeit/mail.py:43
 msgid "Neuer Kommentar zu einer Aufgabe, für die ich verantwortlich bin"
 msgstr "New comment on a task I am responsible for"
 
-#: zusammenarbeit/mail.py:44
+#: zusammenarbeit/mail.py:45
 msgid "Einteilung im Teamplaner"
 msgstr "Team planner schedule"
 
-#: zusammenarbeit/mail.py:45
+#: zusammenarbeit/mail.py:46
 msgid "Ich werde eingeteilt"
 msgstr "I am scheduled"
 
-#: zusammenarbeit/mail.py:46
+#: zusammenarbeit/mail.py:47
 msgid "Meine Einteilung wird geändert"
 msgstr "My schedule is changed"
 
-#: zusammenarbeit/mail.py:47
+#: zusammenarbeit/mail.py:48
 msgid "Meine Einteilung wird entfernt"
 msgstr "My schedule is removed"
 
-#: zusammenarbeit/mail.py:50
+#: zusammenarbeit/mail.py:51
 msgid "Der Liefertermin einer Bestellung, die ich bestellt habe, ist überschritten"
 msgstr "The delivery date of an order I placed has passed"
 
-#: zusammenarbeit/mail.py:87
+#: zusammenarbeit/mail.py:88
 #, python-format
 msgid "E-Mail-Einstellungen ändern: %(link)s"
 msgstr "Change email settings: %(link)s"
 
-#: zusammenarbeit/mail.py:150
+#: zusammenarbeit/mail.py:151
 #, python-format
 msgid "Zur Aufgabe: %(link)s"
 msgstr "Open task: %(link)s"
 
-#: zusammenarbeit/mail.py:150
+#: zusammenarbeit/mail.py:151
 msgid "Zur Aufgabe"
 msgstr "Go to task"
 
-#: zusammenarbeit/mail.py:153
+#: zusammenarbeit/mail.py:154
 #, python-format
 msgid "Zur Bestellliste: %(link)s"
 msgstr "Open orders: %(link)s"
 
-#: zusammenarbeit/mail.py:153
+#: zusammenarbeit/mail.py:154
 msgid "Zur Bestellliste"
 msgstr "Go to order list"
 
-#: zusammenarbeit/mail.py:174 zusammenarbeit/mail.py:187
+#: zusammenarbeit/mail.py:175 zusammenarbeit/mail.py:188
 #, python-format
 msgid "%(n)s neue Benachrichtigungen"
 msgstr "%(n)s new notifications"
 
-#: zusammenarbeit/mail.py:185
+#: zusammenarbeit/mail.py:186
 #, python-format
 msgid "Zum Posteingang: %(link)s"
 msgstr "Go to inbox: %(link)s"
 
-#: zusammenarbeit/mail.py:186
+#: zusammenarbeit/mail.py:187
 msgid "Zum Posteingang"
 msgstr "Go to inbox"
 
-#: zusammenarbeit/mail.py:297 zusammenarbeit/mail.py:314
-#: zusammenarbeit/mail.py:333 zusammenarbeit/mail.py:371
+#: zusammenarbeit/mail.py:310 zusammenarbeit/mail.py:327
+#: zusammenarbeit/mail.py:346 zusammenarbeit/mail.py:384
 #, python-format
 msgid "Guten Tag %(name)s,"
 msgstr "Hello %(name)s,"
 
-#: zusammenarbeit/mail.py:298
+#: zusammenarbeit/mail.py:311
 msgid "für Sie wurde ein Tagora-Konto angelegt. Bitte legen Sie über diesen Link Ihr Passwort fest:"
 msgstr "a Tagora account has been created for you. Please set your password using this link:"
 
-#: zusammenarbeit/mail.py:299
+#: zusammenarbeit/mail.py:312
 #, python-format
 msgid "Der Link gilt einige Tage und nur einmal. Ihre Anmeldung ist Ihre E-Mail-Adresse: %(email)s"
 msgstr "The link is valid for a few days and only once. You sign in with your email address: %(email)s"
 
-#: zusammenarbeit/mail.py:315
+#: zusammenarbeit/mail.py:328
 msgid "über diesen Link legen Sie ein neues Passwort fest:"
 msgstr "use this link to set a new password:"
 
-#: zusammenarbeit/mail.py:316 zusammenarbeit/mail.py:337
+#: zusammenarbeit/mail.py:329 zusammenarbeit/mail.py:350
 #, python-format
 msgid "Der Link gilt %(n)s Stunden und nur einmal."
 msgstr "The link is valid for %(n)s hours and only once."
 
-#: zusammenarbeit/mail.py:317 zusammenarbeit/mail.py:338
+#: zusammenarbeit/mail.py:330 zusammenarbeit/mail.py:351
 msgid "Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren."
 msgstr "If you did not request this, you can ignore this email."
 
-#: zusammenarbeit/mail.py:319 zusammenarbeit/mail.py:322
-#: zusammenarbeit/models.py:159
+#: zusammenarbeit/mail.py:332 zusammenarbeit/mail.py:335
+#: zusammenarbeit/models.py:166
 msgid "Passwort zurücksetzen"
 msgstr "Reset password"
 
-#: zusammenarbeit/mail.py:334
+#: zusammenarbeit/mail.py:347
 msgid "diese Adresse wurde als neue E-Mail-Adresse Ihres Tagora-Kontos eingetragen. Bitte bestätigen Sie den Wechsel über diesen Link:"
 msgstr "this address was entered as the new email address of your Tagora account. Please confirm the change using this link:"
 
-#: zusammenarbeit/mail.py:336
+#: zusammenarbeit/mail.py:349
 msgid "Dazu melden Sie sich noch mit der bisherigen Adresse an. Sie gilt bis zur Bestätigung weiter."
 msgstr "To do so, sign in with your current address. It stays valid until the change is confirmed."
 
-#: zusammenarbeit/mail.py:349
+#: zusammenarbeit/mail.py:362
 msgid "das Passwort Ihres Tagora-Kontos wurde geändert."
 msgstr "the password of your Tagora account has been changed."
 
-#: zusammenarbeit/mail.py:350
+#: zusammenarbeit/mail.py:363
 msgid "das Passwort Ihres Tagora-Kontos wurde über einen Link neu festgelegt."
 msgstr "the password of your Tagora account has been set anew via a link."
 
-#: zusammenarbeit/mail.py:351
+#: zusammenarbeit/mail.py:364
 #, python-format
 msgid "die Anmelde-E-Mail Ihres Tagora-Kontos wurde auf %(neu)s geändert."
 msgstr "the sign-in email of your Tagora account has been changed to %(neu)s."
 
-#: zusammenarbeit/mail.py:352
+#: zusammenarbeit/mail.py:365
 msgid "für Ihr Tagora-Konto wurde die Zwei-Faktor-Anmeldung eingerichtet (bzw. ein neues Telefon verbunden)."
 msgstr "two-factor authentication has been set up for your Tagora account (or a new phone has been connected)."
 
-#: zusammenarbeit/mail.py:354
+#: zusammenarbeit/mail.py:367
 msgid "die Zwei-Faktor-Anmeldung Ihres Tagora-Kontos wurde ausgeschaltet."
 msgstr "two-factor authentication for your Tagora account has been turned off."
 
-#: zusammenarbeit/mail.py:355
+#: zusammenarbeit/mail.py:368
 msgid "die Zwei-Faktor-Anmeldung Ihres Tagora-Kontos wurde von der Verwaltung zurückgesetzt."
 msgstr "two-factor authentication for your Tagora account has been reset by an administrator."
 
-#: zusammenarbeit/mail.py:357
+#: zusammenarbeit/mail.py:370
 msgid "Ihr Tagora-Konto hat die Rolle Admin nicht mehr."
 msgstr "your Tagora account no longer has the admin role."
 
-#: zusammenarbeit/mail.py:358
+#: zusammenarbeit/mail.py:371
 msgid "Ihr Tagora-Konto wurde deaktiviert."
 msgstr "your Tagora account has been deactivated."
 
-#: zusammenarbeit/mail.py:374
+#: zusammenarbeit/mail.py:387
 msgid "War das nicht beabsichtigt, wenden Sie sich bitte sofort an die Administration."
 msgstr "If this was not intended, please contact your administrators immediately."
 
-#: zusammenarbeit/mail.py:376
+#: zusammenarbeit/mail.py:389
 msgid "Waren Sie das nicht, wenden Sie sich bitte sofort an die Administration."
 msgstr "If this was not you, please contact the administration immediately."
 
-#: zusammenarbeit/mail.py:378 zusammenarbeit/mail.py:381
+#: zusammenarbeit/mail.py:391 zusammenarbeit/mail.py:394
 msgid "Sicherheitshinweis zu Ihrem Konto"
 msgstr "Security notice about your account"
 
@@ -4529,27 +4530,32 @@ msgstr "sent"
 msgid "Fehler"
 msgstr "Error"
 
-#: zusammenarbeit/models.py:160
+#: zusammenarbeit/models.py:108
+#| msgid "nicht zugewiesen"
+msgid "nicht nötig, gelesen"
+msgstr "not needed, read"
+
+#: zusammenarbeit/models.py:167
 msgid "Sicherheitshinweis"
 msgstr "Security notice"
 
-#: zusammenarbeit/models.py:179
+#: zusammenarbeit/models.py:186
 msgid "Postausgang"
 msgstr "Outbox"
 
-#: zusammenarbeit/models.py:196
+#: zusammenarbeit/models.py:203
 msgid "Gerät"
 msgstr "Device"
 
-#: zusammenarbeit/models.py:205
+#: zusammenarbeit/models.py:212
 msgid "Push-Gerät"
 msgstr "Push device"
 
-#: zusammenarbeit/models.py:206
+#: zusammenarbeit/models.py:213
 msgid "Push-Geräte"
 msgstr "Push devices"
 
-#: zusammenarbeit/models.py:221 zusammenarbeit/models.py:222
+#: zusammenarbeit/models.py:228 zusammenarbeit/models.py:229
 msgid "Push-Schlüssel"
 msgstr "Push key"
 

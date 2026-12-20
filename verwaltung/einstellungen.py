@@ -164,6 +164,8 @@ def benachrichtigungen(request):
             k[f"{kanal}_teilweise"] = not all(an) and any(an)
     return seite(request, "kern/einst_benachrichtigungen.html", "benachrichtigungen",
                  kategorien=kategorien, mail_aktiv=mail_aktiv(), kein_smtp=not mail_eingerichtet(),
+                 # E-Mail erst nach so vielen Minuten ungelesen (#139); aufgerundet, 0: ohne Wartezeit
+                 mail_minuten=-(-settings.TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN // 60),
                  push_schluessel=push.oeffentlicher_schluessel(),
                  push_geraete=push.geraete(request.user, request.session.session_key))
 
@@ -339,7 +341,7 @@ def allgemein(request):
 
 
 # Offene und aufgegebene E-Mails zuerst: das ist, was auf der Seite gesucht wird
-_MAIL_REIHENFOLGE = {MailStatus.FEHLER: 0, MailStatus.OFFEN: 1, MailStatus.GESENDET: 2}
+_MAIL_REIHENFOLGE = {MailStatus.FEHLER: 0, MailStatus.OFFEN: 1, MailStatus.GESENDET: 2, MailStatus.GELESEN: 3}
 MAIL_JE_SEITE = 50
 MAIL_HOECHSTENS = 2000
 

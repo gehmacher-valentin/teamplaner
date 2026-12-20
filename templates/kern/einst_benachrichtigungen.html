@@ -19,6 +19,7 @@
 </section>
 
 <h2 class="einst__untertitel">{% translate "Ereignisse" %}</h2>
+{% if mail_minuten %}<p class="gedaempft klein">{% blocktranslate count n=mail_minuten %}Eine E-Mail kommt erst, wenn die Benachrichtigung nach {{ n }} Minute noch ungelesen ist. Wer sie vorher im Posteingang oder die Aufgabe öffnet, bekommt keine. Push kommt sofort.{% plural %}Eine E-Mail kommt erst, wenn die Benachrichtigung nach {{ n }} Minuten noch ungelesen ist. Wer sie vorher im Posteingang oder die Aufgabe öffnet, bekommt keine. Push kommt sofort.{% endblocktranslate %}</p>{% endif %}
 {% for k in kategorien %}
   <section class="karte einst-karte" aria-labelledby="kat-{{ k.schluessel }}">
     <div class="einstellungszeile einstellungszeile--kopf">

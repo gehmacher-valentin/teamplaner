@@ -13,10 +13,13 @@ from django.utils import timezone
 
 from kern.models import Konto
 
+from .mail import wartezeit
 from .models import Benachrichtigung, MailStatus, Postausgang
 
-STATUS = (MailStatus.OFFEN, MailStatus.GESENDET, MailStatus.FEHLER)
-# Offene Mails verschickt der Dienst alle paar Sekunden. Liegt eine länger, läuft er vermutlich nicht.
+# „gelesen“ gibt es nur bei Benachrichtigungen: vor Ablauf der Wartezeit gelesen, keine Mail nötig (#139)
+STATUS = (MailStatus.OFFEN, MailStatus.GESENDET, MailStatus.FEHLER, MailStatus.GELESEN)
+# Offene Mails verschickt der Dienst alle paar Sekunden (Benachrichtigungen nach ihrer Wartezeit). Liegt
+# eine länger, läuft er vermutlich nicht.
 HAENGT_NACH = timedelta(minutes=15)
 # Passwort-Links. Nicht EMAIL_WECHSEL: den Wechsel fordert die Person selbst neu an, mit ihrem Passwort
 MIT_LINK = (Postausgang.Art.EINLADUNG, Postausgang.Art.RESET)
@@ -48,7 +51,7 @@ def _zeitraum(abfrage, tage):
 
 
 def verlauf(tage=None, status=None, limit=None):
-    """Einträge beider Quellen, neueste zuerst. ``status``: offen, gesendet oder fehler (sonst alle drei);
+    """Einträge beider Quellen, neueste zuerst. ``status``: offen, gesendet, fehler oder gelesen (sonst alle);
     ``tage``: nur Einträge der letzten N Tage; ``limit``: höchstens so viele."""
     gewaehlt = [status] if status in STATUS else list(STATUS)
     system = (_zeitraum(Postausgang.objects.filter(status__in=gewaehlt), tage)
@@ -95,7 +98,8 @@ def zahlen():
         "fehler": anzahl(MailStatus.FEHLER),
         "gesendet_24h": anzahl(MailStatus.GESENDET, gesendet_am__gte=seit),
         "aelteste_offene": aelteste_offene,
-        "haengt": aelteste_offene is not None and jetzt - aelteste_offene > HAENGT_NACH,
+        "haengt": (aelteste_offene is not None
+                   and jetzt - aelteste_offene > HAENGT_NACH + timedelta(seconds=wartezeit())),
     }
 
 

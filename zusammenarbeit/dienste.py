@@ -5,7 +5,7 @@ E-Mail oder ein Push verschickt wird, entscheidet deren Einstellung (E-Mail: Sta
 siehe zusammenarbeit.push).
 """
 
-from django.utils import translation
+from django.utils import timezone, translation
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 
@@ -63,6 +63,13 @@ def _anlegen(empfaenger, art, vorlage, werte, aufgabe, ausloeser, platzhalter=No
 
 
 # --- Einteilung ---
+
+def aufgabe_gelesen(person, aufgabe):
+    """Wer die Aufgabe öffnet, hat ihre Benachrichtigungen gesehen: alle ungelesenen der Person zu dieser
+    Aufgabe gelten als gelesen, eine E-Mail dazu entfällt (#139). Gibt die Zahl der markierten zurück."""
+    return Benachrichtigung.objects.filter(empfaenger=person, aufgabe=aufgabe, gelesen_am__isnull=True).update(
+        gelesen_am=timezone.now())
+
 
 def einteilung_benachrichtigen(konto, einteilung, aktion, alt_person=None):
     akteur = konto.person
