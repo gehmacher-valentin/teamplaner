@@ -62,6 +62,35 @@ def test_projektseite_rendert_seitenleiste_mit(client_fuer, konten, aufgabe):
     assert f'id="filter-aufgabe" name="aufgabe" value="{aufgabe.pk}"' in html
 
 
+def test_filterleiste_liegt_ueber_liste_und_seitenleiste(client_fuer, konten, aufgabe):
+    """#138: Liste und Seitenleiste beginnen auf derselben Höhe, die Filterleiste steht darüber."""
+    html = client_fuer(konten[P]).get(f"/projekte/{aufgabe.projekt_id}/?aufgabe={aufgabe.pk}&status=alle").content.decode()
+    filter_pos = html.index('id="projekt-filterleiste"')
+    assert filter_pos < html.index('class="projekt-raster') < html.index('id="projekt-liste"') < html.index('id="seitenleiste"')
+    liste = html[html.index('id="projekt-liste"'):html.index('id="seitenleiste"')]
+    assert "<form method=\"get\"" not in liste
+    # Was vom Filterstand abhängt, kommt per hx-select-oob mit der Liste
+    assert 'hx-select-oob="#projekt-filter-anzahl,#projekt-filter-zuruecksetzen,#projekt-filter-status"' in html
+    for teil in ("projekt-filter-anzahl", "projekt-filter-zuruecksetzen", "projekt-filter-status"):
+        assert f'id="{teil}"' in html
+
+
+def test_filter_antwort_traegt_die_nachgezogenen_teile(client_fuer, konten, aufgabe):
+    html = client_fuer(konten[P]).get(f"/projekte/{aufgabe.projekt_id}/?status=erledigt", **HX).content.decode()
+    assert '<span id="projekt-filter-anzahl" class="tp-filter-anzahl">1</span>' in html
+    zuruecksetzen = html[html.index('id="projekt-filter-zuruecksetzen"'):]
+    assert zuruecksetzen.index("Filter zurücksetzen") < zuruecksetzen.index("</span>")
+    status = html[html.index('id="projekt-filter-status"'):]
+    assert '<input type="hidden" name="status" value="erledigt">' in status
+    assert re.search(r'value="erledigt" aria-pressed="true"', status)
+
+
+def test_ohne_filter_ist_die_anzahl_versteckt(client_fuer, konten, aufgabe):
+    html = client_fuer(konten[P]).get(f"/projekte/{aufgabe.projekt_id}/").content.decode()
+    assert '<span id="projekt-filter-anzahl" class="tp-filter-anzahl" hidden>0</span>' in html
+    assert '<span id="projekt-filter-zuruecksetzen" class="tp-filter-zuruecksetzen"></span>' in html
+
+
 def test_projektseite_ohne_aufgabe_hat_leere_seitenleiste(client_fuer, konten, aufgabe):
     html = client_fuer(konten[P]).get(f"/projekte/{aufgabe.projekt_id}/").content.decode()
     assert 'id="seitenleiste-inhalt"' not in html
