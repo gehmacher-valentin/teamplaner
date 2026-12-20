@@ -978,6 +978,11 @@ legend { font-size: 13px; font-weight: 600; color: var(--text-2); padding: 0 4px
   width: calc(100% + 11px); max-width: none; flex-shrink: 0;
 }
 .eigenschaften .detailfeld .datumswahl { width: 100%; }
+/* Freitext mit Vorschlägen (Raum, #146): volle Breite und derselbe Pfeil wie die Auswahlfelder */
+.eigenschaften .detailfeld input[data-vorschlaege] {
+  width: calc(100% + 11px); max-width: none; padding-right: 26px;
+  background-image: var(--auswahlpfeil); background-repeat: no-repeat; background-position: right 9px center;
+}
 /* Gleicher Pfeil wie bei der Personenauswahl, damit alle Pfeile bündig stehen */
 .eigenschaften .detailfeld select {
   -webkit-appearance: none; appearance: none; padding-right: 26px;
@@ -1754,15 +1759,19 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 .einst-zeile__name:hover { background: var(--flaeche-3); }
 .einst-zeile__erledigt { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ok); }
 .einst-zeile__verwendung { font-size: 13px; color: var(--text-3); white-space: nowrap; }
-.einst-zeile__loeschen {
+/* Unbenutzte Einträge (z. B. Räume ohne Aufgabe) beim Aufräumen leicht erkennbar */
+.einst-zeile__verwendung--keine { font-style: italic; }
+.einst-zeile__loeschen, .einst-zeile__aktion {
   width: 32px; height: 32px; flex: none; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-3);
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
 }
 .einst-zeile__loeschen:hover:not(:disabled) { background: var(--gefahr-bg); color: var(--gefahr); }
 .einst-zeile__loeschen:disabled { color: var(--deaktiviert); cursor: not-allowed; }
+.einst-zeile__aktion:hover { background: var(--flaeche-3); color: var(--text); }
 @media (hover: hover) {
-  .einst-zeile .einst-zeile__loeschen:not(:disabled) { visibility: hidden; }
-  .einst-zeile:hover .einst-zeile__loeschen, .einst-zeile__loeschen:focus-visible { visibility: visible; }
+  .einst-zeile .einst-zeile__loeschen:not(:disabled), .einst-zeile .einst-zeile__aktion { visibility: hidden; }
+  .einst-zeile:hover .einst-zeile__loeschen, .einst-zeile__loeschen:focus-visible,
+  .einst-zeile:hover .einst-zeile__aktion, .einst-zeile__aktion:focus-visible { visibility: visible; }
 }
 .einst-zeile--bearbeiten { display: block; padding: 10px 12px 10px 40px; background: var(--akzent-hell-2); }
 .einst-zeile__formular { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
@@ -1777,6 +1786,8 @@ dialog.lightbox::backdrop { background: rgba(12, 14, 13, 0.6); }
 .einst-zeile__fehler { margin-top: 6px; }
 .einst-zeile--frage { background: var(--gefahr-bg); }
 .einst-zeile__frage { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; flex: 1; padding: 4px 0 4px 8px; font-size: 14px; color: var(--gefahr-text); }
+.einst-zeile--zusammen { background: var(--akzent-hell-2); }
+.einst-zeile--zusammen .einst-zeile__frage { color: var(--text); }
 .farbpunkte { display: flex; gap: 6px; align-items: center; }
 .farbpunkt-wahl { position: relative; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 1px solid currentColor; padding: 0; }
 .farbpunkt-wahl input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }

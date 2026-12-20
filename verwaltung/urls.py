@@ -44,6 +44,7 @@ urlpatterns = [
     path("einstellungen/listen/<str:art>/reihenfolge/", einst.liste_sortieren, name="einst_liste_sortieren"),
     path("einstellungen/listen/<str:art>/<int:pk>/", einst.liste_eintrag, name="einst_liste_eintrag"),
     path("einstellungen/listen/<str:art>/<int:pk>/loeschen/", einst.liste_loeschen, name="einst_liste_loeschen"),
+    path("einstellungen/listen/raum/<int:pk>/zusammenfuehren/", einst.raum_zusammenfuehren, name="einst_raum_zusammenfuehren"),
     path("einstellungen/kalender/", einst.kalender, name="einst_kalender"),
     path("einstellungen/kalender/zeitraum/", einst.kalender_zeitraum, name="einst_kalender_zeitraum"),
     path("einstellungen/kalender/<int:pk>/", einst.kalender_tag, name="einst_kalender_tag"),

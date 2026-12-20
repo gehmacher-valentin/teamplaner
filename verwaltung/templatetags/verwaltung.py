@@ -50,6 +50,7 @@ AKTIONEN = {
     "mail_erneut": gettext_lazy("E-Mail erneut eingereiht"),
     "mitglied_aufgenommen": gettext_lazy("Mitglied automatisch aufgenommen"),
     "verwaist": gettext_lazy("ohne verwaltende Person"),
+    "zusammengefuehrt": gettext_lazy("zusammengeführt"),
 }
 # Lesbare Feldnamen der übrigen Typen (Konto, Bestellung, Einstellungen ...); unbekannte Schlüssel
 # erscheinen mit Leerzeichen statt Unterstrichen

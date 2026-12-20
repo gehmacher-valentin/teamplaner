@@ -27,6 +27,7 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
 **Projekte und Aufgaben**
 - Projekte mit Abschnitten, Status und Priorität 1–10; Aufgaben mit Verantwortlichen, Gruppe, Raum, Schätzung,
   Fälligkeit, Unteraufgaben und Anhängen
+- Raum frei eintragbar mit Vorschlägen; neue Namen landen in der Raumliste, Admins führen Schreibweisen zusammen
 - Projektmitglieder einzeln oder als ganzer Bereich; Verantwortliche und Projektleitung kommen
   automatisch dazu (je Projekt abschaltbar)
 - Direkt in der Liste bearbeiten und per Drag-and-drop sortieren, Filter (auch nach Raum), Volltextsuche

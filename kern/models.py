@@ -37,18 +37,30 @@ class Bereich(models.Model):
 
 
 class Raum(models.Model):
-    """Ort einer Aufgabe (Auswahl im Aufgabendetail, Filter in der Projektliste); gepflegt unter Einstellungen → Listen."""
+    """Ort einer Aufgabe (Filter in der Projektliste, Teamplaner, Gantt). Im Aufgabendetail frei eintragbar mit
+    Vorschlägen; ein neuer Name legt einen Eintrag an (``kern.raeume``, #146). Admins pflegen die Liste unter
+    Einstellungen → Listen: umbenennen, sortieren, löschen, zusammenführen."""
 
-    name = models.CharField(_("Name"), max_length=100, unique=True)
+    name = models.CharField(_("Name"), max_length=100)
     sortierung = models.PositiveIntegerField(_("Sortierung"), default=0)
 
     class Meta:
         ordering = ["sortierung", "name"]
         verbose_name = _("Raum")
         verbose_name_plural = _("Räume")
+        constraints = [
+            # „Halle 1“ und „halle 1“ sind derselbe Raum
+            models.UniqueConstraint(Lower("name"), name="raum_name_eindeutig",
+                                    violation_error_message=_("Diesen Raum gibt es schon.")),
+        ]
 
     def __str__(self):
         return self.name
+
+    @staticmethod
+    def normalisieren(name):
+        """Ohne Leerzeichen am Rand und doppelte Leerzeichen."""
+        return " ".join((name or "").split())
 
 
 class Gewerk(models.Model):
