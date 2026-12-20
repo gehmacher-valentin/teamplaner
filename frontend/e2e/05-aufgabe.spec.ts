@@ -53,6 +53,23 @@ test("Aufgabe: anlegen, in der Seitenleiste bearbeiten, erwähnen, Anhang, Poste
   await expect(leiste.locator(".kommentar__text").last()).toContainText("Bitte gegenlesen");
   await expect(leiste.locator(".kommentar__text").last()).toContainText("Person 01");
 
+  // Eigenen Kommentar bearbeiten (#145): Erwähnung als Name im Feld, Escape bricht ab, Speichern kennzeichnet
+  const kommentar = leiste.locator(".kommentar").last();
+  await kommentar.getByRole("link", { name: "Kommentar bearbeiten" }).click();
+  const bearbeiten = leiste.locator("form[data-kommentar-bearbeiten] textarea");
+  await expect(bearbeiten).toHaveValue(/Bitte gegenlesen @Person 01/);
+  await expect(bearbeiten).toBeFocused();
+  await bearbeiten.press("Escape");
+  await expect(leiste.locator("form[data-kommentar-bearbeiten]")).toHaveCount(0);
+  await expect(seite.locator("#seitenleiste-inhalt"), "Escape schließt nur das Formular").toBeVisible();
+  await leiste.locator(".kommentar").last().getByRole("link", { name: "Kommentar bearbeiten" }).click();
+  await bearbeiten.fill((await bearbeiten.inputValue()).replace("gegenlesen", "bis Freitag gegenlesen"));
+  await leiste.locator("form[data-kommentar-bearbeiten]").getByRole("button", { name: "Speichern" }).click();
+  const geaendert = leiste.locator(".kommentar").last();
+  await expect(geaendert.locator(".kommentar__text")).toContainText("bis Freitag gegenlesen");
+  await expect(geaendert.locator(".kommentar__text .erwaehnung")).toHaveText("@Person 01");
+  await expect(geaendert).toContainText("(bearbeitet)");
+
   // Anhang hochladen
   await leiste.locator("input[type='file']").setInputFiles({
     name: "messprotokoll.txt", mimeType: "text/plain", buffer: Buffer.from("Messreihe 1: in Ordnung"),
@@ -67,7 +84,7 @@ test("Aufgabe: anlegen, in der Seitenleiste bearbeiten, erwähnen, Anhang, Poste
   await expect(eintrag).toHaveCount(1);
   await seite.goto((await eintrag.locator(".aufgabe-titel").getAttribute("href"))!);
   await expect(seite.locator(".titel-eingabe")).toHaveValue(`${TITEL} Nord`);
-  await expect(seite.locator(".kommentar__text")).toContainText("Bitte gegenlesen");
+  await expect(seite.locator(".kommentar__text")).toContainText("Bitte bis Freitag gegenlesen");
   await expect(seite.locator(".anhang-kachel:not(.anhang-feld)")).toContainText("messprotokoll.txt");
 
   // Die erwähnte Person (Person 01) sieht die Erwähnung im Posteingang

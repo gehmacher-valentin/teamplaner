@@ -98,15 +98,7 @@
       </div>
       {% for e in verlauf %}
         {% if e.art == "kommentar" %}
-          <div class="kommentar" id="kommentar-{{ e.kommentar.pk }}">
-            {% avatar e.kommentar.autor "klein" %}
-            <div class="kommentar__inhalt">
-              <div><strong>{{ e.kommentar.autor.anzeigename }}</strong> <span class="gedaempft klein">{{ e.zeit|date:"d.m.Y H:i" }}</span>
-                {% if e.darf_loeschen %}{% url 'kommentar_loeschen' e.kommentar.pk as ziel %}<form method="post" action="{{ ziel }}" class="inline" data-bestaetigen="{% translate 'Kommentar löschen?' %}" {% include "projekte/_seitenleiste_form.html" %}>{% csrf_token %}<button type="submit" class="knopf knopf--text klein">{% translate "löschen" %}</button></form>{% endif %}
-              </div>
-              <div class="kommentar__text">{% kommentartext e.kommentar e.personen %}</div>
-            </div>
-          </div>
+          {% include "projekte/_kommentar.html" %}
         {% else %}
           <div class="verlauf">{% if e.akteur %}{{ e.akteur }}{% else %}{% translate "System" %}{% endif %} {{ e.text }} <span class="mono">{{ e.zeit|date:"d.m. H:i" }}</span></div>
         {% endif %}

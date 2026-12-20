@@ -1,6 +1,7 @@
 """Aufgaben für die Anzeige laden und aufbereiten: Zeilen der Projektliste und das Aufgabendetail
 (eigene Seite oder Seitenleiste). Ohne View-Code, damit auch andere Apps es nutzen können."""
 
+import json
 import re
 from datetime import date, timedelta
 
@@ -11,11 +12,13 @@ from django.utils.formats import date_format
 
 from gantt.daten import ist_zeitraeume, verletzt
 from kern import rechte
+from kern.hilfen import als_zahl
 from kern.models import Gewerk, Person, Raum
 from planung import rechte as planungsrechte
 from planung.kalender import arbeitstage, freie_tage, werktage, zaehlende_tage
 from planung.models import Einteilung
 from planung.raster import aufgaben_kennzahlen
+from zusammenarbeit.kommentare import als_eingabe
 from zusammenarbeit.verlauf import verlauf_eintraege
 
 from . import dienste, termine, wiederholung
@@ -150,7 +153,14 @@ def aufgabe_kontext(request, aufgabe):
     eingeteilt = sum(len(zaehlende_tage(e.von, e.bis, frei)) for e in einteilungen)
     verlauf = verlauf_eintraege(konto, aufgabe)
     kommentare = sum(1 for e in verlauf if e["art"] == "kommentar")
+    # Ohne JavaScript: ?kommentar_bearbeiten=<id> zeigt beim eigenen Kommentar das Formular (#145)
+    bearbeiten = als_zahl(request.GET.get("kommentar_bearbeiten"))
+    for e in verlauf:
+        if e["art"] == "kommentar" and e["kommentar"].pk == bearbeiten and e["darf_bearbeiten"]:
+            e["eingabe"], zuordnung = als_eingabe(e["kommentar"])
+            e["zuordnung"] = json.dumps(zuordnung)
     return {
+        "kommentar_bearbeiten": bearbeiten,
         "vorfahren": aufgabe.vorfahren(),
         "unteraufgaben": list(aufgabe.unteraufgaben.select_related("verantwortlich__konto", "status")),
         "unteraufgabe_form": UnteraufgabeForm() if dienste.darf_unteraufgaben_haben(aufgabe) else None,

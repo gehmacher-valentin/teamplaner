@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { initErwaehnungen, MUSTER } from "./erwaehnungen";
+import { initErwaehnungen, initKommentarAbbrechen, MUSTER, vorhandeneZuordnung } from "./erwaehnungen";
 
 describe("Auslösemuster", () => {
   it("@ am Anfang oder nach Leerraum, auch ohne Suchtext", () => {
@@ -97,5 +97,52 @@ describe("Vorschläge und verstecktes Feld", () => {
   it("richtet jedes Feld nur einmal ein", () => {
     initErwaehnungen(document);
     expect(document.querySelectorAll("ul.vorschlaege")).toHaveLength(1);
+  });
+});
+
+describe("Kommentar bearbeiten (#145)", () => {
+  it("liest die vorhandene Zuordnung, Ungültiges zählt als leer", () => {
+    expect(vorhandeneZuordnung('{"Person 05": 5}')).toEqual({ "Person 05": 5 });
+    expect(vorhandeneZuordnung('{"Person 05": "5", "Aushilfe": 7}')).toEqual({ Aushilfe: 7 });
+    expect(vorhandeneZuordnung("[1]")).toEqual({});
+    expect(vorhandeneZuordnung("kaputt")).toEqual({});
+    expect(vorhandeneZuordnung(undefined)).toEqual({});
+  });
+
+  it("neue Erwähnung ergänzt die vorbefüllte Zuordnung", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({
+      personen: [{ id: 7, name: "Aushilfe Montage", initialen: "AM", platzhalter: true, foto: null }] }) })));
+    document.body.innerHTML = `
+      <form><div><textarea data-erwaehnung-url="/p/"></textarea></div>
+      <input type="hidden" name="erwaehnungen" value='{"Person 05": 5}'></form>`;
+    initErwaehnungen(document);
+    const feld = document.querySelector("textarea")!;
+    feld.value = "@Person 05 und @Au";
+    feld.setSelectionRange(feld.value.length, feld.value.length);
+    feld.dispatchEvent(new Event("input"));
+    await vi.advanceTimersByTimeAsync(150);
+    feld.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
+    const wert = document.querySelector<HTMLInputElement>('input[name="erwaehnungen"]')!.value;
+    expect(JSON.parse(wert)).toEqual({ "Person 05": 5, "Aushilfe Montage": 7 });
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("Escape bricht ab, außer die Vorschlagsliste ist offen", () => {
+    document.body.innerHTML = `
+      <form data-kommentar-bearbeiten><textarea></textarea><ul class="vorschlaege" hidden></ul>
+      <a data-abbrechen href="#">Abbrechen</a></form>`;
+    initKommentarAbbrechen();
+    const abbrechen = vi.fn((e: Event) => e.preventDefault());
+    document.querySelector("[data-abbrechen]")!.addEventListener("click", abbrechen);
+    const feld = document.querySelector("textarea")!;
+    const liste = document.querySelector<HTMLElement>(".vorschlaege")!;
+    liste.hidden = false;
+    feld.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(abbrechen).not.toHaveBeenCalled();
+    liste.hidden = true;
+    feld.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(abbrechen).toHaveBeenCalledTimes(1);
   });
 });

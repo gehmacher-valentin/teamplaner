@@ -1223,6 +1223,17 @@ a.anhang-kachel__name:hover { text-decoration: underline; }
 .kommentar__inhalt { min-width: 0; flex: 1; }
 form.inline { display: inline; }
 .kommentar__text { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Kopfzeile: Name und Zeit links, Bearbeiten und Löschen als Symbolknöpfe rechts, immer sichtbar (#145) */
+.kommentar__kopf { display: flex; align-items: flex-start; gap: 8px; }
+.kommentar__wer { flex: 1 1 auto; min-width: 0; padding-top: 2px; }
+.kommentar__aktionen { display: inline-flex; gap: 6px; flex: none; }
+.kommentar__aktionen form { display: contents; }
+.kommentar--bearbeiten .kommentar__inhalt { gap: 8px; }
+.kommentar--bearbeiten textarea { width: 100%; }
+@media (pointer: coarse) {
+  .kommentar__aktionen .knopf--symbol { width: 44px; height: 44px; }
+  .kommentar--bearbeiten .knopf { min-height: 44px; }
+}
 .erwaehnung { color: var(--akzent); font-weight: 600; }
 .erwaehnung--platzhalter { color: var(--text-2); border: 1px dashed var(--platzhalter-rand); border-radius: 4px; padding: 0 4px; }
 .verlauf { font-size: 13px; color: var(--text-3); padding-left: 38px; }

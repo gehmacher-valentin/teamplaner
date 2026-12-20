@@ -1,0 +1,18 @@
+{% load i18n teamplaner %}{# Ein Kommentar im Aufgabendetail; Bearbeiten tauscht ihn per HTMX gegen _kommentar_bearbeiten.html (#145). Erwartet: e (zusammenarbeit.verlauf.kommentar_eintrag), aufgabe, seitenleiste #}
+{% if kommentar_bearbeiten == e.kommentar.pk and e.darf_bearbeiten %}{% include "projekte/_kommentar_bearbeiten.html" with kommentar=e.kommentar text=e.eingabe zuordnung=e.zuordnung %}{% else %}
+<div class="kommentar" id="kommentar-{{ e.kommentar.pk }}">
+  {% avatar e.kommentar.autor "klein" %}
+  <div class="kommentar__inhalt">
+    <div class="kommentar__kopf">
+      <span class="kommentar__wer"><strong>{{ e.kommentar.autor.anzeigename }}</strong> <span class="gedaempft klein">{{ e.zeit|date:"d.m.Y H:i" }}{% if e.kommentar.bearbeitet_am %} <span title="{% blocktranslate with zeit=e.kommentar.bearbeitet_am|date:'d.m.Y H:i' %}bearbeitet am {{ zeit }}{% endblocktranslate %}">({% translate "bearbeitet" %})</span>{% endif %}</span></span>
+      {% if e.darf_bearbeiten or e.darf_loeschen %}<span class="kommentar__aktionen">
+        {% if e.darf_bearbeiten %}<a class="knopf knopf--klein knopf--symbol" href="{% url 'aufgabe' aufgabe.pk %}?kommentar_bearbeiten={{ e.kommentar.pk }}#kommentar-{{ e.kommentar.pk }}"
+           hx-get="{% url 'kommentar_bearbeiten' e.kommentar.pk %}" hx-target="#kommentar-{{ e.kommentar.pk }}" hx-swap="outerHTML"
+           aria-label="{% translate 'Kommentar bearbeiten' %}" title="{% translate 'Kommentar bearbeiten' %}">{% include "teile/stift.html" %}</a>{% endif %}
+        {% if e.darf_loeschen %}{% url 'kommentar_loeschen' e.kommentar.pk as ziel %}<form method="post" action="{{ ziel }}" class="inline" data-bestaetigen="{% translate 'Kommentar löschen?' %}" {% include "projekte/_seitenleiste_form.html" %}>{% csrf_token %}<button type="submit" class="knopf knopf--klein knopf--symbol knopf--gefahr" aria-label="{% translate 'Kommentar löschen' %}" title="{% translate 'Kommentar löschen' %}">{% include "teile/muell.html" %}</button></form>{% endif %}
+      </span>{% endif %}
+    </div>
+    <div class="kommentar__text">{% kommentartext e.kommentar e.personen %}</div>
+  </div>
+</div>
+{% endif %}

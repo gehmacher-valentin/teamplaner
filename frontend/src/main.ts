@@ -17,7 +17,7 @@ import { anhangfelderAbgleichen, initAnhangfelder } from "./lib/anhangfeld";
 import { initAufgabenBaum } from "./lib/aufgabenbaum";
 import { initDatumLeeren } from "./lib/datumleeren";
 import { initBestaetigen } from "./lib/dialog";
-import { initErwaehnungen } from "./lib/erwaehnungen";
+import { initErwaehnungen, initKommentarAbbrechen } from "./lib/erwaehnungen";
 import { initFeiern } from "./lib/feiern";
 import { initFreigaben } from "./lib/freigaben";
 import { initHtmxFehler } from "./lib/htmxfehler";
@@ -282,6 +282,8 @@ document.addEventListener("keydown", (event) => {
   const form = (event.target as HTMLElement).closest?.<HTMLElement>("[data-filter-overlay]");
   if (form && filterOverlaySchliessen(form, true)) event.preventDefault();
 }, true);
+
+initKommentarAbbrechen();
 
 // Fehlgeschlagene HTMX-Anfragen (Server- oder Netzfehler) als Toast, Hintergrundabfragen still (#149)
 initHtmxFehler();

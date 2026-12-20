@@ -119,6 +119,20 @@ def _einteilung_sichtbar(konto, eintrag, sichtbar):
     return isinstance(person, dict) and person.get("id") in sichtbar
 
 
+def kommentar_eintrag(konto, k, personen=None):
+    """Ein Kommentar im Verlauf; ``personen`` ({id: Person}) für die Namen der Erwähnten."""
+    if personen is None:
+        ids = {int(i) for i in ERWAEHNUNG.findall(k.text)}
+        personen = {p.pk: p for p in Person.objects.filter(pk__in=ids).select_related("konto", "erstellt_von")}
+    platzhalter = [personen[int(i)] for i in dict.fromkeys(ERWAEHNUNG.findall(k.text))
+                   if int(i) in personen and personen[int(i)].ist_platzhalter]
+    eigener = k.autor_id == konto.person_id
+    return {"art": "kommentar", "zeit": k.erstellt_am, "kommentar": k, "personen": personen, "platzhalter": platzhalter,
+            "darf_loeschen": eigener or rechte.ist_admin(konto),
+            # Umformulieren nur die Autor:in selbst, solange sie kommentieren darf; Admins nicht (#145)
+            "darf_bearbeiten": eigener and rechte.darf_abschliessen_und_kommentieren(konto)}
+
+
 def verlauf_eintraege(konto, aufgabe):
     """Kommentare und Änderungen chronologisch. Einteilungen von Personen,
     die das Konto im Teamplaner nicht sehen darf, werden ausgelassen."""
@@ -126,14 +140,9 @@ def verlauf_eintraege(konto, aufgabe):
     kommentare = list(aufgabe.kommentare.select_related("autor__konto"))
     erwaehnte_ids = {int(i) for k in kommentare for i in ERWAEHNUNG.findall(k.text)}
     personen = {p.pk: p for p in Person.objects.filter(pk__in=erwaehnte_ids).select_related("konto", "erstellt_von")}
-    eintraege = []
-    for k in kommentare:
-        platzhalter = [personen[int(i)] for i in dict.fromkeys(ERWAEHNUNG.findall(k.text))
-                       if int(i) in personen and personen[int(i)].ist_platzhalter]
-        eintraege.append({"art": "kommentar", "zeit": k.erstellt_am, "kommentar": k, "personen": personen,
-                          "platzhalter": platzhalter,
-                          "darf_loeschen": k.autor_id == konto.person_id or rechte.ist_admin(konto)})
-    for p in Protokolleintrag.objects.filter(aufgabe_id=aufgabe.pk).select_related("akteur"):
+    eintraege = [kommentar_eintrag(konto, k, personen) for k in kommentare]
+    # Bearbeitete und gelöschte Kommentare stehen nur im Protokoll: im Verlauf wäre das Lärm (#145)
+    for p in Protokolleintrag.objects.filter(aufgabe_id=aufgabe.pk).exclude(objekt_typ="kommentar").select_related("akteur"):
         if _einteilung_sichtbar(konto, p, sichtbar):
             eintraege.append({"art": "verlauf", "zeit": p.zeitpunkt, "akteur": p.akteur, "text": verlauf_text(p)})
     return sorted(eintraege, key=lambda e: e["zeit"])

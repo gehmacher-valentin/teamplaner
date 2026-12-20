@@ -26,10 +26,34 @@ export function initErwaehnungen(wurzel: ParentNode) {
   });
 }
 
+/** Zuordnung {"Anzeigename": id} aus dem versteckten Feld; Ungültiges zählt als leer. */
+export function vorhandeneZuordnung(wert: string | undefined): Record<string, number> {
+  try {
+    const daten: unknown = JSON.parse(wert || "{}");
+    if (!daten || typeof daten !== "object" || Array.isArray(daten)) return {};
+    return Object.fromEntries(Object.entries(daten).filter(([, id]) => typeof id === "number")) as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+
+/** Kommentar bearbeiten: Escape bricht ab, außer die Vorschlagsliste ist offen (die schließt zuerst). */
+export function initKommentarAbbrechen() {
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    const form = (event.target as HTMLElement).closest?.<HTMLFormElement>("form[data-kommentar-bearbeiten]");
+    if (!form) return;
+    if (form.querySelector<HTMLElement>(".vorschlaege:not([hidden])")) return;
+    event.preventDefault();
+    form.querySelector<HTMLElement>("[data-abbrechen]")?.click();
+  }, true);
+}
+
 function einrichten(feld: HTMLTextAreaElement) {
   const url = feld.dataset.erwaehnungUrl!;
   const versteckt = feld.form?.querySelector<HTMLInputElement>('input[name="erwaehnungen"]');
-  const zuordnung: Record<string, number> = {};
+  // Beim Bearbeiten vorbefüllt mit den bestehenden Erwähnungen (#145)
+  const zuordnung: Record<string, number> = vorhandeneZuordnung(versteckt?.value);
   const liste = document.createElement("ul");
   liste.className = "vorschlaege";
   liste.setAttribute("role", "listbox");
