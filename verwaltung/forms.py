@@ -220,6 +220,14 @@ class RaumForm(forms.ModelForm):
         model = Raum
         fields = ["name"]
 
+    def clean_name(self):
+        """Wie beim Eintippen im Aufgabendetail: ohne doppelte Leerzeichen; „halle 1“ neben „Halle 1“ lehnt die
+        Eindeutigkeit ohne Groß-/Kleinschreibung ab (kern.Raum)."""
+        name = Raum.normalisieren(self.cleaned_data["name"])
+        if Raum.objects.filter(name__iexact=name).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(_("Diesen Raum gibt es schon."))
+        return name
+
 
 class FreierTagForm(forms.ModelForm):
     class Meta:

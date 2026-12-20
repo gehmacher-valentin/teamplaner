@@ -23,7 +23,7 @@ from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from gantt import rechte as gantt_rechte
-from kern import rechte, zwei_faktor
+from kern import raeume, rechte, zwei_faktor
 from kern.freigaben import BEARBEITEN, SEHEN, effektive_zusammenfassung
 from kern.freigaben import konten as alle_konten
 from kern.hilfen import als_zahl, einstellungsseite, erfordert
@@ -577,7 +577,31 @@ def liste_eintrag(request, art, pk):
     kontext = _eintrag_kontext(art, objekt)
     if ansicht == "frage" and not kontext["e"]["gesperrt"]:
         kontext["frage"] = _frage(art, objekt, kontext["e"]["anzahl"])
+    if ansicht == "zusammenfuehren" and art == "raum":
+        # Erst das Ziel wählen, dann die Rückfrage mit der Verwendung (#146)
+        ziel = Raum.objects.exclude(pk=objekt.pk).filter(pk=als_zahl(request.GET.get("ziel"))).first()
+        kontext["zusammenfuehren"] = {"ziele": Raum.objects.exclude(pk=objekt.pk), "ziel": ziel}
+        if ziel is not None:
+            n = kontext["e"]["anzahl"]
+            kontext["zusammenfuehren"]["frage"] = _("„%(quelle)s“ mit „%(ziel)s“ zusammenführen?") % {
+                "quelle": objekt, "ziel": ziel} + " " + (ngettext(
+                    "%(n)s Aufgabe bekommt „%(ziel)s“.", "%(n)s Aufgaben bekommen „%(ziel)s“.", n) % {"n": n, "ziel": ziel}
+                    if n else _("Keine Aufgabe ist betroffen."))
     return render(request, "kern/_listen_zeile.html", kontext)
+
+
+@require_POST
+@erfordert(rechte.darf_systemeinstellungen)
+def raum_zusammenfuehren(request, pk):
+    """Raum in einen anderen überführen: Aufgaben umhängen, Quelle löschen, protokollieren (#146)."""
+    quelle = get_object_or_404(Raum, pk=pk)
+    ziel = get_object_or_404(Raum.objects.exclude(pk=quelle.pk), pk=als_zahl(request.POST.get("ziel")))
+    name = quelle.name
+    anzahl = raeume.zusammenfuehren(request.user, quelle, ziel)
+    messages.success(request, ngettext("„%(quelle)s“ mit „%(ziel)s“ zusammengeführt, %(n)s Aufgabe umgehängt.",
+                                       "„%(quelle)s“ mit „%(ziel)s“ zusammengeführt, %(n)s Aufgaben umgehängt.", anzahl)
+                     % {"quelle": name, "ziel": ziel, "n": anzahl})
+    return render(request, "kern/_listen.html", {"l": _liste_kontext("raum")})
 
 
 @require_POST

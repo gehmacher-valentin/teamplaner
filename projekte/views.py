@@ -19,7 +19,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from gantt import dienste as gantt_dienste
-from kern import rechte
+from kern import raeume, rechte
 from kern.hilfen import TEXT_MAX_ZEICHEN, als_zahl, erfordert
 from kern.models import Gewerk, Person, Raum
 from kern.protokoll import protokollieren
@@ -412,7 +412,11 @@ def _feld_wert(aufgabe, feld, roh):
         if feld == "gewerk":
             return Gewerk.objects.get(pk=roh) if roh else None
         if feld == "raum":
-            return Raum.objects.get(pk=roh) if roh else None
+            # Freier Text mit Vorschlägen (#146): angelegt wird erst beim Speichern (raeume.finden_oder_anlegen)
+            name = Raum.normalisieren(roh)
+            if len(name) > Raum._meta.get_field("name").max_length:
+                raise _Ungueltig(_("Höchstens %(n)s Zeichen.") % {"n": Raum._meta.get_field("name").max_length})
+            return name or None
         if feld == "status":
             return Status.objects.get(pk=roh)
         if feld == "schaetzung_personentage":
@@ -465,6 +469,8 @@ def aufgabe_feld(request, pk):
     alle = feld == "status" and wert.ist_erledigt and request.POST.get("unteraufgaben") == "alle"
     try:
         with transaction.atomic():
+            if feld == "raum" and wert is not None:
+                daten["raum"] = raeume.finden_oder_anlegen(request.user, wert)
             aufgabe = dienste.aufgabe_speichern(request.user, aufgabe, daten, request.POST.get("version"))
             if alle:
                 dienste.unteraufgaben_erledigen(request.user, aufgabe)

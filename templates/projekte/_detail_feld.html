@@ -112,11 +112,11 @@ Ein Feld der Aufgaben-Detailseite: direkt bearbeitbar, speichert beim Verlassen 
 {% elif feld == "raum" %}
 <dd id="{{ fid }}" class="detailfeld"{% if oob %} hx-swap-oob="true"{% endif %}>
   {% if darf_bearbeiten %}
+    {# Freier Text mit Vorschlägen wie „Lieferant“ (#146); ein neuer Name kommt beim Speichern in die Raumliste #}
     <form {% include "projekte/_detail_form.html" %}>
-      <select id="{{ eid }}" name="wert">
-        <option value="">{% translate "– kein Raum –" %}</option>
-        {% for r in raeume %}<option value="{{ r.pk }}"{% if r.pk == aufgabe.raum_id %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
-      </select>
+      <input id="{{ eid }}" type="text" name="wert" maxlength="100" placeholder="{% translate '– kein Raum –' %}" aria-label="{% translate 'Raum' %}"
+        value="{% if eingabe is not None %}{{ eingabe }}{% else %}{{ aufgabe.raum.name|default:'' }}{% endif %}" data-inline data-vorschlaege="{{ eid }}-raeume">
+      <datalist id="{{ eid }}-raeume">{% for r in raeume %}<option value="{{ r.name }}"></option>{% endfor %}</datalist>
     </form>
   {% else %}{{ aufgabe.raum|default:"–" }}{% endif %}
   {% include "projekte/_detail_fehler.html" %}

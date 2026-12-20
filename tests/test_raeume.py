@@ -10,7 +10,7 @@ from projekte.models import Aufgabe, Status
 from projekte.wiederholung import regel_bauen
 from zusammenarbeit.verlauf import verlauf_eintraege
 
-from .conftest import BL, MO, A, L, M, P
+from .conftest import BL, MO, A, L, M, P, nichts_geaendert
 
 pytestmark = pytest.mark.django_db
 
@@ -123,10 +123,10 @@ def test_raeume_pflegen_nur_admin(client_fuer, konten, raeume, rolle):
 
 def test_raum_setzen_und_entfernen_mit_verlauf(client_fuer, konten, raeume, aufgabe):
     c = client_fuer(konten[P])
-    antwort = feld(c, aufgabe, raeume["Werkstatt"].pk)
+    antwort = feld(c, aufgabe, "werkstatt ")  # Schreibweise egal, die gepflegte gewinnt
     assert antwort.status_code == 200
     inhalt = antwort.content.decode()
-    assert 'id="feld-raum"' in inhalt and f'<option value="{raeume["Werkstatt"].pk}" selected>Werkstatt</option>' in inhalt
+    assert 'id="feld-raum"' in inhalt and 'value="Werkstatt" data-inline' in inhalt
     aufgabe.refresh_from_db()
     assert aufgabe.raum == raeume["Werkstatt"] and aufgabe.version == 2
     eintrag = Protokolleintrag.objects.filter(objekt_typ="aufgabe", aktion="geaendert", aufgabe_id=aufgabe.pk).latest("id")
@@ -139,12 +139,10 @@ def test_raum_setzen_und_entfernen_mit_verlauf(client_fuer, konten, raeume, aufg
     assert "hat geändert: Raum: – → Werkstatt" in texte and "hat geändert: Raum: Werkstatt → –" in texte
 
 
-def test_ungueltiger_raum_am_feld(client_fuer, konten, raeume, aufgabe):
-    c = client_fuer(konten[P])
-    for wert in ("999999", "99999999999999999999", "abc"):
-        antwort = feld(c, aufgabe, wert)
-        assert antwort.status_code == 200 and "Ungültige Eingabe." in antwort.content.decode()
-    assert Aufgabe.objects.get(pk=aufgabe.pk).version == aufgabe.version
+def test_zu_langer_raum_am_feld(client_fuer, konten, raeume, aufgabe):
+    antwort = feld(client_fuer(konten[P]), aufgabe, "x" * 101)
+    assert antwort.status_code == 200 and "Höchstens 100 Zeichen." in antwort.content.decode()
+    assert Aufgabe.objects.get(pk=aufgabe.pk).version == aufgabe.version and Raum.objects.count() == 3
 
 
 def test_raum_nicht_in_der_zeile(client_fuer, konten, raeume, aufgabe):
@@ -165,7 +163,7 @@ def test_detail_zeigt_raum_seite_und_seitenleiste(client_fuer, konten, raeume, a
     c = client_fuer(konten[P])
     for url in (f"/aufgaben/{aufgabe.pk}/", f"/projekte/{aufgabe.projekt_id}/?aufgabe={aufgabe.pk}"):
         seite = c.get(url).content.decode()
-        assert 'id="eingabe-raum"' in seite and '<option value="">– kein Raum –</option>' in seite
+        assert 'id="eingabe-raum"' in seite and 'data-vorschlaege="eingabe-raum-raeume"' in seite
         assert seite.index("Halle 1") < seite.index("Werkstatt") < seite.index("Lager", seite.index("Werkstatt"))
     seite = c.get(f"/aufgaben/{aufgabe.pk}/?seitenleiste=1", HTTP_HX_REQUEST="true").content.decode()
     assert 'id="eingabe-raum"' in seite
@@ -190,7 +188,7 @@ def test_raum_nur_mit_bearbeitungsrecht(client_fuer, konten, raeume, aufgabe, ro
 
 def test_projektmitglied_darf_raum_setzen(client_fuer, konten, raeume, aufgabe):
     aufgabe.projekt.mitglieder.add(konten[M].person)
-    assert feld(client_fuer(konten[M]), aufgabe, raeume["Lager"].pk).status_code == 200
+    assert feld(client_fuer(konten[M]), aufgabe, "Lager").status_code == 200
     assert Aufgabe.objects.get(pk=aufgabe.pk).raum == raeume["Lager"]
 
 
@@ -281,3 +279,96 @@ def test_raumauswahl_nur_mit_raeumen_im_projekt(client_fuer, konten, projekt, ra
 def test_filter_zuruecksetzen_ohne_raum(client_fuer, konten, projekt, raeume, liste):
     seite = client_fuer(konten[P]).get(f"/projekte/{projekt.pk}/?raum={raeume['Halle 1'].pk}").content.decode()
     assert f'<a class="knopf knopf--text klein" href="/projekte/{projekt.pk}/">Filter zurücksetzen</a>' in seite
+
+
+# --- Frei eintragen, Zusammenführen (#146) ---
+
+def test_neuer_raum_beim_eintippen(client_fuer, konten, raeume, aufgabe):
+    antwort = feld(client_fuer(konten[P]), aufgabe, "  Versuchs   halle 2 ")
+    assert antwort.status_code == 200
+    neu = Raum.objects.get(name="Versuchs halle 2")
+    assert neu.sortierung > raeume["Lager"].sortierung and Aufgabe.objects.get(pk=aufgabe.pk).raum == neu
+    eintrag = Protokolleintrag.objects.get(objekt_typ="raum", aktion="angelegt")
+    assert eintrag.objekt_id == neu.pk and eintrag.daten == {"name": "Versuchs halle 2", "ueber": "aufgabe"}
+    # erscheint in den Vorschlägen und im Filter der Projektliste
+    c = client_fuer(konten[P])
+    assert '<option value="Versuchs halle 2">' in c.get(f"/aufgaben/{aufgabe.pk}/").content.decode()
+    assert f'<option value="{neu.pk}"' in c.get(f"/projekte/{aufgabe.projekt_id}/").content.decode()
+
+
+def test_vorhandener_raum_andere_schreibweise(client_fuer, konten, raeume, aufgabe):
+    feld(client_fuer(konten[P]), aufgabe, "HALLE 1")
+    assert Raum.objects.count() == 3 and Aufgabe.objects.get(pk=aufgabe.pk).raum == raeume["Halle 1"]
+    assert not Protokolleintrag.objects.filter(objekt_typ="raum").exists()
+
+
+def test_feld_leeren(client_fuer, konten, raeume, aufgabe):
+    aufgabe.raum = raeume["Lager"]
+    aufgabe.save()
+    feld(client_fuer(konten[P]), aufgabe, "   ")
+    assert Aufgabe.objects.get(pk=aufgabe.pk).raum is None
+
+
+def test_konflikt_legt_keinen_raum_an(client_fuer, konten, raeume, aufgabe):
+    feld(client_fuer(konten[P]), aufgabe, "Neu", version=aufgabe.version - 1)
+    assert not Raum.objects.filter(name="Neu").exists()
+
+
+def test_liste_lehnt_dublette_ab(client_fuer, konten, raeume):
+    c = client_fuer(konten[A])
+    antwort = c.post("/einstellungen/listen/raum/neu/", {"neu-name": "halle  1"}, HTTP_HX_REQUEST="true")
+    assert "Diesen Raum gibt es schon." in antwort.content.decode() and Raum.objects.count() == 3
+
+
+def zusammen(client, quelle, ziel):
+    return client.post(f"/einstellungen/listen/raum/{quelle.pk}/zusammenfuehren/", {"ziel": ziel.pk}, HTTP_HX_REQUEST="true")
+
+
+def test_zusammenfuehren(client_fuer, konten, raeume, aufgabe, projekt):
+    andere = neue_aufgabe(projekt, "Zweite", abschnitt=aufgabe.abschnitt, raum=raeume["Lager"])
+    aufgabe.raum = raeume["Lager"]
+    aufgabe.save()
+    c = client_fuer(konten[A])
+    frage = c.get(f"/einstellungen/listen/raum/{raeume['Lager'].pk}/?ansicht=zusammenfuehren&ziel={raeume['Halle 1'].pk}",
+                  HTTP_HX_REQUEST="true").content.decode()
+    assert "„Lager“ mit „Halle 1“ zusammenführen? 2 Aufgaben bekommen „Halle 1“." in frage
+    antwort = zusammen(c, raeume["Lager"], raeume["Halle 1"])
+    assert antwort.status_code == 200 and not Raum.objects.filter(name="Lager").exists()
+    assert {a.raum for a in Aufgabe.objects.filter(pk__in=[aufgabe.pk, andere.pk])} == {raeume["Halle 1"]}
+    eintrag = Protokolleintrag.objects.get(objekt_typ="raum", aktion="zusammengefuehrt")
+    assert eintrag.objekt_id == raeume["Halle 1"].pk and eintrag.daten == {"name": "Halle 1", "aus": "Lager", "aufgaben": 2}
+    seite = client_fuer(konten[P]).get(f"/projekte/{projekt.pk}/").content.decode()
+    assert ">Lager</option>" not in seite and ">Halle 1</option>" in seite
+
+
+def test_auswahl_der_ziele(client_fuer, konten, raeume):
+    html = client_fuer(konten[A]).get(f"/einstellungen/listen/raum/{raeume['Lager'].pk}/?ansicht=zusammenfuehren",
+                                      HTTP_HX_REQUEST="true").content.decode()
+    assert ">Halle 1</option>" in html and ">Werkstatt</option>" in html and ">Lager</option>" not in html
+
+
+def test_nicht_mit_sich_selbst(client_fuer, konten, raeume):
+    assert zusammen(client_fuer(konten[A]), raeume["Lager"], raeume["Lager"]).status_code == 404
+    assert Raum.objects.count() == 3
+
+
+@pytest.mark.parametrize("rolle", [BL, P, M, L])
+def test_zusammenfuehren_nur_admin(client_fuer, konten, raeume, rolle):
+    with nichts_geaendert(Raum):
+        assert zusammen(client_fuer(konten[rolle]), raeume["Lager"], raeume["Halle 1"]).status_code == 403
+
+
+def test_migration_fuehrt_dubletten_zusammen(konten, aufgabe):
+    """Dubletten, die die alte Eindeutigkeit zuließ: andere Schreibweise und doppelte Leerzeichen."""
+    from importlib import import_module
+
+    from django.apps import apps
+
+    bleibt = Raum.objects.create(name="Halle 1", sortierung=10)
+    doppelt = Raum.objects.create(name="halle  1", sortierung=20)
+    Raum.objects.create(name=" Werkstatt ", sortierung=30)
+    aufgabe.raum = doppelt
+    aufgabe.save()
+    import_module("kern.migrations.0015_raum_name_ohne_gross_klein").dubletten_zusammenfuehren(apps, None)
+    assert list(Raum.objects.values_list("name", flat=True)) == ["Halle 1", "Werkstatt"]
+    assert Aufgabe.objects.get(pk=aufgabe.pk).raum == bleibt

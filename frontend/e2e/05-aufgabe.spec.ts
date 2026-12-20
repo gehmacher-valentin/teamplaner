@@ -147,3 +147,36 @@ test("Projektliste: Filterleiste über Liste und Seitenleiste, Kopfzeilen auf ei
   await expect(seite).toHaveURL(/status=alle/);
   await expect(seite.locator("#projekt-filter-anzahl")).toHaveText("2");
 });
+
+test("Raum frei eintragen mit Vorschlägen, Admin führt Räume zusammen (#146)", async ({ seiteFuer }, info) => {
+  const NEU = `Versuchsrinne ${info.retry + 1}`;
+  const seite = await seiteFuer("planer");
+  await seite.goto("/aufgaben/1/");
+  const raum = seite.locator("#eingabe-raum");
+  await raum.click();
+  const liste = seite.locator(".vorschlaege__liste:not([hidden])");
+  await expect(liste.getByRole("option").first(), "Vorschläge aus der Raumliste").toBeVisible();
+  await raum.fill(NEU);
+  await raum.press("Enter");
+  await expect(seite.locator("#eingabe-raum")).toHaveValue(NEU);
+  await ruhe(seite);
+  await seite.reload();
+  await expect(seite.locator("#eingabe-raum")).toHaveValue(NEU);
+
+  // Admin führt den neuen Raum mit einem vorhandenen zusammen
+  const admin = await seiteFuer("admin");
+  await admin.goto("/einstellungen/listen/");
+  const zeile = admin.locator("#liste-raum li", { hasText: NEU });
+  await zeile.hover();
+  await zeile.getByRole("button", { name: `${NEU} mit einem anderen Raum zusammenführen` }).click();
+  const auswahl = admin.locator("#liste-raum select[name='ziel']");
+  await expect(auswahl).toBeFocused();
+  await eingesetzt(admin.locator("#liste-raum"));  // erst dann hört das Formular auf „change“
+  const ziel = (await auswahl.locator("option").nth(1).textContent())!.trim();
+  await auswahl.selectOption({ label: ziel });
+  await expect(admin.locator("#liste-raum")).toContainText(`„${NEU}“ mit „${ziel}“ zusammenführen? 1 Aufgabe bekommt „${ziel}“.`);
+  await admin.getByRole("button", { name: "Zusammenführen", exact: true }).click();
+  await expect(admin.locator("#liste-raum li", { hasText: NEU })).toHaveCount(0);
+  await seite.reload();
+  await expect(seite.locator("#eingabe-raum")).toHaveValue(ziel);
+});

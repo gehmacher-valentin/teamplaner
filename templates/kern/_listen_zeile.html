@@ -1,5 +1,25 @@
-{% load i18n teamplaner %}<li id="eintrag-{{ art }}-{{ e.objekt.pk }}" class="einst-zeile{% if frage %} einst-zeile--frage{% endif %}" data-id="{{ e.objekt.pk }}">
-  {% if frage %}
+{% load i18n teamplaner %}<li id="eintrag-{{ art }}-{{ e.objekt.pk }}" class="einst-zeile{% if frage %} einst-zeile--frage{% elif zusammenfuehren %} einst-zeile--zusammen{% endif %}" data-id="{{ e.objekt.pk }}">
+  {% if zusammenfuehren %}
+    {# Raum mit einem anderen zusammenführen (#146): Ziel wählen, dann bestätigen #}
+    <div class="einst-zeile__frage" role="group" aria-label="{% blocktranslate with name=e.objekt %}{{ name }} zusammenführen{% endblocktranslate %}">
+      {% if zusammenfuehren.frage %}
+        <span class="luecke" role="alert">{{ zusammenfuehren.frage }}</span>
+        <button type="button" class="knopf knopf--klein" hx-get="{% url 'einst_liste_eintrag' art e.objekt.pk %}" hx-target="closest li" hx-swap="outerHTML">{% translate "Abbrechen" %}</button>
+        <button type="button" class="knopf knopf--klein knopf--primaer" hx-post="{% url 'einst_raum_zusammenfuehren' e.objekt.pk %}" hx-vals='{"ziel": "{{ zusammenfuehren.ziel.pk }}"}' hx-target="#liste-{{ art }}" hx-swap="outerHTML" autofocus>{% translate "Zusammenführen" %}</button>
+      {% else %}
+        <form class="luecke" hx-get="{% url 'einst_liste_eintrag' art e.objekt.pk %}" hx-trigger="change" hx-target="closest li" hx-swap="outerHTML">
+          <input type="hidden" name="ansicht" value="zusammenfuehren">
+          <label class="zeile zeile--eng"><span>{% blocktranslate with name=e.objekt %}„{{ name }}“ zusammenführen mit{% endblocktranslate %}</span>
+            <select name="ziel" autofocus>
+              <option value="">{% translate "Raum wählen …" %}</option>
+              {% for r in zusammenfuehren.ziele %}<option value="{{ r.pk }}">{{ r.name }}</option>{% endfor %}
+            </select>
+          </label>
+        </form>
+        <button type="button" class="knopf knopf--klein" hx-get="{% url 'einst_liste_eintrag' art e.objekt.pk %}" hx-target="closest li" hx-swap="outerHTML">{% translate "Abbrechen" %}</button>
+      {% endif %}
+    </div>
+  {% elif frage %}
     <div class="einst-zeile__frage" role="alertdialog" aria-label="{{ frage }}">
       <span class="luecke">{{ frage }}</span>
       <button type="button" class="knopf knopf--klein" hx-get="{% url 'einst_liste_eintrag' art e.objekt.pk %}" hx-target="closest li" hx-swap="outerHTML" autofocus>{% translate "Abbrechen" %}</button>
@@ -12,7 +32,11 @@
       {% if art == "status" %}<span class="{{ e.objekt|status_klasse }}">{{ e.objekt }}</span>{% if e.objekt.ist_erledigt %}<span class="einst-zeile__erledigt"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{% translate "zählt als erledigt" %}</span>{% endif %}
       {% else %}<span>{{ e.objekt }}</span>{% endif %}
     </button>
-    <span class="einst-zeile__verwendung">{{ e.verwendung }}</span>
+    <span class="einst-zeile__verwendung{% if not e.anzahl %} einst-zeile__verwendung--keine{% endif %}">{{ e.verwendung }}</span>
+    {% if art == "raum" %}<button type="button" class="einst-zeile__aktion" title="{% translate 'Zusammenführen' %}" aria-label="{% blocktranslate with name=e.objekt %}{{ name }} mit einem anderen Raum zusammenführen{% endblocktranslate %}"
+      hx-get="{% url 'einst_liste_eintrag' art e.objekt.pk %}?ansicht=zusammenfuehren" hx-target="closest li" hx-swap="outerHTML">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6"/><path d="M18 3v6a6 6 0 0 1-6 6"/><path d="M15 18l3 3 3-3"/></svg>
+    </button>{% endif %}
     <button type="button" class="einst-zeile__loeschen" aria-label="{% blocktranslate with name=e.objekt %}{{ name }} löschen{% endblocktranslate %}"
       {% if e.gesperrt %}disabled{% else %}hx-get="{% url 'einst_liste_eintrag' art e.objekt.pk %}?ansicht=frage" hx-target="closest li" hx-swap="outerHTML"{% endif %}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
