@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Teamplaner\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:35+0100\n"
+"POT-Creation-Date: 2026-12-20 11:43+0100\n"
 "PO-Revision-Date: 2026-10-21 21:10+0200\n"
 "Last-Translator: Teamplaner\n"
 "Language-Team: English\n"
@@ -112,7 +112,7 @@ msgstr "Ordered by"
 msgid "Bestellung"
 msgstr "Order"
 
-#: bestellungen/models.py:51 templates/base.html:83
+#: bestellungen/models.py:51 templates/base.html:98
 #: templates/bestellungen/liste.html:3 templates/bestellungen/liste.html:7
 #: templates/bestellungen/liste.html:10 zusammenarbeit/mail.py:50
 msgid "Bestellungen"
@@ -192,7 +192,7 @@ msgid "Sortierung"
 msgstr "Sort order"
 
 #: gantt/models.py:16 projekte/models.py:107 projekte/models.py:335
-#: templates/base.html:88 templates/kern/einst_wochenbericht.html:32
+#: templates/base.html:103 templates/kern/einst_wochenbericht.html:32
 #: templates/projekte/_suchvorschlaege.html:12
 #: templates/projekte/projekt_formular.html:5
 #: templates/projekte/projekte.html:3 templates/projekte/projekte.html:7
@@ -437,7 +437,7 @@ msgstr "System account – not selectable as a person"
 msgid "Darf die Tagesfreigabe setzen"
 msgstr "May set the daily clearance"
 
-#: kern/models.py:279 templates/base.html:66 templates/base.html:109
+#: kern/models.py:279 templates/base.html:65 templates/base.html:125
 #: verwaltung/templatetags/verwaltung.py:22
 msgid "Konto"
 msgstr "Account"
@@ -462,7 +462,7 @@ msgstr "Pending email address changes"
 msgid "Protokolleintrag"
 msgstr "Audit log entry"
 
-#: kern/models.py:388 templates/base.html:105 templates/kern/protokoll.html:3
+#: kern/models.py:388 templates/base.html:120 templates/kern/protokoll.html:3
 msgid "Protokoll"
 msgstr "Audit log"
 
@@ -606,7 +606,7 @@ msgstr "Title"
 msgid "Text"
 msgstr "Text"
 
-#: notizen/models.py:63 templates/base.html:82
+#: notizen/models.py:63 templates/base.html:97
 #: templates/kern/einst_notizordner.html:16 templates/notizen/notiz.html:5
 #: templates/notizen/ordner.html:5 templates/notizen/uebersicht.html:7
 #: verwaltung/templatetags/verwaltung.py:62
@@ -944,7 +944,7 @@ msgstr "4 weeks"
 msgid "Alle Gruppen"
 msgstr "All groups"
 
-#: planung/views.py:39 templates/base.html:88
+#: planung/views.py:39 templates/base.html:103
 msgid "Alle Projekte"
 msgstr "All projects"
 
@@ -1128,7 +1128,7 @@ msgid "Abhängigkeiten"
 msgstr "Dependencies"
 
 #: projekte/models.py:330 projekte/models.py:345 projekte/wochenbericht.py:370
-#: templates/base.html:80 templates/kern/einst_wochenbericht.html:3
+#: templates/base.html:95 templates/kern/einst_wochenbericht.html:3
 #: templates/kern/einst_wochenbericht.html:5
 #: templates/kern/einst_wochenbericht.html:6
 #: templates/projekte/wochenbericht.html:3
@@ -1506,94 +1506,99 @@ msgstr "Change delivery: %(link)s"
 msgid "Zum Inhalt springen"
 msgstr "Skip to content"
 
-#: templates/base.html:19
-msgid "Menü"
-msgstr "Menu"
-
-#: templates/base.html:28 templates/projekte/projekt.html:74
-#: templates/projekte/suche.html:3 templates/projekte/suche.html:7
+#: templates/base.html:27 templates/base.html:87
+#: templates/projekte/projekt.html:74 templates/projekte/suche.html:3
+#: templates/projekte/suche.html:7
 msgid "Suche"
 msgstr "Search"
 
-#: templates/base.html:29
+#: templates/base.html:28 templates/base.html:88
 msgid "Aufgaben, Projekte, Kommentare suchen"
 msgstr "Search tasks, projects, comments"
 
-#: templates/base.html:34
+#: templates/base.html:33 templates/base.html:92
 msgid "Vorschläge"
 msgstr "Suggestions"
 
-#: templates/base.html:42
+#: templates/base.html:41 templates/base.html:138
 msgid "Sitzung verlängern"
 msgstr "Extend session"
 
-#: templates/base.html:48 templates/base.html:50 templates/base.html:53
+#: templates/base.html:47 templates/base.html:49 templates/base.html:52
 #: templates/kern/_posteingang_feld.html:2 templates/kern/posteingang.html:3
 #: templates/kern/posteingang.html:6
 msgid "Posteingang"
 msgstr "Inbox"
 
-#: templates/base.html:64
+#: templates/base.html:63
 msgid "Konto-Menü"
 msgstr "Account menu"
 
-#: templates/base.html:69
+#: templates/base.html:68 templates/base.html:142
 msgid "App installieren"
 msgstr "Install app"
 
-#: templates/base.html:70 templates/base.html:104 templates/base.html:110
+#: templates/base.html:69 templates/base.html:119 templates/base.html:141
 #: templates/kern/_einst_nav.html:1 templates/projekte/wochenbericht.html:15
 #: templates/projekte/wochenbericht.html:16
 #: verwaltung/templatetags/verwaltung.py:26
 msgid "Einstellungen"
 msgstr "Settings"
 
-#: templates/base.html:71 templates/base.html:111
+#: templates/base.html:70 templates/base.html:132
 #: templates/kern/zwei_faktor_einrichten.html:26
 msgid "Abmelden"
 msgstr "Sign out"
 
-#: templates/base.html:76
+#: templates/base.html:74 templates/base.html:77
+msgid "Menü"
+msgstr "Menu"
+
+#: templates/base.html:81
 msgid "Hauptnavigation"
 msgstr "Main navigation"
 
-#: templates/base.html:79 templates/projekte/meine_aufgaben.html:3
+#: templates/base.html:94 templates/projekte/meine_aufgaben.html:3
 #: templates/projekte/meine_aufgaben.html:7
 msgid "Meine Aufgaben"
 msgstr "My tasks"
 
-#: templates/base.html:81 templates/kern/einst_kalender.html:3
+#: templates/base.html:96 templates/kern/einst_kalender.html:3
 #: templates/kern/einst_kalender.html:5 templates/planung/teamplaner.html:3
 #: verwaltung/einstellungen.py:78
 msgid "Kalender"
 msgstr "Calendar"
 
-#: templates/base.html:85 templates/kern/person_bearbeiten.html:100
+#: templates/base.html:100 templates/kern/person_bearbeiten.html:100
 #: templates/planung/ansicht_bearbeiten.html:6
 #: templates/planung/teamplaner.html:3 templates/projekte/projekt.html:80
 #: verwaltung/einstellungen.py:682
 msgid "Teamplaner"
 msgstr "Team planner"
 
-#: templates/base.html:86 templates/gantt/ansicht_bearbeiten.html:6
+#: templates/base.html:101 templates/gantt/ansicht_bearbeiten.html:6
 #: templates/gantt/gantt.html:3 templates/kern/person_bearbeiten.html:100
 #: verwaltung/einstellungen.py:682
 msgid "Gantt-Diagramm"
 msgstr "Gantt chart"
 
-#: templates/base.html:88
+#: templates/base.html:103
 msgid "Meine Projekte"
 msgstr "My projects"
 
-#: templates/base.html:89 templates/projekte/projekt_formular.html:3
+#: templates/base.html:104 templates/projekte/projekt_formular.html:3
 #: templates/projekte/projekt_formular.html:6
 #: templates/projekte/projekte.html:10
 msgid "Neues Projekt"
 msgstr "New project"
 
-#: templates/base.html:103
+#: templates/base.html:118
 msgid "Verwaltung"
 msgstr "Administration"
+
+#: templates/base.html:137
+msgid "Abmeldung ohne Aktivität in"
+msgstr "Signed out after inactivity in"
 
 #: templates/bestellungen/_liste.html:3
 msgid "Erhalten"
@@ -3387,7 +3392,6 @@ msgid "Meine To-do-Liste"
 msgstr "My to-do list"
 
 #: templates/projekte/_todo_karte.html:11
-#| msgid "Keine Einträge."
 msgid "Keine offenen Einträge."
 msgstr "No open items."
 
@@ -3406,22 +3410,20 @@ msgid "Neues To-do"
 msgstr "New to-do"
 
 #: templates/projekte/_todo_karte.html:24
-#| msgid "Hinzufügen"
 msgid "To-do hinzufügen"
 msgstr "Add to-do"
 
 #: templates/projekte/_todo_karte.html:26
-#| msgid "Notiz (optional)"
 msgid "Datum (optional)"
 msgstr "Date (optional)"
 
 #: templates/projekte/_todo_zeile.html:17
-#| msgid "Raum „%(name)s“ löschen?"
+#, python-format
 msgid "„%(titel)s“ löschen?"
 msgstr "Delete “%(titel)s”?"
 
 #: templates/projekte/_todo_zeile.html:19
-#| msgid "Notiz „%(titel)s“ gelöscht."
+#, python-format
 msgid "„%(titel)s“ löschen"
 msgstr "Delete “%(titel)s”"
 

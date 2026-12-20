@@ -11,11 +11,15 @@ export function naechsterIndex(aktiv: number, anzahl: number, richtung: 1 | -1):
   return aktiv <= 0 ? -1 : aktiv - 1;
 }
 
+/** Jedes Suchfeld mit data-suchvorschlaege; seine Liste nennt aria-controls (Kopf am Desktop, Menü am Handy, #142). */
 export function initSuchvorschlaege() {
-  const feld = document.querySelector<HTMLInputElement>("input[data-suchvorschlaege]");
-  const liste = document.getElementById("suchvorschlaege");
-  const formular = feld?.form;
-  if (!feld || !liste || !formular) return;
+  document.querySelectorAll<HTMLInputElement>("input[data-suchvorschlaege]").forEach(einrichten);
+}
+
+function einrichten(feld: HTMLInputElement) {
+  const liste = document.getElementById(feld.getAttribute("aria-controls") ?? "");
+  const formular = feld.form;
+  if (!liste || !formular) return;
 
   let aktiv = -1;
   const optionen = () => Array.from(liste.querySelectorAll<HTMLAnchorElement>(".suchvorschlag"));
@@ -48,7 +52,7 @@ export function initSuchvorschlaege() {
   // Neue Treffer eingetroffen: Kennungen für aria-activedescendant vergeben, zeigen solange das Feld Fokus hat
   document.addEventListener("htmx:afterSwap", (event) => {
     if ((event as CustomEvent).detail.target !== liste) return;
-    optionen().forEach((o, i) => { o.id = `suchvorschlag-${i}`; });
+    optionen().forEach((o, i) => { o.id = `${liste.id}-${i}`; });
     aktiv = -1;
     feld.removeAttribute("aria-activedescendant");
     if (liste.childElementCount && document.activeElement === feld) oeffnen();

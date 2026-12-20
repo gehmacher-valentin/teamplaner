@@ -30,6 +30,7 @@ import { initBereichsauswahl, initPersonenauswahl } from "./lib/personenauswahl"
 import { initPersonenwahl } from "./lib/personenwahl";
 import { initPush, pushSpalteAbgleichen } from "./lib/push";
 import { initReihenfolge } from "./lib/reihenfolge";
+import { initHandymenue, menueSetzen } from "./lib/handymenue";
 import { initSeitennav } from "./lib/seitennav";
 import { initSeitenleiste, seitenleisteAbgleichen } from "./lib/seitenleiste";
 import { initSofort } from "./lib/sofort";
@@ -130,7 +131,10 @@ document.addEventListener("DOMContentLoaded", () => {
   initSitzungsfrist();
   initSuchvorschlaege();
   initPush();
-  initInstallieren(() => kopfmenue(false));
+  initInstallieren(() => {
+    kopfmenue(false);
+    menueSetzen(false);
+  });
   // htmx hat die Seite schon verarbeitet (sein DOMContentLoaded kommt vor diesem)
   verpassteAenderungenNachholen();
 });
@@ -179,7 +183,9 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Mobile Navigation
+// Menü am Handy; Öffnen schließt die Glocke
+initHandymenue(() => mitteilungenSchliessen());
+
 document.addEventListener("click", (event) => {
   const ziel = event.target as HTMLElement;
   const nutzer = ziel.closest<HTMLButtonElement>("[data-kopfmenue] .kopf__nutzer");
@@ -205,13 +211,7 @@ document.addEventListener("click", (event) => {
   document.querySelectorAll<HTMLDetailsElement>("details.aufklappfeld[open]").forEach((d) => {
     if (!d.contains(ziel)) d.open = false;
   });
-  const menue = ziel.closest<HTMLButtonElement>("[data-menue]");
-  if (menue) {
-    const nav = document.getElementById(menue.dataset.menue!);
-    const offen = nav?.classList.toggle("offen") ?? false;
-    menue.setAttribute("aria-expanded", String(offen));
-    return;
-  }
+  if (ziel.closest("[data-menue]")) return; // Menü am Handy: lib/handymenue.ts
   // Text in die Zwischenablage kopieren (z. B. Einladungslink)
   const kopieren = ziel.closest<HTMLElement>("[data-kopieren]");
   if (kopieren) {

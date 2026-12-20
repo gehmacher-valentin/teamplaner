@@ -1,7 +1,7 @@
 // Ablauf 11: Seitennavigation am Desktop. Sie bleibt beim Scrollen des Inhalts stehen, nur die
 // Projektliste scrollt, Hauptpunkte und Verwaltung bleiben sichtbar. Legt viele Projekte an und
 // läuft deshalb als letzter Ablauf.
-import { expect, test } from "./hilfen";
+import { expect, HANDY, test } from "./hilfen";
 import type { Page } from "@playwright/test";
 
 const LAPTOP = { viewport: { width: 1440, height: 800 } };
@@ -117,4 +117,75 @@ test("Navigation: sehr niedriges Fenster, die ganze Navigation scrollt statt abz
   expect(await nav.evaluate((n) => n.scrollHeight > n.clientHeight)).toBe(true);
   await nav.evaluate((n) => n.scrollTo(0, n.scrollHeight));
   await expect(seite.locator(".seitennav__unten a").last()).toBeInViewport();
+});
+
+test("Handy: eine Kopfzeile, Menü als eigene Fläche mit Suche und Konto (#142)", async ({ seiteFuer }) => {
+  const seite = await seiteFuer("admin", HANDY);
+  await seite.goto("/meine-aufgaben/");
+  // Kopf: Logo, Glocke, Menü in einer Zeile; keine Suche, kein Avatar
+  const kopf = await box(seite, ".kopf");
+  expect(kopf.height, "eine Zeile").toBeLessThan(60);
+  await expect(seite.locator(".kopf .suche")).toBeHidden();
+  await expect(seite.locator(".kopf__nutzer")).toBeHidden();
+  await expect(seite.locator(".mitteilungen__knopf")).toBeVisible();
+  const menueKnopf = seite.getByRole("button", { name: "Menü" });
+  const knopf = (await menueKnopf.boundingBox())!;
+  expect(knopf.width).toBeGreaterThanOrEqual(44);
+  expect(knopf.x + knopf.width, "rechts").toBeGreaterThanOrEqual(390 - 12);
+
+  // Öffnen: Menü deckt die Seite ab, Suche oben (ohne Fokus), Konto am Ende
+  await menueKnopf.click();
+  await expect(menueKnopf).toHaveAttribute("aria-expanded", "true");
+  const nav = seite.locator("#seitennav");
+  await expect(nav).toBeVisible();
+  await expect(seite.locator("#suche-menue")).toBeVisible();
+  await expect(seite.locator("#suche-menue")).not.toBeFocused();
+  await expect(seite.locator("html")).toHaveClass(/menue-offen/);
+  const flaeche = await box(seite, "#seitennav");
+  expect(Math.abs(flaeche.y - kopf.height), "Menü beginnt unter dem Kopf").toBeLessThan(1);
+  expect(Math.abs(flaeche.y + flaeche.height - 844), "und reicht bis unten").toBeLessThan(1);
+  expect(await seite.locator("#inhalt").evaluate((e) => (e as HTMLElement).inert)).toBe(true);
+  // Am Ende ist Schluss: die Seite dahinter bewegt sich nicht
+  const vorher = await seite.evaluate(() => window.scrollY);
+  await nav.evaluate((n) => n.scrollTo(0, n.scrollHeight));
+  await seite.mouse.wheel(0, 2000);
+  expect(await seite.evaluate(() => window.scrollY)).toBe(vorher);
+  const konto = nav.locator(".menue-konto");
+  await expect(konto).toBeInViewport();
+  await expect(konto.getByRole("button", { name: "Abmelden" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Einstellungen" }).last()).toBeVisible();
+
+  // Escape schließt, Fokus zurück auf den Knopf
+  await seite.keyboard.press("Escape");
+  await expect(nav).toBeHidden();
+  await expect(menueKnopf).toBeFocused();
+  await expect(seite.locator("html")).not.toHaveClass(/menue-offen/);
+
+  // Suche im Menü mit Vorschlägen im Fluss, Enter führt zur Suchseite
+  await menueKnopf.click();
+  await seite.locator("#suche-menue").fill("Halle");
+  await expect(seite.locator("#suchvorschlaege-menue")).toBeVisible();
+  const vorschlaege = await box(seite, "#suchvorschlaege-menue");
+  const ersterEintrag = await box(seite, ".seitennav__oben > a");
+  expect(ersterEintrag.y, "Vorschläge schieben den Rest nach unten").toBeGreaterThan(vorschlaege.y + vorschlaege.height - 1);
+  await seite.locator("#suche-menue").press("Enter");
+  await expect(seite).toHaveURL(/\/suche\/\?q=Halle/);
+  await expect(seite.locator("#seitennav")).toBeHidden();
+
+  // Glocke schließt das Menü; Antippen eines Eintrags ebenso
+  await menueKnopf.click();
+  await seite.locator(".mitteilungen__knopf").click();
+  await expect(seite.locator("#seitennav")).toBeHidden();
+  await expect(seite.locator("#mitteilungen-feld")).toBeVisible();
+  await menueKnopf.click();
+  await expect(seite.locator("#mitteilungen-feld"), "Menü schließt die Glocke").toBeHidden();
+  await seite.locator("#seitennav").getByRole("link", { name: "Kalender" }).click();
+  await expect(seite).toHaveURL(/\/kalender\//);
+  await expect(seite.locator("#seitennav")).toBeHidden();
+
+  // Drehen auf über 900 px: nichts bleibt gesperrt
+  await menueKnopf.click();
+  await seite.setViewportSize({ width: 1200, height: 800 });
+  await expect(seite.locator("html")).not.toHaveClass(/menue-offen/);
+  expect(await seite.locator("#inhalt").evaluate((e) => (e as HTMLElement).inert)).toBe(false);
 });

@@ -159,9 +159,11 @@ test("App installieren am iPhone: Anleitung im Menü und bei den Benachrichtigun
   await anleitung.getByRole("button", { name: "Verstanden" }).click();
   await expect(anleitung).toHaveCount(0);
 
-  await seite.locator(".kopf__nutzer").click();
-  await seite.getByRole("menuitem", { name: "App installieren" }).click();
+  // Am Handy steht „App installieren“ im Konto-Bereich am Ende des Menüs (#142)
+  await seite.getByRole("button", { name: "Menü" }).click();
+  await seite.locator("#seitennav").getByRole("button", { name: "App installieren" }).click();
   await expect(seite.getByRole("dialog", { name: "Tagora auf dem Home-Bildschirm" })).toBeVisible();
+  await expect(seite.locator("#seitennav"), "Menü schließt beim Antippen").toBeHidden();
   await seite.keyboard.press("Escape");
   await expect(seite.getByRole("dialog")).toHaveCount(0);
 });

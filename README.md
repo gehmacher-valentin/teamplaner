@@ -62,6 +62,8 @@ Live-Aktualisierung für alle. Oberfläche auf Deutsch und Englisch, zum Selbsth
   E-Mail erst, wenn eine Benachrichtigung nach 5 Minuten auf der Webseite noch ungelesen ist
 - Als App installierbar (Home-Bildschirm am iPhone und Android, Desktop): Push-Benachrichtigungen auf Handy
   und Rechner ohne fremden Dienst, Zahl der ungelesenen am App-Symbol, Hinweisseite ohne Netz
+- Am Handy ein einzeiliger Kopf (Logo, Glocke, Menü); Suche und Konto stehen im Menü, das als eigene Fläche
+  über der Seite liegt
 - Profilfoto, Feieranimation beim Abhaken (beides optional); iPhone-Fotos (HEIC) werden beim Hochladen zu JPEG
 - Anhänge als Kacheln mit Vorschau: Fotos und bei PDFs die erste Seite; Fotos öffnen im Overlay mit
   Blättern, Zoom und Download
