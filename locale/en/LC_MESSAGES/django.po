@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Teamplaner\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:09+0100\n"
+"POT-Creation-Date: 2026-12-20 11:20+0100\n"
 "PO-Revision-Date: 2026-10-21 21:10+0200\n"
 "Last-Translator: Teamplaner\n"
 "Language-Team: English\n"
@@ -89,8 +89,8 @@ msgstr "Delivery date"
 #: templates/kern/einst_mailversand.html:35
 #: templates/projekte/_aufgabe_detail.html:16
 #: templates/projekte/_aufgabe_zeile.html:63
-#: templates/projekte/_detail_feld.html:46 templates/projekte/projekt.html:43
-#: templates/projekte/projekt.html:90 templates/projekte/wochenbericht.html:45
+#: templates/projekte/_detail_feld.html:46 templates/projekte/projekt.html:39
+#: templates/projekte/projekt.html:93 templates/projekte/wochenbericht.html:45
 #: verwaltung/einstellungen.py:488 verwaltung/templatetags/verwaltung.py:23
 #: zusammenarbeit/verlauf.py:18
 msgid "Status"
@@ -296,7 +296,7 @@ msgstr "Units"
 
 #: kern/models.py:47 projekte/models.py:211
 #: templates/projekte/_aufgabe_detail.html:32
-#: templates/projekte/projekt.html:63 verwaltung/templatetags/verwaltung.py:24
+#: templates/projekte/projekt.html:59 verwaltung/templatetags/verwaltung.py:24
 #: zusammenarbeit/verlauf.py:17
 msgid "Raum"
 msgstr "Room"
@@ -309,8 +309,8 @@ msgstr "Rooms"
 #: projekte/models.py:207 templates/kern/einst_profil.html:33
 #: templates/kern/personen.html:42 templates/projekte/_aufgabe_detail.html:29
 #: templates/projekte/_aufgabe_zeile.html:39
-#: templates/projekte/_detail_feld.html:104 templates/projekte/projekt.html:56
-#: templates/projekte/projekt.html:90 verwaltung/einstellungen.py:489
+#: templates/projekte/_detail_feld.html:104 templates/projekte/projekt.html:52
+#: templates/projekte/projekt.html:93 verwaltung/einstellungen.py:489
 #: verwaltung/templatetags/verwaltung.py:24 zusammenarbeit/verlauf.py:17
 msgid "Gruppe"
 msgstr "Group"
@@ -608,23 +608,23 @@ msgstr "Text"
 msgid "Notizen"
 msgstr "Notes"
 
-#: notizen/models.py:107 zusammenarbeit/models.py:58
+#: notizen/models.py:107 zusammenarbeit/models.py:60
 msgid "Dateiname"
 msgstr "File name"
 
 #: notizen/models.py:108 templates/kern/anhaenge.html:30
-#: zusammenarbeit/models.py:59
+#: zusammenarbeit/models.py:61
 msgid "Größe"
 msgstr "Size"
 
-#: notizen/models.py:117 zusammenarbeit/models.py:68
+#: notizen/models.py:117 zusammenarbeit/models.py:70
 msgid "Anhang"
 msgstr "Attachment"
 
 #: notizen/models.py:118 templates/kern/anhaenge.html:28
 #: templates/kern/einst_notizordner.html:16 templates/notizen/_anhaenge.html:2
 #: templates/notizen/_anhaenge.html:3
-#: templates/projekte/_aufgabe_detail.html:89 zusammenarbeit/models.py:69
+#: templates/projekte/_aufgabe_detail.html:89 zusammenarbeit/models.py:71
 msgid "Anhänge"
 msgstr "Attachments"
 
@@ -662,7 +662,7 @@ msgstr "Folder “%(name)s” saved."
 msgid "Ordner „%(name)s“ gelöscht."
 msgstr "Folder “%(name)s” deleted."
 
-#: notizen/views.py:278 zusammenarbeit/views.py:90
+#: notizen/views.py:278 zusammenarbeit/views.py:120
 #, python-format
 msgid "Die Datei ist zu groß (höchstens %(mb)s MB)."
 msgstr "The file is too large (at most %(mb)s MB)."
@@ -808,7 +808,7 @@ msgstr "St. Stephen's Day"
 msgid "Wochenende"
 msgstr "Weekend"
 
-#: planung/models.py:31 templates/projekte/_aufgabe_detail.html:128
+#: planung/models.py:31 templates/projekte/_aufgabe_detail.html:120
 msgid "Einteilung"
 msgstr "Assignment"
 
@@ -934,7 +934,7 @@ msgstr "2 weeks"
 msgid "4 Wochen"
 msgstr "4 weeks"
 
-#: planung/views.py:38 templates/projekte/projekt.html:58
+#: planung/views.py:38 templates/projekte/projekt.html:54
 msgid "Alle Gruppen"
 msgstr "All groups"
 
@@ -981,8 +981,8 @@ msgstr "Due on"
 #: templates/projekte/_aufgabe_detail.html:10
 #: templates/projekte/_aufgabe_detail.html:80
 #: templates/projekte/_aufgabe_zeile.html:27
-#: templates/projekte/_detail_feld.html:20 templates/projekte/projekt.html:49
-#: templates/projekte/projekt.html:50 templates/projekte/projekt.html:90
+#: templates/projekte/_detail_feld.html:20 templates/projekte/projekt.html:45
+#: templates/projekte/projekt.html:46 templates/projekte/projekt.html:93
 #: templates/projekte/wochenbericht.html:44
 #: templates/projekte/wochenbericht.html:45 zusammenarbeit/verlauf.py:16
 msgid "Verantwortlich"
@@ -1101,13 +1101,13 @@ msgid "Wiederholung von"
 msgstr "Repeat of"
 
 #: projekte/models.py:238 templates/kern/anhaenge.html:30
-#: templates/kern/protokoll.html:32 templates/projekte/projekt.html:90
+#: templates/kern/protokoll.html:32 templates/projekte/projekt.html:93
 #: templates/projekte/wochenbericht.html:42
 msgid "Aufgabe"
 msgstr "Task"
 
 #: projekte/models.py:239 templates/projekte/_suchvorschlaege.html:3
-#: templates/projekte/projekt.html:87 templates/projekte/suche.html:17
+#: templates/projekte/projekt.html:90 templates/projekte/suche.html:17
 #: templates/projekte/suche.html:18 verwaltung/views.py:857
 #: zusammenarbeit/mail.py:35
 msgid "Aufgaben"
@@ -1127,7 +1127,7 @@ msgstr "Dependencies"
 #: templates/kern/einst_wochenbericht.html:6
 #: templates/projekte/wochenbericht.html:3
 #: templates/projekte/wochenbericht.html:12 verwaltung/einstellungen.py:70
-#: zusammenarbeit/models.py:169
+#: zusammenarbeit/models.py:171
 msgid "Wochenbericht"
 msgstr "Weekly report"
 
@@ -1264,27 +1264,27 @@ msgid "Halbjährlich"
 msgstr "Every six months"
 
 #: projekte/wiederholung.py:41 projekte/wochenbericht.py:35
-#: templates/projekte/_aufgabe_detail.html:139
+#: templates/projekte/_aufgabe_detail.html:131
 msgid "Mo"
 msgstr "Mon"
 
 #: projekte/wiederholung.py:41 projekte/wochenbericht.py:35
-#: templates/projekte/_aufgabe_detail.html:139
+#: templates/projekte/_aufgabe_detail.html:131
 msgid "Di"
 msgstr "Tue"
 
 #: projekte/wiederholung.py:41 projekte/wochenbericht.py:35
-#: templates/projekte/_aufgabe_detail.html:139
+#: templates/projekte/_aufgabe_detail.html:131
 msgid "Mi"
 msgstr "Wed"
 
 #: projekte/wiederholung.py:41 projekte/wochenbericht.py:35
-#: templates/projekte/_aufgabe_detail.html:139
+#: templates/projekte/_aufgabe_detail.html:131
 msgid "Do"
 msgstr "Thu"
 
 #: projekte/wiederholung.py:41 projekte/wochenbericht.py:35
-#: templates/projekte/_aufgabe_detail.html:139
+#: templates/projekte/_aufgabe_detail.html:131
 msgid "Fr"
 msgstr "Fri"
 
@@ -1367,7 +1367,7 @@ msgstr[0] "year"
 msgstr[1] "years"
 
 #: projekte/wochenbericht.py:112 templates/projekte/_aufgabe_detail.html:64
-#: templates/projekte/_detail_kopf.html:12 templates/projekte/projekt.html:46
+#: templates/projekte/_detail_kopf.html:12 templates/projekte/projekt.html:42
 msgid "Erledigt"
 msgstr "Done"
 
@@ -1442,7 +1442,7 @@ msgstr "no due date"
 
 #: projekte/wochenbericht.py:351 projekte/wochenbericht.py:354
 #: templates/kern/protokoll.html:36 templates/kern/protokoll.html:51
-#: templates/projekte/_aufgabe_detail.html:111
+#: templates/projekte/_aufgabe_detail.html:103
 #: templates/projekte/wochenbericht.html:58
 #: templates/projekte/wochenbericht.html:63
 #: templates/projekte/wochenbericht.html:70
@@ -1491,7 +1491,7 @@ msgstr "Skip to content"
 msgid "Menü"
 msgstr "Menu"
 
-#: templates/base.html:28 templates/projekte/projekt.html:78
+#: templates/base.html:28 templates/projekte/projekt.html:74
 #: templates/projekte/suche.html:3 templates/projekte/suche.html:7
 msgid "Suche"
 msgstr "Search"
@@ -1551,7 +1551,7 @@ msgstr "Calendar"
 
 #: templates/base.html:85 templates/kern/person_bearbeiten.html:100
 #: templates/planung/ansicht_bearbeiten.html:6
-#: templates/planung/teamplaner.html:3 templates/projekte/projekt.html:21
+#: templates/planung/teamplaner.html:3 templates/projekte/projekt.html:80
 #: verwaltung/einstellungen.py:658
 msgid "Teamplaner"
 msgstr "Team planner"
@@ -1594,7 +1594,7 @@ msgstr "Delete row?"
 #: templates/kern/_listen_zeile.html:6 templates/kern/anhaenge.html:38
 #: templates/kern/einst_notizordner.html:32 templates/notizen/_aktionen.html:3
 #: templates/planung/ansicht_bearbeiten.html:30
-#: templates/projekte/_detail_kopf.html:22 templates/projekte/projekt.html:118
+#: templates/projekte/_detail_kopf.html:22 templates/projekte/projekt.html:121
 msgid "Löschen"
 msgstr "Delete"
 
@@ -1679,7 +1679,7 @@ msgid "%(titel)s: hinzufügen"
 msgstr "%(titel)s: add"
 
 #: templates/kern/_listen.html:10 templates/projekte/_aufgabe_detail.html:82
-#: templates/projekte/projekt.html:100 templates/projekte/projekt.html:130
+#: templates/projekte/projekt.html:103 templates/projekte/projekt.html:133
 msgid "Hinzufügen"
 msgstr "Add"
 
@@ -1696,7 +1696,9 @@ msgstr "Done"
 #: templates/kern/_listen_zeile.html:5 templates/kern/_passwort_dialog.html:8
 #: templates/kern/email_aendern.html:15
 #: templates/kern/zwei_faktor_einrichten.html:22
-#: templates/notizen/ordner.html:22 templates/projekte/projekt_formular.html:33
+#: templates/notizen/ordner.html:22
+#: templates/projekte/_kommentar_bearbeiten.html:17
+#: templates/projekte/projekt_formular.html:33
 #: templates/registration/anmelden_code.html:12
 #: templates/teile/gefahrenabschnitt.html:10
 #: templates/teile/speicherleiste.html:2
@@ -1811,7 +1813,7 @@ msgstr[1] "%(gewaehlt)s of %(n)s visible projects"
 #: templates/kern/_wochenbericht_projekte.html:5
 #: templates/kern/personen.html:22 templates/kern/personen.html:28
 #: templates/kern/protokoll.html:20 templates/projekte/meine_aufgaben.html:94
-#: templates/projekte/projekt.html:45
+#: templates/projekte/projekt.html:41
 msgid "Alle"
 msgstr "All"
 
@@ -1845,11 +1847,12 @@ msgstr "Free"
 #: templates/kern/anhaenge.html:16 templates/kern/einst_mailversand.html:23
 #: templates/kern/einst_notizordner.html:9
 #: templates/kern/einst_wochenbericht.html:38
-#: templates/projekte/projekt.html:31 templates/projekte/projekt.html:36
+#: templates/projekte/projekt.html:26 templates/projekte/projekt.html:30
+#: templates/projekte/projekt.html:32
 msgid "Filter"
 msgstr "Filter"
 
-#: templates/kern/anhaenge.html:17 templates/projekte/projekt.html:70
+#: templates/kern/anhaenge.html:17 templates/projekte/projekt.html:66
 msgid "Sortieren"
 msgstr "Sort"
 
@@ -1958,7 +1961,7 @@ msgstr "No views yet."
 
 #: templates/kern/einst_benachrichtigungen.html:3
 #: templates/kern/einst_benachrichtigungen.html:5
-#: verwaltung/einstellungen.py:69 zusammenarbeit/models.py:147
+#: verwaltung/einstellungen.py:69 zusammenarbeit/models.py:149
 msgid "Benachrichtigungen"
 msgstr "Notifications"
 
@@ -2079,6 +2082,7 @@ msgid "%(name)s umbenennen"
 msgstr "Rename %(name)s"
 
 #: templates/kern/einst_kalender.html:35 templates/notizen/ordner.html:21
+#: templates/projekte/_kommentar_bearbeiten.html:15
 #: templates/projekte/projekt_formular.html:32
 #: templates/projekte/projekte.html:26 templates/teile/speicherleiste.html:3
 msgid "Speichern"
@@ -2502,7 +2506,7 @@ msgstr "Send link"
 
 #: templates/kern/email_bestaetigen.html:3
 #: templates/kern/email_bestaetigen.html:6 zusammenarbeit/mail.py:353
-#: zusammenarbeit/mail.py:356 zusammenarbeit/models.py:168
+#: zusammenarbeit/mail.py:356 zusammenarbeit/models.py:170
 msgid "E-Mail-Adresse bestätigen"
 msgstr "Confirm email address"
 
@@ -2726,7 +2730,7 @@ msgid "Reaktivieren"
 msgstr "Reactivate"
 
 #: templates/kern/person_eingeladen.html:11 zusammenarbeit/mail.py:315
-#: zusammenarbeit/mail.py:317 zusammenarbeit/models.py:165
+#: zusammenarbeit/mail.py:317 zusammenarbeit/models.py:167
 msgid "Einladung"
 msgstr "Invitation"
 
@@ -3074,7 +3078,7 @@ msgid "Stichtag"
 msgstr "Due date"
 
 #: templates/projekte/_aufgabe_detail.html:22
-#: templates/projekte/_detail_datum.html:3 templates/projekte/projekt.html:90
+#: templates/projekte/_detail_datum.html:3 templates/projekte/projekt.html:93
 #: templates/projekte/wochenbericht.html:44
 #: templates/projekte/wochenbericht.html:45 zusammenarbeit/verlauf.py:17
 msgid "Fällig"
@@ -3126,7 +3130,7 @@ msgstr "New subtask"
 
 #: templates/projekte/_aufgabe_detail.html:96
 #: templates/projekte/_suchvorschlaege.html:21 templates/projekte/suche.html:36
-#: templates/projekte/suche.html:37 zusammenarbeit/models.py:26
+#: templates/projekte/suche.html:37 zusammenarbeit/models.py:28
 msgid "Kommentare"
 msgstr "Comments"
 
@@ -3134,59 +3138,52 @@ msgstr "Comments"
 msgid "Verlauf anzeigen"
 msgstr "Show history"
 
-#: templates/projekte/_aufgabe_detail.html:105
-msgid "Kommentar löschen?"
-msgstr "Delete comment?"
-
-#: templates/projekte/_aufgabe_detail.html:105
-msgid "löschen"
-msgstr "delete"
-
-#: templates/projekte/_aufgabe_detail.html:114
+#: templates/projekte/_aufgabe_detail.html:106
 msgid "Noch keine Kommentare."
 msgstr "No comments yet."
 
-#: templates/projekte/_aufgabe_detail.html:119 zusammenarbeit/models.py:25
-#: zusammenarbeit/models.py:95
+#: templates/projekte/_aufgabe_detail.html:111
+#: templates/projekte/_kommentar_bearbeiten.html:9 zusammenarbeit/models.py:27
+#: zusammenarbeit/models.py:97
 msgid "Kommentar"
 msgstr "Comment"
 
-#: templates/projekte/_aufgabe_detail.html:120
+#: templates/projekte/_aufgabe_detail.html:112
 msgid "Kommentar schreiben, @ für Erwähnung"
 msgstr "Write a comment, @ to mention"
 
-#: templates/projekte/_aufgabe_detail.html:122
+#: templates/projekte/_aufgabe_detail.html:114
 msgid "Kommentieren"
 msgstr "Comment"
 
-#: templates/projekte/_aufgabe_detail.html:129
-#: templates/projekte/_aufgabe_detail.html:131
+#: templates/projekte/_aufgabe_detail.html:121
+#: templates/projekte/_aufgabe_detail.html:123
 msgid "Arbeitstage"
 msgstr "Working days"
 
-#: templates/projekte/_aufgabe_detail.html:133
+#: templates/projekte/_aufgabe_detail.html:125
 msgid "Vorheriger Monat"
 msgstr "Previous month"
 
-#: templates/projekte/_aufgabe_detail.html:135
+#: templates/projekte/_aufgabe_detail.html:127
 msgid "Nächster Monat"
 msgstr "Next month"
 
-#: templates/projekte/_aufgabe_detail.html:143
-#: templates/projekte/_aufgabe_detail.html:148
+#: templates/projekte/_aufgabe_detail.html:135
+#: templates/projekte/_aufgabe_detail.html:140
 msgid "Arbeitstag"
 msgstr "Working day"
 
-#: templates/projekte/_aufgabe_detail.html:149
+#: templates/projekte/_aufgabe_detail.html:141
 msgid "Feiertag"
 msgstr "Public holiday"
 
-#: templates/projekte/_aufgabe_detail.html:150
+#: templates/projekte/_aufgabe_detail.html:142
 #: templates/projekte/meine_aufgaben.html:35
 msgid "heute"
 msgstr "today"
 
-#: templates/projekte/_aufgabe_detail.html:152
+#: templates/projekte/_aufgabe_detail.html:144
 msgid "Im Teamplaner einteilen"
 msgstr "Schedule in the team planner"
 
@@ -3281,6 +3278,30 @@ msgstr "Link copied to clipboard"
 msgid "Aufgabe mit allen Einteilungen, Kommentaren und Anhängen löschen?"
 msgstr "Delete task with all assignments, comments and attachments?"
 
+#: templates/projekte/_kommentar.html:7
+#| msgid "Seit %(seit)s"
+msgid "bearbeitet am %(zeit)s"
+msgstr "edited on %(zeit)s"
+
+#: templates/projekte/_kommentar.html:7
+#| msgid "bearbeiten"
+msgid "bearbeitet"
+msgstr "edited"
+
+#: templates/projekte/_kommentar.html:11
+#| msgid "Projekt bearbeiten"
+msgid "Kommentar bearbeiten"
+msgstr "Edit comment"
+
+#: templates/projekte/_kommentar.html:12
+msgid "Kommentar löschen?"
+msgstr "Delete comment?"
+
+#: templates/projekte/_kommentar.html:12
+#| msgid "Kommentar löschen?"
+msgid "Kommentar löschen"
+msgstr "Delete comment"
+
 #: templates/projekte/_meine_gruppen.html:7
 msgid "Keine offenen Aufgaben – sehr gut."
 msgstr "No open tasks – well done."
@@ -3290,7 +3311,7 @@ msgid "Zuweisungen"
 msgstr "Assignments"
 
 #: templates/projekte/_meine_umschalter.html:2
-#: templates/projekte/meine_aufgaben.html:60 templates/projekte/projekt.html:52
+#: templates/projekte/meine_aufgaben.html:60 templates/projekte/projekt.html:48
 msgid "Mir zugewiesen"
 msgstr "Assigned to me"
 
@@ -3316,8 +3337,8 @@ msgstr "No results."
 msgid "Alle Treffer für „%(text)s“"
 msgstr "All results for “%(text)s”"
 
-#: templates/projekte/meine_aufgaben.html:18 templates/projekte/projekt.html:90
-#: zusammenarbeit/models.py:96
+#: templates/projekte/meine_aufgaben.html:18 templates/projekte/projekt.html:93
+#: zusammenarbeit/models.py:98
 msgid "Eingeteilt"
 msgstr "Scheduled"
 
@@ -3345,91 +3366,91 @@ msgstr "Filter placeholders"
 msgid "Keine offenen Aufgaben für betreute Platzhalter."
 msgstr "No open tasks for the placeholders you look after."
 
-#: templates/projekte/projekt.html:22
+#: templates/projekte/projekt.html:34 templates/projekte/projekt.html:77
+msgid "Filter zurücksetzen"
+msgstr "Reset filters"
+
+#: templates/projekte/projekt.html:40
+msgid "Offen"
+msgstr "Open"
+
+#: templates/projekte/projekt.html:47
+msgid "Alle Verantwortlichen"
+msgstr "All assignees"
+
+#: templates/projekte/projekt.html:61
+msgid "Alle Räume"
+msgstr "All rooms"
+
+#: templates/projekte/projekt.html:68
+msgid "Sortieren: Reihenfolge"
+msgstr "Sort: manual order"
+
+#: templates/projekte/projekt.html:69
+msgid "Sortieren: Fällig"
+msgstr "Sort: due date"
+
+#: templates/projekte/projekt.html:70
+msgid "Sortieren: Titel"
+msgstr "Sort: title"
+
+#: templates/projekte/projekt.html:71
+msgid "Sortieren: Status"
+msgstr "Sort: status"
+
+#: templates/projekte/projekt.html:74
+msgid "In Titeln suchen"
+msgstr "Search titles"
+
+#: templates/projekte/projekt.html:75
+msgid "Anwenden"
+msgstr "Apply"
+
+#: templates/projekte/projekt.html:81
 #: templates/projekte/projekt_formular.html:6
 msgid "Projekt bearbeiten"
 msgstr "Edit project"
 
-#: templates/projekte/projekt.html:38
-msgid "Filter zurücksetzen"
-msgstr "Reset filters"
-
-#: templates/projekte/projekt.html:44
-msgid "Offen"
-msgstr "Open"
-
-#: templates/projekte/projekt.html:51
-msgid "Alle Verantwortlichen"
-msgstr "All assignees"
-
-#: templates/projekte/projekt.html:65
-msgid "Alle Räume"
-msgstr "All rooms"
-
-#: templates/projekte/projekt.html:72
-msgid "Sortieren: Reihenfolge"
-msgstr "Sort: manual order"
-
-#: templates/projekte/projekt.html:73
-msgid "Sortieren: Fällig"
-msgstr "Sort: due date"
-
-#: templates/projekte/projekt.html:74
-msgid "Sortieren: Titel"
-msgstr "Sort: title"
-
-#: templates/projekte/projekt.html:75
-msgid "Sortieren: Status"
-msgstr "Sort: status"
-
-#: templates/projekte/projekt.html:78
-msgid "In Titeln suchen"
-msgstr "Search titles"
-
-#: templates/projekte/projekt.html:79
-msgid "Anwenden"
-msgstr "Apply"
-
-#: templates/projekte/projekt.html:98 templates/projekte/projekt.html:128
+#: templates/projekte/projekt.html:101 templates/projekte/projekt.html:131
 msgid "Neue Aufgabe"
 msgstr "New task"
 
-#: templates/projekte/projekt.html:99 templates/projekte/projekt.html:129
+#: templates/projekte/projekt.html:102 templates/projekte/projekt.html:132
 msgid "Aufgabe hinzufügen"
 msgstr "Add task"
 
-#: templates/projekte/projekt.html:102
+#: templates/projekte/projekt.html:105
 msgid "Noch keine Aufgaben."
 msgstr "No tasks yet."
 
-#: templates/projekte/projekt.html:110
+#: templates/projekte/projekt.html:113
 msgid "Abschnitt verschieben"
 msgstr "Move section"
 
-#: templates/projekte/projekt.html:116
+#: templates/projekte/projekt.html:119
 msgid "Name des Abschnitts"
 msgstr "Section name"
 
-#: templates/projekte/projekt.html:117
+#: templates/projekte/projekt.html:120
 msgid "Umbenennen"
 msgstr "Rename"
 
-#: templates/projekte/projekt.html:122 verwaltung/einstellungen.py:484
+#: templates/projekte/projekt.html:125 verwaltung/einstellungen.py:484
 #, python-format
 msgid "%(n)s Aufgabe"
 msgid_plural "%(n)s Aufgaben"
 msgstr[0] "%(n)s task"
 msgstr[1] "%(n)s tasks"
 
-#: templates/projekte/projekt.html:142 templates/projekte/projekt.html:143
+#: templates/projekte/projekt.html:145 templates/projekte/projekt.html:146
 msgid "Neuer Abschnitt"
 msgstr "New section"
 
-#: templates/projekte/projekt.html:144
+#: templates/projekte/projekt.html:147
 msgid "Abschnitt hinzufügen"
 msgstr "Add section"
 
-#: templates/projekte/projekt.html:148
+#: templates/projekte/projekt.html:151
 msgid "Aufgabendetail"
 msgstr "Task details"
 
@@ -3985,11 +4006,11 @@ msgstr "This is already your email address."
 msgid "Die beiden Adressen stimmen nicht überein."
 msgstr "The two addresses do not match."
 
-#: verwaltung/templatetags/verwaltung.py:27 zusammenarbeit/models.py:146
+#: verwaltung/templatetags/verwaltung.py:27 zusammenarbeit/models.py:148
 msgid "Benachrichtigung"
 msgstr "Notification"
 
-#: verwaltung/templatetags/verwaltung.py:27 zusammenarbeit/models.py:185
+#: verwaltung/templatetags/verwaltung.py:27 zusammenarbeit/models.py:187
 msgid "System-Mail"
 msgstr "System email"
 
@@ -4421,7 +4442,7 @@ msgid "Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren
 msgstr "If you did not request this, you can ignore this email."
 
 #: zusammenarbeit/mail.py:332 zusammenarbeit/mail.py:335
-#: zusammenarbeit/models.py:166
+#: zusammenarbeit/models.py:168
 msgid "Passwort zurücksetzen"
 msgstr "Reset password"
 
@@ -4478,84 +4499,83 @@ msgstr "If this was not you, please contact the administration immediately."
 msgid "Sicherheitshinweis zu Ihrem Konto"
 msgstr "Security notice about your account"
 
-#: zusammenarbeit/models.py:87
+#: zusammenarbeit/models.py:89
 msgid "Zuweisung"
 msgstr "Assignment"
 
-#: zusammenarbeit/models.py:88
+#: zusammenarbeit/models.py:90
 msgid "Aufgabe geändert"
 msgstr "Task changed"
 
-#: zusammenarbeit/models.py:89
+#: zusammenarbeit/models.py:91
 msgid "Aufgabe erledigt"
 msgstr "Task completed"
 
-#: zusammenarbeit/models.py:90
+#: zusammenarbeit/models.py:92
 msgid "Neue Aufgabe im Projekt"
 msgstr "New task in project"
 
-#: zusammenarbeit/models.py:91
+#: zusammenarbeit/models.py:93
 msgid "Erwähnung"
 msgstr "Mention"
 
-#: zusammenarbeit/models.py:94
+#: zusammenarbeit/models.py:96
 msgid "Erwähnung eines Platzhalters"
 msgstr "Placeholder mentioned"
 
-#: zusammenarbeit/models.py:97
+#: zusammenarbeit/models.py:99
 msgid "Einteilung geändert"
 msgstr "Schedule changed"
 
-#: zusammenarbeit/models.py:98
+#: zusammenarbeit/models.py:100
 msgid "Einteilung entfernt"
 msgstr "Schedule removed"
 
-#: zusammenarbeit/models.py:99
+#: zusammenarbeit/models.py:101
 msgid "Liefertermin überschritten"
 msgstr "Delivery date passed"
 
-#: zusammenarbeit/models.py:103
+#: zusammenarbeit/models.py:105
 msgid "keine E-Mail"
 msgstr "no email"
 
-#: zusammenarbeit/models.py:104
+#: zusammenarbeit/models.py:106
 msgid "wird verschickt"
 msgstr "being sent"
 
-#: zusammenarbeit/models.py:105
+#: zusammenarbeit/models.py:107
 msgid "verschickt"
 msgstr "sent"
 
-#: zusammenarbeit/models.py:106
+#: zusammenarbeit/models.py:108
 msgid "Fehler"
 msgstr "Error"
 
-#: zusammenarbeit/models.py:108
-#| msgid "nicht zugewiesen"
+#: zusammenarbeit/models.py:110
 msgid "nicht nötig, gelesen"
 msgstr "not needed, read"
 
-#: zusammenarbeit/models.py:167
+#: zusammenarbeit/models.py:169
 msgid "Sicherheitshinweis"
 msgstr "Security notice"
 
-#: zusammenarbeit/models.py:186
+#: zusammenarbeit/models.py:188
 msgid "Postausgang"
 msgstr "Outbox"
 
-#: zusammenarbeit/models.py:203
+#: zusammenarbeit/models.py:205
 msgid "Gerät"
 msgstr "Device"
 
-#: zusammenarbeit/models.py:212
+#: zusammenarbeit/models.py:214
 msgid "Push-Gerät"
 msgstr "Push device"
 
-#: zusammenarbeit/models.py:213
+#: zusammenarbeit/models.py:215
 msgid "Push-Geräte"
 msgstr "Push devices"
 
-#: zusammenarbeit/models.py:228 zusammenarbeit/models.py:229
+#: zusammenarbeit/models.py:230 zusammenarbeit/models.py:231
 msgid "Push-Schlüssel"
 msgstr "Push key"
 
@@ -4655,26 +4675,31 @@ msgstr "attached “%(name)s”."
 msgid "hat den Anhang „%(name)s“ entfernt."
 msgstr "removed the attachment “%(name)s”."
 
-#: zusammenarbeit/views.py:75
+#: zusammenarbeit/views.py:84
+#| msgid "Kommentar löschen?"
+msgid "Zum Entfernen den Kommentar löschen."
+msgstr "To remove it, delete the comment."
+
+#: zusammenarbeit/views.py:105
 msgid "Kommentar gelöscht."
 msgstr "Comment deleted."
 
-#: zusammenarbeit/views.py:221
+#: zusammenarbeit/views.py:251
 msgid "Gerät entfernt"
 msgstr "Device removed"
 
-#: zusammenarbeit/views.py:230
+#: zusammenarbeit/views.py:260
 msgid "Kein Gerät mit Push eingerichtet."
 msgstr "No device with push set up."
 
-#: zusammenarbeit/views.py:232
+#: zusammenarbeit/views.py:262
 #, python-format
 msgid "Testnachricht an %(n)s Gerät geschickt."
 msgid_plural "Testnachricht an %(n)s Geräte geschickt."
 msgstr[0] "Test message sent to %(n)s device."
 msgstr[1] "Test message sent to %(n)s devices."
 
-#: zusammenarbeit/views.py:235
+#: zusammenarbeit/views.py:265
 #, python-format
 msgid "Testnachricht an %(ok)s von %(n)s Geräten zugestellt."
 msgstr "Test message delivered to %(ok)s of %(n)s devices."

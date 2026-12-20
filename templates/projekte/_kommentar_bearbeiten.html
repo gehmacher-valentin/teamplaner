@@ -1,0 +1,20 @@
+{% load i18n teamplaner %}{# Eigenen Kommentar bearbeiten (#145), an der Stelle des Kommentars. Erwähnungen stehen als @Name im Text, die Zuordnung im versteckten Feld. Erwartet: kommentar, text, zuordnung, fehler, seitenleiste #}
+<div class="kommentar kommentar--bearbeiten" id="kommentar-{{ kommentar.pk }}">
+  {% avatar kommentar.autor "klein" %}
+  <form method="post" action="{% url 'kommentar_bearbeiten' kommentar.pk %}" class="kommentar__inhalt formular" data-kommentar-bearbeiten
+        hx-post="{% url 'kommentar_bearbeiten' kommentar.pk %}" hx-target="#kommentar-{{ kommentar.pk }}" hx-swap="outerHTML">
+    {% csrf_token %}
+    {% if seitenleiste %}<input type="hidden" name="seitenleiste" value="{{ kommentar.aufgabe_id }}">{% endif %}
+    <input type="hidden" name="erwaehnungen" value="{{ zuordnung }}">
+    <label class="feld"><span class="sr-only">{% translate "Kommentar" %}</span>
+      <textarea name="text" rows="3" data-erwaehnung-url="{% url 'personen_vorschlaege' %}" data-mitwachsen
+                {% if fehler %}aria-invalid="true" aria-describedby="kommentar-{{ kommentar.pk }}-fehler"{% endif %} autofocus>{{ text }}</textarea>
+    </label>
+    {% if fehler %}<ul class="fehlerliste" id="kommentar-{{ kommentar.pk }}-fehler" role="alert"><li>{{ fehler }}</li></ul>{% endif %}
+    <div class="zeile">
+      <button type="submit" class="knopf knopf--primaer">{% translate "Speichern" %}</button>
+      <a class="knopf" data-abbrechen href="{% url 'aufgabe' kommentar.aufgabe_id %}#kommentar-{{ kommentar.pk }}"
+         hx-get="{% url 'kommentar' kommentar.pk %}{% if seitenleiste %}?seitenleiste=1{% endif %}" hx-target="#kommentar-{{ kommentar.pk }}" hx-swap="outerHTML">{% translate "Abbrechen" %}</a>
+    </div>
+  </form>
+</div>

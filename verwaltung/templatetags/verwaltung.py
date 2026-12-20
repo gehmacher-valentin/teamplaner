@@ -25,6 +25,7 @@ OBJEKTE = {
     "notizordner": gettext_lazy("Notizordner"), "tagesfreigabe": gettext_lazy("Tagesfreigabe"), "freigabestufe": gettext_lazy("Freigabestufe"),
     "einstellungen": gettext_lazy("Einstellungen"), "bestellung": gettext_lazy("Bestellung"),
     "benachrichtigung": gettext_lazy("Benachrichtigung"), "systemmail": gettext_lazy("System-Mail"),
+    "kommentar": gettext_lazy("Kommentar"),
 }
 AKTIONEN = {
     "angelegt": gettext_lazy("angelegt"), "geaendert": gettext_lazy("geändert"), "geloescht": gettext_lazy("gelöscht"),

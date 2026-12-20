@@ -4,7 +4,6 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,16 +15,14 @@ from django.views.decorators.http import require_POST
 
 from kern import rechte
 from kern.heic import heic_umwandeln
-from kern.models import Person
 from kern.protokoll import protokollieren
 from projekte.models import Aufgabe
 from projekte.seitenleiste import offene_seitenleiste, seitenleiste_antwort
 
-from . import pdf_vorschau, push
+from . import kommentare, pdf_vorschau, push
 from .anhaenge import ausliefern, dateityp
-from .dienste import erwaehnung_benachrichtigen, kommentar_benachrichtigen
-from .models import Anhang, Benachrichtigung, Benachrichtigungsart, Erwaehnung, Kommentar
-from .verlauf import ERWAEHNUNG
+from .models import Anhang, Benachrichtigung, Benachrichtigungsart, Kommentar
+from .verlauf import kommentar_eintrag
 
 
 def _zurueck(request, aufgabe, anker):
@@ -41,37 +38,70 @@ def kommentar_anlegen(request, pk):
     aufgabe = get_object_or_404(Aufgabe, pk=pk)
     if not rechte.darf_abschliessen_und_kommentieren(request.user):
         raise PermissionDenied
-    text = (request.POST.get("text") or "").strip()[:5000]
+    text = (request.POST.get("text") or "").strip()[:kommentare.MAX_ZEICHEN]
     if not text:
         return _zurueck(request, aufgabe, "kommentare")
-    text = ERWAEHNUNG.sub(lambda m: f"@ [{m.group(1)}]", text)  # keine gefälschten Erwähnungen
-    try:
-        zuordnung = json.loads(request.POST.get("erwaehnungen") or "{}")
-    except ValueError:
-        zuordnung = {}
-    kandidaten = {p.pk: p for p in Person.objects.filter(pk__in=[v for v in zuordnung.values() if isinstance(v, int)]).select_related("konto", "erstellt_von__konto")}
-    erwaehnt = []
-    for name, pid in sorted(zuordnung.items(), key=lambda kv: -len(str(kv[0]))):
-        person = kandidaten.get(pid)
-        if person and f"@{name}" in text:
-            text = text.replace(f"@{name}", f"@[{pid}]")
-            erwaehnt.append(person)
-    with transaction.atomic():
-        kommentar = Kommentar.objects.create(aufgabe=aufgabe, autor=request.user.person, text=text)
-        Erwaehnung.objects.bulk_create([Erwaehnung(kommentar=kommentar, person=p) for p in erwaehnt])
-        erwaehnung_benachrichtigen(request.user, kommentar, erwaehnt)
-        kommentar_benachrichtigen(request.user, kommentar, erwaehnt)
+    kommentar = kommentare.anlegen(request.user, aufgabe, text, request.POST.get("erwaehnungen"))
     return _zurueck(request, aufgabe, f"kommentar-{kommentar.pk}")
+
+
+def _eigener_kommentar(request, pk):
+    """Bearbeiten darf nur die Autor:in, solange sie kommentieren darf; Admins löschen, formulieren aber nicht um."""
+    kommentar = get_object_or_404(Kommentar.objects.select_related("aufgabe", "autor__konto"), pk=pk)
+    if kommentar.autor_id != request.user.person_id or not rechte.darf_abschliessen_und_kommentieren(request.user):
+        raise PermissionDenied
+    return kommentar
+
+
+def _kommentar_antwort(request, kommentar, seitenleiste):
+    return render(request, "projekte/_kommentar.html", {
+        "e": kommentar_eintrag(request.user, kommentar), "aufgabe": kommentar.aufgabe, "seitenleiste": seitenleiste})
+
+
+@login_required
+def kommentar(request, pk):
+    """Ein Kommentar (HTMX), z. B. nach „Abbrechen“ beim Bearbeiten; ohne HTMX zum Kommentar im Aufgabendetail."""
+    kommentar = get_object_or_404(Kommentar.objects.select_related("aufgabe", "autor__konto"), pk=pk)
+    if not request.htmx:
+        return redirect(reverse("aufgabe", args=[kommentar.aufgabe_id]) + f"#kommentar-{kommentar.pk}")
+    return _kommentar_antwort(request, kommentar, bool(request.GET.get("seitenleiste")))
+
+
+@login_required
+def kommentar_bearbeiten(request, pk):
+    """GET: Formular statt des Texts (HTMX-Fragment, ohne HTMX im Aufgabendetail). POST: speichern (#145)."""
+    kommentar = _eigener_kommentar(request, pk)
+    seitenleiste = bool(request.POST.get("seitenleiste") or request.GET.get("seitenleiste"))
+    ziel = reverse("aufgabe", args=[kommentar.aufgabe_id])
+    fehler = ""
+    if request.method == "POST":
+        text = (request.POST.get("text") or "").strip()[:kommentare.MAX_ZEICHEN]
+        if text:
+            kommentare.aendern(request.user, kommentar, text, request.POST.get("erwaehnungen"))
+            if request.htmx:
+                return _kommentar_antwort(request, kommentar, seitenleiste)
+            return redirect(f"{ziel}#kommentar-{kommentar.pk}")
+        fehler = _("Zum Entfernen den Kommentar löschen.")
+        if not request.htmx:
+            messages.error(request, fehler)
+    if not request.htmx:
+        return redirect(f"{ziel}?kommentar_bearbeiten={kommentar.pk}#kommentar-{kommentar.pk}")
+    text, zuordnung = kommentare.als_eingabe(kommentar)
+    if request.method == "POST":
+        text = request.POST.get("text", "")
+    return render(request, "projekte/_kommentar_bearbeiten.html", {
+        "kommentar": kommentar, "text": text, "zuordnung": json.dumps(zuordnung), "fehler": fehler,
+        "seitenleiste": seitenleiste})
 
 
 @require_POST
 @login_required
 def kommentar_loeschen(request, pk):
-    kommentar = get_object_or_404(Kommentar.objects.select_related("aufgabe"), pk=pk)
+    kommentar = get_object_or_404(Kommentar.objects.select_related("aufgabe", "autor"), pk=pk)
     if kommentar.autor_id != request.user.person_id and not rechte.ist_admin(request.user):
         raise PermissionDenied
     aufgabe = kommentar.aufgabe
-    kommentar.delete()
+    kommentare.loeschen(request.user, kommentar)
     messages.success(request, _("Kommentar gelöscht."))
     return _zurueck(request, aufgabe, "kommentare")
 

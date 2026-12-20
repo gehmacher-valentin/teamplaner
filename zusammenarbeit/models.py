@@ -19,6 +19,8 @@ class Kommentar(models.Model):
     autor = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="+")
     text = models.TextField(_("Text"))
     erstellt_am = models.DateTimeField(default=timezone.now)
+    # Zuletzt von der Autor:in geändert (#145); im Verlauf als „(bearbeitet)“ gekennzeichnet
+    bearbeitet_am = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["erstellt_am", "id"]
