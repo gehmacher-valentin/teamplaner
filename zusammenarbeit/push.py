@@ -218,7 +218,7 @@ def _ungelesen(person):
 
 
 def nachricht(titel, text, url, *, kennung="", ungelesen=None):
-    """Inhalt einer Push-Nachricht, wie ihn der Service Worker (frontend/src/sw.ts) anzeigt."""
+    """Inhalt einer Push-Nachricht, wie ihn der Service Worker (frontend/src/sw/sw.ts) anzeigt."""
     daten = {"titel": titel, "text": text[:500], "url": url, "kennung": kennung}
     if ungelesen is not None:
         daten["ungelesen"] = ungelesen
