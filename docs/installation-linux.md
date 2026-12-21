@@ -8,7 +8,7 @@ Befehl, Dienste, Benutzer, Pfade und Umgebungsvariablen heißen technisch `teamp
 | Teil | Aufgabe |
 | --- | --- |
 | `teamplaner-web.service` | Webanwendung, lauscht lokal auf `127.0.0.1:8000` |
-| `teamplaner-mailer.service` | verschickt E-Mails und Push-Benachrichtigungen, wendet täglich die Löschfristen an, prüft Liefertermine |
+| `teamplaner-mailer.service` | verschickt E-Mails und Push-Benachrichtigungen, reiht die Wochenberichte ein, wendet täglich die Löschfristen an, prüft Liefertermine |
 | `teamplaner-sicherung.timer` | sichert Datenbank und Anhänge jeden Sonntag um 02:30 |
 | PostgreSQL | Daten |
 | nginx oder Apache | HTTPS mit Zertifikat, Weiterleitung an die Anwendung, Wartungsseite bei Updates |
@@ -43,7 +43,7 @@ Browser ── 443 HTTPS ──▶ Webserver (nginx/Apache, Zertifikat) ── H
 | Wo läuft die Datenbank? | auf demselben Server (empfohlen) oder zentral | Zentral: Verbindung ist nicht verschlüsselt und PgBouncer im Transaktionsmodus geht nicht, weil die Live-Aktualisierung `LISTEN/NOTIFY` nutzt. |
 | Gibt es E-Mail? | SMTP-Server oder keiner | Dringend empfohlen. Ohne E-Mail keine Einladungen, kein „Passwort vergessen“ und keine Benachrichtigungen per Mail; Links gibt dann die Verwaltung von Hand weiter. |
 | Wohin gehen die Sicherungen zusätzlich? | Backup-System, Netzlaufwerk | Die eingebaute Sicherung liegt auf demselben Server. Sie schützt vor Fehlbedienung, nicht vor dem Ausfall des Servers. |
-| Wie lange bleiben Daten? | Standardwerte oder eigene Fristen | Protokolle und Benachrichtigungen 365 Tage, deaktivierte Konten 90 Tage. Die eigene Datenschutzvorgabe prüfen. |
+| Wie lange bleiben Daten? | Standardwerte oder eigene Fristen | Protokolle und Benachrichtigungen 365 Tage, deaktivierte Konten 90 Tage, abgehakte Einträge unter „Meine Aufgaben“ 30 Tage. Die eigene Datenschutzvorgabe prüfen. |
 | Wer wird erste:r Admin? | eine Person, oder ein technisches Konto mit `--systemkonto` | Admins brauchen eine Authenticator-App. Ein Systemkonto erscheint in keiner Personenauswahl. |
 
 Zeitzone (`Europe/Vienna`) und automatische Feiertage (Österreich) sind fest eingestellt. Weitere freie
@@ -127,6 +127,10 @@ haben Standardwerte:
 | `TEAMPLANER_FEHLVERSUCHE` / `TEAMPLANER_FEHLVERSUCHE_JE_IP` | 5 / 20 | Sperre je Konto bzw. IP-Adresse für `TEAMPLANER_SPERRE_MINUTEN` (15) |
 | `TEAMPLANER_LINK_GUELTIG_TAGE` / `TEAMPLANER_RESET_GUELTIG_STUNDEN` | 7 / 2 | Gültigkeit von Einladungs- und Reset-Links; die Stunden gelten auch für den Link zum Bestätigen einer neuen eigenen E-Mail-Adresse |
 | `TEAMPLANER_AUFBEWAHRUNG_TAGE` / `TEAMPLANER_DEAKTIVIERT_TAGE` | 365 / 90 | Löschfristen für Protokolle und deaktivierte Konten |
+| `TEAMPLANER_TODO_AUFBEWAHRUNG_TAGE` | 30 | abgehakte Einträge unter „Meine Aufgaben“ so viele Tage danach löschen; offene bleiben immer |
+| `TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN` | 300 | E-Mail zu einer Benachrichtigung erst, wenn sie so lange auf der Webseite ungelesen ist; alle dann ungelesenen einer Person in einer E-Mail. Push kommt immer sofort. 0 = ohne Wartezeit |
+| `TEAMPLANER_MAIL_SAMMELN_SEKUNDEN` | 60 | nur mit Wartezeit 0: Benachrichtigungen an dieselbe Person innerhalb dieser Sekunden als eine E-Mail; 0 = jede einzeln |
+| `TEAMPLANER_TEXT_SITZUNG_SEKUNDEN` | 300 | Bearbeiten einer Aufgabenbeschreibung gilt nach so vielen Sekunden ohne Speichern als abgeschlossen: ein Protokolleintrag und eine Benachrichtigung je Bearbeitung |
 | `TEAMPLANER_ANHANG_MAX_MB` | 25 | größter Anhang; die Grenze im Webserver (30 MB) mitziehen |
 | `BACKUP_TAGE` | 30 | Aufbewahrung der Sicherungen |
 | `TEAMPLANER_PUSH_KONTAKT` | `TEAMPLANER_ADRESSE` | Kontakt für die Push-Dienste (https-Adresse oder `mailto:`) |
@@ -286,7 +290,10 @@ Danach in der Anwendung unter **Einstellungen**:
 | `sudo teamplaner verwalten anhang_typen` | Anhänge, die nur als Download gespeichert sind, neu prüfen: z. B. Smartphone-Fotos (JPEG mit Zweitbild), die ältere Versionen nicht als Bild erkannt haben, bekommen Vorschau und Anzeige im Browser |
 
 **E-Mail-Versand.** Der Dienst `teamplaner-mailer` verschickt alle paar Sekunden, was offen ist, und
-versucht es bei Fehlern bis zu fünfmal. Nachvollziehen lässt sich der Versand auf drei Wegen:
+versucht es bei Fehlern bis zu fünfmal. Benachrichtigungen gehen erst per E-Mail hinaus, wenn sie nach
+5 Minuten (`TEAMPLANER_MAIL_VERZOEGERUNG_SEKUNDEN`) auf der Webseite noch ungelesen sind; wer sie vorher
+in der Glocke oder die Aufgabe selbst öffnet, bekommt keine E-Mail. Einladungen, Passwort-Links und
+Sicherheitshinweise gehen sofort. Wochenberichte reiht der Dienst an den gewählten Wochentagen ab 6:00 Uhr ein. Nachvollziehen lässt sich der Versand auf drei Wegen:
 
 - In der Anwendung unter **Einstellungen → E-Mail-Versand** (nur Admin): offene, aufgegebene und
   verschickte E-Mails, mit Warnung, wenn offene E-Mails länger als 15 Minuten liegen. Aufgegebene
@@ -398,6 +405,7 @@ Webserver werden unabhängig davon aktualisiert, Python-Bibliotheken kommen mit 
 | Anmeldung springt zurück oder Weiterleitungsschleife | Proxy setzt `X-Forwarded-Proto: https` nicht, oder seine IP fehlt in `TEAMPLANER_PROXY_IPS` |
 | Änderungen anderer erscheinen erst nach dem Neuladen | Proxy puffert `/api/planung/stream` |
 | Datenbankfehler „Peer authentication failed“ oder „ident authentication failed“ | `POSTGRES_HOST` zeigt auf das Socket-Verzeichnis, dort meldet sich PostgreSQL per `peer` an: auf `127.0.0.1` lassen (Standard) oder in `pg_hba.conf` für die Rolle `teamplaner` `scram-sha-256` eintragen |
+| Keine E-Mail zu einer Benachrichtigung | Gewollt, wenn sie innerhalb von 5 Minuten auf der Webseite gelesen wurde (Glocke oder Aufgabe geöffnet), siehe [E-Mail-Versand](#betrieb). Sonst wie die nächste Zeile |
 | Mails kommen nicht an | Einstellungen → E-Mail-Versand oder `sudo teamplaner verwalten mail_protokoll`: offen (Dienst läuft nicht? `sudo teamplaner status`), aufgegeben (Grund in `sudo teamplaner logs mailer`) oder verschickt (Spam-Ordner, Mailserver des Empfängers). Schalter „E-Mail-Versand“ unter Einstellungen → Allgemein prüfen |
 | Push kommt nicht an | Unter Einstellungen → Benachrichtigungen „Testnachricht senden“; Ergebnis und `sudo teamplaner logs mailer` zeigen den Grund. Häufig: Server erreicht die Push-Dienste nicht (Firewall, Proxy), am iPhone nicht als App vom Home-Bildschirm geöffnet, Benachrichtigungen in den Einstellungen des Geräts aus |
 | Konto gesperrt | `sudo teamplaner verwalten axes_reset_username <email>` (kleingeschrieben); sonst endet die Sperre nach `TEAMPLANER_SPERRE_MINUTEN` oder mit einem neuen Passwort über „Passwort vergessen“. Nach falschen Codes beim zweiten Faktor hilft nur Abwarten |
@@ -422,11 +430,13 @@ Erhalten bleiben Datenbank, `/var/lib/teamplaner`, `/var/backups/teamplaner` und
   `NoNewPrivileges`, eigenes `/tmp`). Schreiben dürfen sie nur im Daten- und im Sicherungsverzeichnis.
 - Installation und Updates setzen die Rechte im Programmverzeichnis selbst, auch bei strenger umask von
   root (027, 077).
-- Die Anwendung lauscht nur lokal und verbindet sich nach außen nur mit dem SMTP-Server.
+- Die Anwendung lauscht nur lokal und verbindet sich nach außen nur mit dem SMTP-Server und, für Push,
+  mit den Push-Diensten der Browser (siehe [Push](#push-benachrichtigungen)).
 - Passwörter mit Argon2, Sperre je Konto und je IP-Adresse, Cookies nur über HTTPS, Content-Security-Policy.
   Zwei-Faktor-Anmeldung ist Pflicht für Admin und Bereichsleitung.
 - Das Änderungsprotokoll ist in der Datenbank per Trigger gegen Ändern geschützt und erst nach einem Jahr
-  löschbar. Die Löschfristen wendet `teamplaner-mailer` täglich an, sofort mit
+  löschbar. Die Löschfristen (auch für abgehakte Einträge unter „Meine Aufgaben“) wendet `teamplaner-mailer`
+  täglich an, sofort mit
   `sudo teamplaner verwalten aufraeumen`.
 - Admins können andere Admins herabstufen und deaktivieren, sich selbst herabstufen; ein aktiver Admin, der
   sich schon einmal angemeldet hat, bleibt immer übrig. E-Mail, Passwort-Link und Zwei-Faktor-Anmeldung anderer Admins sind

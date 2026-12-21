@@ -92,7 +92,7 @@ def sitzung_frist(request):
 # ---------- Web-App: Service Worker und Seite ohne Netz ----------
 
 def _sw_quelle():
-    """Gebauter Service Worker (frontend/src/sw.ts). Nach collectstatic liegt er unter STATIC_ROOT,
+    """Gebauter Service Worker (frontend/src/sw/sw.ts). Nach collectstatic liegt er unter STATIC_ROOT,
     in der Entwicklung nur in static/dist."""
     try:
         with staticfiles_storage.open("dist/sw.js") as datei:
